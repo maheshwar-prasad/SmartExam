@@ -3,6 +3,8 @@ package com.smartexam.teacherSubjectAssignment.repository;
 import com.smartexam.teacherSubjectAssignment.entity.TeacherSubjectAssignment;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
@@ -38,5 +40,15 @@ public interface TeacherSubjectAssignmentRepository extends
 
     Optional<TeacherSubjectAssignment> findByIdAndActiveTrue(
             Long id);
+
+    @Query("""
+    SELECT tsa
+    FROM TeacherSubjectAssignment tsa
+    WHERE tsa.id = :id
+      AND tsa.academicSession.organization.id = :organizationId""")
+    Optional<TeacherSubjectAssignment> findByIdAndOrganizationId(
+            @Param("id") Long id,
+            @Param("organizationId") Long organizationId
+    );
 
 }

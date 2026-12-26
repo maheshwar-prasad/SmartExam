@@ -1,6 +1,8 @@
 package com.smartexam.studentenrollment.repository;
 
 import com.smartexam.studentenrollment.entity.StudentEnrollment;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -86,6 +88,10 @@ public interface StudentEnrollmentRepository extends
     WHERE e.academicSession.id = :academicSessionId
       AND e.classRoom.id = :classRoomId
       AND (:sectionId IS NULL OR e.section.id = :sectionId)
+      AND (
+          :isSuperAdmin = true
+          OR e.academicSession.organization.id = :organizationId
+      )
       AND e.active = true
       AND e.enrollmentStatus IN (
           com.smartexam.common.enums.EnrollmentStatus.ACTIVE,
@@ -96,13 +102,16 @@ public interface StudentEnrollmentRepository extends
     List<StudentEnrollment> findEligibleForPromotion(
             @Param("academicSessionId") Long academicSessionId,
             @Param("classRoomId") Long classRoomId,
-            @Param("sectionId") Long sectionId
+            @Param("sectionId") Long sectionId,
+            @Param("organizationId") Long organizationId,
+            @Param("isSuperAdmin") boolean isSuperAdmin
     );
 
     Optional<StudentEnrollment> findByStudentIdAndAcademicSessionId(
             Long studentId,
             Long academicSessionId
     );
+
 
     @Query("""
     SELECT e
@@ -114,6 +123,10 @@ public interface StudentEnrollmentRepository extends
     WHERE e.academicSession.id = :academicSessionId
       AND e.classRoom.id = :classRoomId
       AND (:sectionId IS NULL OR e.section.id = :sectionId)
+      AND (
+          :isSuperAdmin = true
+          OR e.academicSession.organization.id = :organizationId
+      )
       AND e.active = true
       AND e.enrollmentStatus NOT IN (
           com.smartexam.common.enums.EnrollmentStatus.TRANSFERRED,
@@ -124,11 +137,52 @@ public interface StudentEnrollmentRepository extends
     List<StudentEnrollment> findEligibleForTransfer(
             @Param("academicSessionId") Long academicSessionId,
             @Param("classRoomId") Long classRoomId,
-            @Param("sectionId") Long sectionId
+            @Param("sectionId") Long sectionId,
+            @Param("organizationId") Long organizationId,
+            @Param("isSuperAdmin") boolean isSuperAdmin
     );
+
 
     Optional<StudentEnrollment> findFirstByStudentIdAndActiveTrueOrderByIdDesc(
             Long studentId
     );
+
+    @Query("""
+    SELECT se
+    FROM StudentEnrollment se
+    WHERE se.id = :id
+      AND se.academicSession.organization.id = :organizationId""")
+    Optional<StudentEnrollment> findByIdAndOrganizationId(
+            @Param("id") Long id,
+            @Param("organizationId") Long organizationId
+    );
+    @Query("""
+    SELECT se
+    FROM StudentEnrollment se
+    WHERE se.academicSession.organization.id = :organizationId
+    """)
+    List<StudentEnrollment> findAllByOrganizationId(
+            @Param("organizationId") Long organizationId
+    );
+
+
+    @Query(
+            value = """
+        SELECT se
+        FROM StudentEnrollment se
+        WHERE se.academicSession.organization.id = :organizationId
+        """,
+            countQuery = """
+        SELECT COUNT(se)
+        FROM StudentEnrollment se
+        WHERE se.academicSession.organization.id = :organizationId
+        """
+    )
+    Page<StudentEnrollment> findPageByOrganizationId(
+            @Param("organizationId") Long organizationId,
+            Pageable pageable
+    );
+
+
 
 }

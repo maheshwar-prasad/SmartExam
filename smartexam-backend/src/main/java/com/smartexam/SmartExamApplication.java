@@ -13,5 +13,4 @@ public class SmartExamApplication {
     public static void main(String[] args) {
         SpringApplication.run(SmartExamApplication.class, args);
     }
-
 }

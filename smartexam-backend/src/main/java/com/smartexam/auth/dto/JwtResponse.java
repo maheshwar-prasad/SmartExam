@@ -1,3 +1,4 @@
+
 package com.smartexam.auth.dto;
 
 import lombok.*;
@@ -20,5 +21,9 @@ public class JwtResponse {
     private String firstName;
 
     private String lastName;
+
+    private Long organizationId;
+
+    private Long userId;
 
 }

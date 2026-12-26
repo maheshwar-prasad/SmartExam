@@ -47,4 +47,6 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     List<Employee> findByOrganization_Id(Long organizationId);
 
     long countByOrganization_IdAndActiveTrue(Long organizationId);
+    Optional<Employee> findByIdAndOrganization_Id(Long id, Long organizationId);
+
 }

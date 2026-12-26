@@ -233,4 +233,26 @@ public final class AttendanceSpecification {
             return cb.equal(root.get("active"), active);
         };
     }
+
+    public static Specification<Attendance> hasOrganization(
+            Long organizationId) {
+
+        return (root, query, criteriaBuilder) ->
+                criteriaBuilder.and(
+                        criteriaBuilder.equal(
+                                root.get("studentEnrollment")
+                                        .get("academicSession")
+                                        .get("organization")
+                                        .get("id"),
+                                organizationId
+                        ),
+                        criteriaBuilder.equal(
+                                root.get("teacherSubjectAssignment")
+                                        .get("academicSession")
+                                        .get("organization")
+                                        .get("id"),
+                                organizationId
+                        )
+                );
+    }
 }

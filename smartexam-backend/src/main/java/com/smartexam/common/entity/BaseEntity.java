@@ -39,6 +39,7 @@ public abstract class BaseEntity implements Serializable {
     @Column(name = "updated_by")
     private Long updatedBy;
 
+    @Builder.Default
     @Column(name = "active", nullable = false)
     private Boolean active = true;
 }

@@ -1,13 +1,13 @@
+
 package com.smartexam.academiccalendar.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
 import java.time.LocalDate;
 
 public record AcademicCalendarRequest(
-        @NotNull
-        Long organizationId,
 
         @NotNull
         Long academicSessionId,
@@ -37,4 +37,5 @@ public record AcademicCalendarRequest(
 
         @NotNull
         Boolean active
+
 ) {}

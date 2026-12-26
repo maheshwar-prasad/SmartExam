@@ -141,6 +141,14 @@ public class TeacherServiceImpl implements TeacherService {
                     "User is already assigned to another Teacher."
             );
         }
+        if (employeeRepository.existsByOrganization_IdAndUser_Id(
+                request.getOrganizationId(),
+                request.getUserId())) {
+
+            throw new BusinessException(
+                    "This user is already assigned to an employee."
+            );
+        }
 
         Organization organization = organizationRepository
                 .findById(request.getOrganizationId())
@@ -398,8 +406,13 @@ public class TeacherServiceImpl implements TeacherService {
         Teacher teacher = repository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Teacher", id));
+
         teacher.setActive(false);
+
+        syncEmployeeFromTeacher(teacher);
+
         repository.save(teacher);
+
         log.info("Teacher Soft Deleted : {}", id);
     }
 
@@ -486,23 +499,71 @@ public class TeacherServiceImpl implements TeacherService {
     }
     private void syncEmployeeFromTeacher(Teacher teacher) {
 
+        Long organizationId = teacher.getOrganization().getId();
+        Long userId = teacher.getUser().getId();
+
         Employee employee = teacher.getEmployee();
+
+        // Repair a missing relationship by looking up the employee
+        // using the same organization and user.
         if (employee == null) {
-            return;
+
+            employee = employeeRepository
+                    .findByOrganization_IdAndUser_Id(
+                            organizationId,
+                            userId
+                    )
+                    .orElse(null);
+
+            if (employee != null &&
+                    employee.getEmployeeType() != EmployeeType.TEACHER) {
+
+                throw new BusinessException(
+                        "This user is already assigned to a non-teaching employee."
+                );
+            }
+
+            if (employee == null) {
+                employee = new Employee();
+                employee.setEmployeeType(EmployeeType.TEACHER);
+            }
+
+            teacher.setEmployee(employee);
         }
+
+        Employee existingEmployee = employeeRepository
+                .findByOrganization_IdAndEmployeeCode(
+                        organizationId,
+                        teacher.getEmployeeCode()
+                )
+                .orElse(null);
+
+        if (existingEmployee != null &&
+                (employee.getId() == null ||
+                        !existingEmployee.getId().equals(employee.getId()))) {
+
+            throw new DuplicateResourceException(
+                    "Employee Code",
+                    teacher.getEmployeeCode()
+            );
+        }
+
+        employee.setOrganization(teacher.getOrganization());
+        employee.setUser(teacher.getUser());
         employee.setEmployeeCode(teacher.getEmployeeCode());
         employee.setFirstName(teacher.getFirstName());
         employee.setLastName(teacher.getLastName());
+        employee.setEmployeeType(EmployeeType.TEACHER);
         employee.setGender(teacher.getGender());
         employee.setDateOfBirth(teacher.getDateOfBirth());
         employee.setJoiningDate(teacher.getJoiningDate());
         employee.setEmail(teacher.getEmail());
         employee.setMobile(teacher.getMobile());
         employee.setAddress(teacher.getAddress());
-        employee.setOrganization(teacher.getOrganization());
-        employee.setUser(teacher.getUser());
         employee.setActive(teacher.getActive());
 
-        employeeRepository.save(employee);
+        Employee savedEmployee = employeeRepository.save(employee);
+
+        teacher.setEmployee(savedEmployee);
     }
 }

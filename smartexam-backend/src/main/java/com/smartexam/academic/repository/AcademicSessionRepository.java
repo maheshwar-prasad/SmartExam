@@ -115,4 +115,18 @@ public interface AcademicSessionRepository extends
                     @Param("startDate") LocalDate startDate,
                     @Param("endDate") LocalDate endDate
             );
+
+    Optional<AcademicSession> findByIdAndOrganizationId(
+            Long id,
+            Long organizationId
+    );
+
+    List<AcademicSession> findAllByOrganizationIdAndActiveTrue(
+            Long organizationId
+    );
+
+    Page<AcademicSession> findAllByOrganizationId(
+            Long organizationId,
+            Pageable pageable
+    );
 }

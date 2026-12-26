@@ -1,3 +1,4 @@
+
 package com.smartexam.timetable.controller;
 
 import com.smartexam.timetable.dto.TimetableRequest;
@@ -29,6 +30,12 @@ public class TimetableController {
 
     private final TimetableService timetableService;
 
+    /*
+     * =========================================================
+     * CREATE TIMETABLE
+     * =========================================================
+     */
+
     @PostMapping
     @Operation(summary = "Create Timetable")
     public ResponseEntity<TimetableResponse> create(
@@ -39,6 +46,12 @@ public class TimetableController {
                 .body(timetableService.create(request));
     }
 
+    /*
+     * =========================================================
+     * UPDATE TIMETABLE
+     * =========================================================
+     */
+
     @PutMapping("/{id}")
     @Operation(summary = "Update Timetable")
     public ResponseEntity<TimetableResponse> update(
@@ -46,8 +59,15 @@ public class TimetableController {
             @Valid @RequestBody TimetableUpdateRequest request) {
 
         return ResponseEntity.ok(
-                timetableService.update(id, request));
+                timetableService.update(id, request)
+        );
     }
+
+    /*
+     * =========================================================
+     * GET TIMETABLE BY ID
+     * =========================================================
+     */
 
     @GetMapping("/{id}")
     @Operation(summary = "Get Timetable By Id")
@@ -55,16 +75,30 @@ public class TimetableController {
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                timetableService.getById(id));
+                timetableService.getById(id)
+        );
     }
+
+    /*
+     * =========================================================
+     * GET ALL ACTIVE TIMETABLES
+     * =========================================================
+     */
 
     @GetMapping
     @Operation(summary = "Get All Active Timetables")
     public ResponseEntity<List<TimetableResponse>> getAll() {
 
         return ResponseEntity.ok(
-                timetableService.getAll());
+                timetableService.getAll()
+        );
     }
+
+    /*
+     * =========================================================
+     * GET TIMETABLES WITH PAGINATION
+     * =========================================================
+     */
 
     @GetMapping("/page")
     @Operation(summary = "Get Timetables With Pagination")
@@ -74,22 +108,44 @@ public class TimetableController {
             @RequestParam(defaultValue = "dayOfWeek") String sortBy,
             @RequestParam(defaultValue = "ASC") String direction) {
 
+        validatePagination(page, size);
+
         return ResponseEntity.ok(
                 timetableService.getAll(
                         page,
                         size,
                         sortBy,
-                        direction));
+                        direction
+                )
+        );
     }
+
+    /*
+     * =========================================================
+     * SEARCH TIMETABLES
+     * =========================================================
+     */
 
     @PostMapping("/search")
     @Operation(summary = "Search Timetables")
     public ResponseEntity<Page<TimetableResponse>> search(
-            @RequestBody TimetableSearchRequest request) {
+            @Valid @RequestBody TimetableSearchRequest request) {
+
+        validatePagination(
+                request.getPage(),
+                request.getSize()
+        );
 
         return ResponseEntity.ok(
-                timetableService.search(request));
+                timetableService.search(request)
+        );
     }
+
+    /*
+     * =========================================================
+     * ACTIVATE TIMETABLE
+     * =========================================================
+     */
 
     @PatchMapping("/{id}/activate")
     @Operation(summary = "Activate Timetable")
@@ -97,8 +153,15 @@ public class TimetableController {
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                timetableService.activate(id));
+                timetableService.activate(id)
+        );
     }
+
+    /*
+     * =========================================================
+     * DEACTIVATE TIMETABLE
+     * =========================================================
+     */
 
     @PatchMapping("/{id}/deactivate")
     @Operation(summary = "Deactivate Timetable")
@@ -106,8 +169,15 @@ public class TimetableController {
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                timetableService.deactivate(id));
+                timetableService.deactivate(id)
+        );
     }
+
+    /*
+     * =========================================================
+     * DELETE TIMETABLE
+     * =========================================================
+     */
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete Timetable")
@@ -117,5 +187,26 @@ public class TimetableController {
         timetableService.delete(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    /*
+     * =========================================================
+     * PAGINATION VALIDATION
+     * =========================================================
+     */
+
+    private void validatePagination(int page, int size) {
+
+        if (page < 0) {
+            throw new IllegalArgumentException(
+                    "Page number cannot be negative."
+            );
+        }
+
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "Page size must be between 1 and 100."
+            );
+        }
     }
 }

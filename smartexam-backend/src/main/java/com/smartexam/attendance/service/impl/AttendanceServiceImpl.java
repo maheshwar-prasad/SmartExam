@@ -10,6 +10,7 @@ import com.smartexam.common.enums.AttendanceStatus;
 import com.smartexam.common.exception.BusinessException;
 import com.smartexam.common.exception.DuplicateResourceException;
 import com.smartexam.common.exception.ResourceNotFoundException;
+import com.smartexam.security.service.CurrentUserService;
 import com.smartexam.studentenrollment.entity.StudentEnrollment;
 import com.smartexam.studentenrollment.repository.StudentEnrollmentRepository;
 import com.smartexam.teacherSubjectAssignment.entity.TeacherSubjectAssignment;
@@ -42,49 +43,63 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     private final StudentEnrollmentRepository studentEnrollmentRepository;
     private final TeacherSubjectAssignmentRepository teacherSubjectAssignmentRepository;
+    private final CurrentUserService currentUserService;
+
 
     @Override
-    public AttendanceResponse create(
-            AttendanceRequest request) {
+    public AttendanceResponse create(AttendanceRequest request) {
 
         log.info("Creating Attendance for StudentEnrollment={} Date={}",
                 request.getStudentEnrollmentId(),
                 request.getAttendanceDate());
 
-        if (repository.existsByAttendanceDateAndStudentEnrollmentIdAndTeacherSubjectAssignmentId(
-                request.getAttendanceDate(),
-                request.getStudentEnrollmentId(),
-                request.getTeacherSubjectAssignmentId())) {
-
-            throw new DuplicateResourceException(
-                    "Attendance",
-                    "Attendance already marked.");
-        }
-
+        // 1. Fetch Student Enrollment
         StudentEnrollment studentEnrollment =
-                studentEnrollmentRepository.findById(request.getStudentEnrollmentId())
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Student Enrollment",
-                                        request.getStudentEnrollmentId()));
+                isSuperAdmin()
+                        ? studentEnrollmentRepository.findById(
+                                request.getStudentEnrollmentId())
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Student Enrollment", request.getStudentEnrollmentId()))
+                        : studentEnrollmentRepository.findByIdAndOrganizationId(
+                                request.getStudentEnrollmentId(),
+                                requireOrganizationId())
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Student Enrollment", request.getStudentEnrollmentId()));
 
+        // 2. Fetch Teacher Subject Assignment
         TeacherSubjectAssignment assignment =
-                teacherSubjectAssignmentRepository.findById(request.getTeacherSubjectAssignmentId())
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Teacher Subject Assignment",
-                                        request.getTeacherSubjectAssignmentId()));
+                isSuperAdmin()
+                        ? teacherSubjectAssignmentRepository.findById(
+                                request.getTeacherSubjectAssignmentId())
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Teacher Subject Assignment",
+                                request.getTeacherSubjectAssignmentId()))
+                        : teacherSubjectAssignmentRepository.findByIdAndOrganizationId(
+                                request.getTeacherSubjectAssignmentId(),
+                                requireOrganizationId())
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Teacher Subject Assignment",
+                                request.getTeacherSubjectAssignmentId()));
 
+        // 3. Validate Organization Ownership
+        validateOrganization(
+                studentEnrollment,
+                assignment
+        );
+
+        // 4. Validate Student Enrollment Active Status
         if (!Boolean.TRUE.equals(studentEnrollment.getActive())) {
             throw new BusinessException(
                     "Student Enrollment is inactive.");
         }
 
+        // 5. Validate Teacher Assignment Active Status
         if (!Boolean.TRUE.equals(assignment.getActive())) {
             throw new BusinessException(
                     "Teacher Subject Assignment is inactive.");
         }
 
+        // 6. Validate Academic Session
         if (!studentEnrollment.getAcademicSession().getId()
                 .equals(assignment.getAcademicSession().getId())) {
 
@@ -92,6 +107,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                     "Student Enrollment and Teacher Subject Assignment belong to different Academic Sessions.");
         }
 
+        // 7. Validate Classroom
         if (!studentEnrollment.getClassRoom().getId()
                 .equals(assignment.getClassRoom().getId())) {
 
@@ -99,6 +115,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                     "Student Enrollment and Teacher Subject Assignment belong to different Class Rooms.");
         }
 
+        // 8. Validate Section
         if (!studentEnrollment.getSection().getId()
                 .equals(assignment.getSection().getId())) {
 
@@ -106,18 +123,34 @@ public class AttendanceServiceImpl implements AttendanceService {
                     "Student Enrollment and Teacher Subject Assignment belong to different Sections.");
         }
 
+        // 9. Duplicate Attendance Validation
+        if (repository.existsByAttendanceDateAndStudentEnrollmentIdAndTeacherSubjectAssignmentId(
+                request.getAttendanceDate(),
+                studentEnrollment.getId(),
+                assignment.getId())) {
+
+            throw new DuplicateResourceException(
+                    "Attendance",
+                    "Attendance already marked.");
+        }
+
+        // 10. Convert Request to Entity
         Attendance attendance = mapper.toEntity(request);
 
+        // 11. Set Validated Relationships
         attendance.setStudentEnrollment(studentEnrollment);
         attendance.setTeacherSubjectAssignment(assignment);
         attendance.setActive(true);
 
+        // 12. Save Attendance
         Attendance saved = repository.save(attendance);
 
         log.info("Attendance Created : {}", saved.getId());
 
         return mapper.toResponse(saved);
     }
+
+
 
     @Override
     public AttendanceResponse update(
@@ -126,76 +159,91 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         log.info("Updating Attendance : {}", id);
 
-        Attendance attendance = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Attendance",
-                                id));
+        // 1. Get logged-in user's organization
+        // Super Admin can access all organizations; Admin is tenant-scoped.
+        Attendance attendance = getAttendanceForCurrentUser(id);
 
+        // 3. Get existing enrollment and assignment
         StudentEnrollment studentEnrollment =
                 attendance.getStudentEnrollment();
 
         TeacherSubjectAssignment assignment =
                 attendance.getTeacherSubjectAssignment();
 
-        // Update Student Enrollment
+        // 4. Update Student Enrollment
         if (request.getStudentEnrollmentId() != null) {
 
-            studentEnrollment =
-                    studentEnrollmentRepository.findById(
-                                    request.getStudentEnrollmentId())
-                            .orElseThrow(() ->
-                                    new ResourceNotFoundException(
-                                            "Student Enrollment",
-                                            request.getStudentEnrollmentId()));
+            studentEnrollment = isSuperAdmin()
+                    ? studentEnrollmentRepository.findById(request.getStudentEnrollmentId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Student Enrollment", request.getStudentEnrollmentId()))
+                    : studentEnrollmentRepository.findByIdAndOrganizationId(
+                            request.getStudentEnrollmentId(), requireOrganizationId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Student Enrollment", request.getStudentEnrollmentId()));
         }
 
-        // Update Teacher Subject Assignment
+        // 5. Update Teacher Subject Assignment
         if (request.getTeacherSubjectAssignmentId() != null) {
 
-            assignment =
-                    teacherSubjectAssignmentRepository.findById(
-                                    request.getTeacherSubjectAssignmentId())
-                            .orElseThrow(() ->
-                                    new ResourceNotFoundException(
-                                            "Teacher Subject Assignment",
-                                            request.getTeacherSubjectAssignmentId()));
+            assignment = isSuperAdmin()
+                    ? teacherSubjectAssignmentRepository.findById(
+                            request.getTeacherSubjectAssignmentId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Teacher Subject Assignment",
+                            request.getTeacherSubjectAssignmentId()))
+                    : teacherSubjectAssignmentRepository.findByIdAndOrganizationId(
+                            request.getTeacherSubjectAssignmentId(), requireOrganizationId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Teacher Subject Assignment",
+                            request.getTeacherSubjectAssignmentId()));
         }
 
+        // 6. Validate organization for both updated relationships
+        validateOrganization(
+                studentEnrollment,
+                assignment
+        );
+
+        // 7. Resolve attendance date
         LocalDate attendanceDate =
                 request.getAttendanceDate() != null
                         ? request.getAttendanceDate()
                         : attendance.getAttendanceDate();
 
-        // Duplicate Validation
-        if (repository.existsByAttendanceDateAndStudentEnrollmentIdAndTeacherSubjectAssignmentIdAndIdNot(
-                attendanceDate,
-                studentEnrollment.getId(),
-                assignment.getId(),
-                id)) {
+        // 8. Duplicate validation
+        if (repository
+                .existsByAttendanceDateAndStudentEnrollmentIdAndTeacherSubjectAssignmentIdAndIdNot(
+                        attendanceDate,
+                        studentEnrollment.getId(),
+                        assignment.getId(),
+                        id)) {
 
             throw new DuplicateResourceException(
                     "Attendance",
                     "Attendance already marked.");
         }
 
-        // Common Validation
+        // 9. Common business validation
         validateEnrollmentAndAssignment(
                 studentEnrollment,
-                assignment);
+                assignment
+        );
 
-        // Partial Update
+        // 10. Partial update
         mapper.updateEntity(request, attendance);
 
         attendance.setStudentEnrollment(studentEnrollment);
         attendance.setTeacherSubjectAssignment(assignment);
 
+        // 11. Save
         Attendance updated = repository.save(attendance);
 
         log.info("Attendance Updated : {}", updated.getId());
 
         return mapper.toResponse(updated);
     }
+
 
     private void validateEnrollmentAndAssignment(
             StudentEnrollment enrollment,
@@ -239,13 +287,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Transactional(readOnly = true)
     public AttendanceResponse getById(Long id) {
 
-        log.info("Fetching Attendance : {}", id);
-
-        Attendance attendance = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Attendance",
-                                id));
+        Attendance attendance = getAttendanceForCurrentUser(id);
 
         return mapper.toResponse(attendance);
     }
@@ -254,11 +296,19 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Transactional(readOnly = true)
     public List<AttendanceResponse> getAll() {
 
-        log.info("Fetching all Attendance");
+        List<Attendance> attendances;
 
-        return mapper.toResponseList(
-                repository.findAll());
+        if (isSuperAdmin()) {
+            attendances = repository.findAll();
+        } else {
+            attendances = repository.findAllByOrganizationId(
+                    requireOrganizationId()
+            );
+        }
+
+        return mapper.toResponseList(attendances);
     }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -268,17 +318,26 @@ public class AttendanceServiceImpl implements AttendanceService {
             String sortBy,
             String direction) {
 
-        log.info("Fetching Attendance with pagination");
-
         Sort sort = direction.equalsIgnoreCase("DESC")
                 ? Sort.by(sortBy).descending()
                 : Sort.by(sortBy).ascending();
 
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        return repository.findAll(pageable)
-                .map(mapper::toResponse);
+        Page<Attendance> attendances;
+
+        if (isSuperAdmin()) {
+            attendances = repository.findAll(pageable);
+        } else {
+            attendances = repository.findAllByOrganizationId(
+                    requireOrganizationId(),
+                    pageable
+            );
+        }
+
+        return attendances.map(mapper::toResponse);
     }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -286,9 +345,9 @@ public class AttendanceServiceImpl implements AttendanceService {
             AttendanceSearchRequest request) {
 
         log.info("Searching Attendance");
-
         Specification<Attendance> specification =
-                AttendanceSpecification.hasKeyword(request.getKeyword())
+                tenantSpecification()
+                        .and(AttendanceSpecification.hasKeyword(request.getKeyword()))
                         .and(AttendanceSpecification.hasStudentEnrollment(request.getStudentEnrollmentId()))
                         .and(AttendanceSpecification.hasTeacherSubjectAssignment(request.getTeacherSubjectAssignmentId()))
                         .and(AttendanceSpecification.hasStudent(request.getStudentId()))
@@ -320,57 +379,37 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Override
     public AttendanceResponse activate(Long id) {
 
-        log.info("Activating Attendance : {}", id);
-
-        Attendance attendance = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Attendance",
-                                id));
+        Attendance attendance = getAttendanceForCurrentUser(id);
 
         attendance.setActive(true);
 
-        Attendance updated = repository.save(attendance);
-
-        return mapper.toResponse(updated);
+        return mapper.toResponse(repository.save(attendance));
     }
 
     @Override
     public AttendanceResponse deactivate(Long id) {
 
-        log.info("Deactivating Attendance : {}", id);
-
-        Attendance attendance = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Attendance",
-                                id));
+        Attendance attendance = getAttendanceForCurrentUser(id);
 
         attendance.setActive(false);
 
-        Attendance updated = repository.save(attendance);
-
-        return mapper.toResponse(updated);
+        return mapper.toResponse(repository.save(attendance));
     }
 
     @Override
     public void delete(Long id) {
 
-        log.info("Deleting Attendance : {}", id);
-
-        Attendance attendance = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Attendance",
-                                id));
+        Attendance attendance = getAttendanceForCurrentUser(id);
 
         attendance.setActive(false);
 
         repository.save(attendance);
     }
 
+
     @Override
-    public List<AttendanceResponse> markBulkAttendance(BulkAttendanceRequest request) {
+    public List<AttendanceResponse> markBulkAttendance(
+            BulkAttendanceRequest request) {
 
         log.info(
                 "Marking bulk attendance. Assignment={} Date={} Students={}",
@@ -378,6 +417,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                 request.getAttendanceDate(),
                 request.getStudents().size());
 
+        // 1. Fetch Teacher Subject Assignment
         TeacherSubjectAssignment assignment =
                 teacherSubjectAssignmentRepository
                         .findById(request.getTeacherSubjectAssignmentId())
@@ -386,30 +426,54 @@ public class AttendanceServiceImpl implements AttendanceService {
                                         "Teacher Subject Assignment",
                                         request.getTeacherSubjectAssignmentId()));
 
+        // 2. Validate assignment belongs to current organization
+        if (!isSuperAdmin()) {
+            Long organizationId = requireOrganizationId();
+
+            if (!organizationId.equals(
+                    assignment.getAcademicSession().getOrganization().getId())) {
+                throw new ResourceNotFoundException(
+                        "Teacher Subject Assignment", assignment.getId());
+            }
+        }
+
+        // 3. Validate assignment active status
         if (!Boolean.TRUE.equals(assignment.getActive())) {
             throw new BusinessException(
                     "Teacher Subject Assignment is inactive.");
         }
 
+        // 4. Validate duplicate student IDs in request
         validateDuplicateStudentEnrollments(request);
 
         List<Attendance> attendances = new ArrayList<>();
 
+        // 5. Process each student
         for (BulkAttendanceStudentRequest studentRequest
                 : request.getStudents()) {
 
             StudentEnrollment enrollment =
-                    studentEnrollmentRepository
-                            .findById(studentRequest.getStudentEnrollmentId())
-                            .orElseThrow(() ->
-                                    new ResourceNotFoundException(
-                                            "Student Enrollment",
-                                            studentRequest.getStudentEnrollmentId()));
+                    (isSuperAdmin()
+                            ? studentEnrollmentRepository.findById(
+                            studentRequest.getStudentEnrollmentId())
+                            : studentEnrollmentRepository.findByIdAndOrganizationId(
+                            studentRequest.getStudentEnrollmentId(),
+                            requireOrganizationId()))
+                            .orElseThrow(() -> new ResourceNotFoundException(
+                                    "Student Enrollment",
+                                    studentRequest.getStudentEnrollmentId()));
 
+            // 6. Validate student and assignment organization
+            validateOrganization(
+                    enrollment,
+                    assignment);
+
+            // 7. Validate enrollment and assignment
             validateEnrollmentAndAssignment(
                     enrollment,
                     assignment);
 
+            // 8. Duplicate attendance validation
             boolean alreadyMarked =
                     repository
                             .existsByAttendanceDateAndStudentEnrollmentIdAndTeacherSubjectAssignmentId(
@@ -424,6 +488,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                                 + enrollment.getId());
             }
 
+            // 9. Build attendance entity
             Attendance attendance = Attendance.builder()
                     .attendanceDate(request.getAttendanceDate())
                     .studentEnrollment(enrollment)
@@ -436,6 +501,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             attendances.add(attendance);
         }
 
+        // 10. Save all attendance records
         List<Attendance> savedAttendances =
                 repository.saveAll(attendances);
 
@@ -445,6 +511,7 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         return mapper.toResponseList(savedAttendances);
     }
+
 
     private void validateDuplicateStudentEnrollments(
             BulkAttendanceRequest request) {
@@ -464,6 +531,7 @@ public class AttendanceServiceImpl implements AttendanceService {
         }
     }
 
+
     @Override
     @Transactional(readOnly = true)
     public List<AttendanceResponse> getDailyAttendance(
@@ -477,15 +545,23 @@ public class AttendanceServiceImpl implements AttendanceService {
                 classRoomId,
                 sectionId);
 
-        List<Attendance> attendances =
-                repository
-                        .findByAttendanceDateAndStudentEnrollmentClassRoomIdAndStudentEnrollmentSectionIdAndActiveTrue(
-                                attendanceDate,
-                                classRoomId,
-                                sectionId);
+        Specification<Attendance> specification = tenantSpecification()
+                .and((root, query, cb) -> cb.equal(
+                        root.get("attendanceDate"), attendanceDate))
+                .and((root, query, cb) -> cb.equal(
+                        root.get("studentEnrollment").get("classRoom").get("id"),
+                        classRoomId))
+                .and((root, query, cb) -> cb.equal(
+                        root.get("studentEnrollment").get("section").get("id"),
+                        sectionId))
+                .and((root, query, cb) -> cb.isTrue(root.get("active")));
+
+        List<Attendance> attendances = repository.findAll(specification);
 
         return mapper.toResponseList(attendances);
     }
+
+
 
     @Override
     @Transactional(readOnly = true)
@@ -498,56 +574,71 @@ public class AttendanceServiceImpl implements AttendanceService {
                 "Fetching monthly attendance summary. StudentEnrollment={}, Year={}, Month={}",
                 studentEnrollmentId,
                 year,
-                month);
+                month
+        );
 
+        // 1. Get logged-in user's organization
         StudentEnrollment enrollment =
-                studentEnrollmentRepository.findById(studentEnrollmentId)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Student Enrollment",
-                                        studentEnrollmentId));
+                (isSuperAdmin()
+                        ? studentEnrollmentRepository.findById(studentEnrollmentId)
+                        : studentEnrollmentRepository.findByIdAndOrganizationId(
+                        studentEnrollmentId, requireOrganizationId()))
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Student Enrollment", studentEnrollmentId));
 
+        // 4. Calculate month date range
         YearMonth yearMonth = YearMonth.of(year, month);
 
         LocalDate fromDate = yearMonth.atDay(1);
         LocalDate toDate = yearMonth.atEndOfMonth();
 
-        List<Attendance> attendances =
-                repository
-                        .findByStudentEnrollmentIdAndAttendanceDateBetweenAndActiveTrue(
-                                studentEnrollmentId,
-                                fromDate,
-                                toDate);
+        Specification<Attendance> monthlySpecification = tenantSpecification()
+                .and((root, query, cb) -> cb.equal(
+                        root.get("studentEnrollment").get("id"), studentEnrollmentId))
+                .and((root, query, cb) -> cb.between(
+                        root.get("attendanceDate"), fromDate, toDate))
+                .and((root, query, cb) -> cb.isTrue(root.get("active")));
 
+        List<Attendance> attendances = repository.findAll(monthlySpecification);
+
+        // 6. Calculate attendance statistics
         long totalDays = attendances.size();
 
         long presentDays = countByStatus(
                 attendances,
-                AttendanceStatus.PRESENT);
+                AttendanceStatus.PRESENT
+        );
 
         long absentDays = countByStatus(
                 attendances,
-                AttendanceStatus.ABSENT);
+                AttendanceStatus.ABSENT
+        );
 
         long lateDays = countByStatus(
                 attendances,
-                AttendanceStatus.LATE);
+                AttendanceStatus.LATE
+        );
 
         long halfDays = countByStatus(
                 attendances,
-                AttendanceStatus.HALF_DAY);
+                AttendanceStatus.HALF_DAY
+        );
 
         long leaveDays = countByStatus(
                 attendances,
-                AttendanceStatus.LEAVE);
+                AttendanceStatus.LEAVE
+        );
 
+        // 7. Calculate attendance percentage
         double attendancePercentage =
                 calculateAttendancePercentage(
                         totalDays,
                         presentDays,
                         lateDays,
-                        halfDays);
+                        halfDays
+                );
 
+        // 8. Build response
         return MonthlyAttendanceSummaryResponse.builder()
                 .studentEnrollmentId(enrollment.getId())
                 .year(year)
@@ -561,6 +652,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .attendancePercentage(attendancePercentage)
                 .build();
     }
+
 
     private long countByStatus(
             List<Attendance> attendances,
@@ -594,29 +686,6 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Override
     @Transactional(readOnly = true)
     public List<AttendanceResponse> getTeacherAttendance(
-            Long teacherId) {
-
-        log.info(
-                "Fetching attendance for Teacher={}",
-                teacherId);
-
-        repository.findById(teacherId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Teacher",
-                                teacherId));
-
-        List<Attendance> attendances =
-                repository
-                        .findByTeacherSubjectAssignmentTeacherIdAndActiveTrue(
-                                teacherId);
-
-        return mapper.toResponseList(attendances);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<AttendanceResponse> getTeacherAttendance(
             Long teacherId,
             LocalDate fromDate,
             LocalDate toDate) {
@@ -627,22 +696,15 @@ public class AttendanceServiceImpl implements AttendanceService {
                 fromDate,
                 toDate);
 
-        repository.findById(teacherId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Teacher",
-                                teacherId));
-
         validateDateRange(fromDate, toDate);
 
-        List<Attendance> attendances =
-                repository
-                        .findByTeacherSubjectAssignmentTeacherIdAndAttendanceDateBetweenAndActiveTrue(
-                                teacherId,
-                                fromDate,
-                                toDate);
+        Specification<Attendance> specification = tenantSpecification()
+                .and(AttendanceSpecification.hasTeacher(teacherId))
+                .and((root, query, cb) -> cb.between(
+                        root.get("attendanceDate"), fromDate, toDate))
+                .and((root, query, cb) -> cb.isTrue(root.get("active")));
 
-        return mapper.toResponseList(attendances);
+        return mapper.toResponseList(repository.findAll(specification));
     }
     private void validateDateRange(
             LocalDate fromDate,
@@ -659,4 +721,98 @@ public class AttendanceServiceImpl implements AttendanceService {
         }
     }
 
+    private void validateOrganization(
+            StudentEnrollment enrollment,
+            TeacherSubjectAssignment assignment) {
+
+        Long enrollmentOrganizationId = enrollment.getAcademicSession()
+                .getOrganization().getId();
+
+        Long assignmentOrganizationId = assignment.getAcademicSession()
+                .getOrganization().getId();
+
+        if (!enrollmentOrganizationId.equals(assignmentOrganizationId)) {
+            throw new BusinessException(
+                    "Student Enrollment and Teacher Assignment belong to different organizations.");
+        }
+
+        if (!isSuperAdmin()
+                && !enrollmentOrganizationId.equals(requireOrganizationId())) {
+            throw new ResourceNotFoundException("Attendance resources", enrollment.getId());
+        }
+    }
+
+    private Long requireOrganizationId() {
+        Long organizationId = currentUserService.getOrganizationId();
+        if (organizationId == null) {
+            throw new BusinessException(
+                    "Organization is not assigned to the logged-in user.");
+        }
+        return organizationId;
+    }
+
+    /**
+     * Applies tenant isolation to Attendance queries.
+     * Super Admin sees all valid records; regular Admin sees only their tenant.
+     */
+    private Specification<Attendance> tenantSpecification() {
+        Specification<Attendance> sameOrganization = (root, query, cb) ->
+                cb.equal(
+                        root.get("studentEnrollment").get("academicSession")
+                                .get("organization").get("id"),
+                        root.get("teacherSubjectAssignment").get("academicSession")
+                                .get("organization").get("id"));
+
+        if (isSuperAdmin()) {
+            return sameOrganization;
+        }
+
+        Long organizationId = requireOrganizationId();
+
+        return sameOrganization.and((root, query, cb) -> cb.and(
+                cb.equal(
+                        root.get("studentEnrollment").get("academicSession")
+                                .get("organization").get("id"),
+                        organizationId),
+                cb.equal(
+                        root.get("teacherSubjectAssignment").get("academicSession")
+                                .get("organization").get("id"),
+                        organizationId)
+        ));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AttendanceResponse> getTeacherAttendance(Long teacherId) {
+
+        log.info("Fetching attendance for teacher: {}", teacherId);
+
+        Specification<Attendance> specification = tenantSpecification()
+                .and(AttendanceSpecification.hasTeacher(teacherId))
+                .and((root, query, cb) -> cb.isTrue(root.get("active")));
+
+        return mapper.toResponseList(repository.findAll(specification));
+    }
+    private boolean isSuperAdmin() {
+        return currentUserService.hasRole("ROLE_SUPER_ADMIN");
+    }
+
+    private Attendance getAttendanceForCurrentUser(Long id) {
+
+        if (isSuperAdmin()) {
+            return repository.findById(id)
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Attendance", id));
+        }
+
+        Long organizationId = currentUserService.getOrganizationId();
+
+        if (organizationId == null) {
+            throw new ResourceNotFoundException("Attendance", id);
+        }
+
+        return repository.findByIdAndOrganizationId(id, organizationId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Attendance", id));
+    }
 }

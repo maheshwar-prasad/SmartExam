@@ -1,3 +1,4 @@
+
 package com.smartexam.attendance.dto;
 
 import com.smartexam.attendance.enums.EmployeeAttendanceStatus;
@@ -16,7 +17,9 @@ public class EmployeeAttendanceRequest {
     @NotNull(message = "Employee ID is required")
     private Long employeeId;
 
-    @NotNull(message = "Organization ID is required")
+    // Optional for tenant users.
+    // The backend resolves their organization from the authenticated user.
+    // Used only when an authorized Super Admin selects an organization.
     private Long organizationId;
 
     @NotNull(message = "Attendance date is required")

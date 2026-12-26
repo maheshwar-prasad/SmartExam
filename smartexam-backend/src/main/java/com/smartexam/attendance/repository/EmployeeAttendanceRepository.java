@@ -59,4 +59,30 @@ public interface EmployeeAttendanceRepository
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     );
+
+    Optional<EmployeeAttendance> findByIdAndOrganization_Id(
+            Long id,
+            Long organizationId
+    );
+
+    Optional<EmployeeAttendance>
+    findByEmployee_IdAndOrganization_IdAndAttendanceDate(
+            Long employeeId,
+            Long organizationId,
+            LocalDate attendanceDate
+    );
+
+    boolean existsByEmployee_IdAndOrganization_IdAndAttendanceDate(
+            Long employeeId,
+            Long organizationId,
+            LocalDate attendanceDate
+    );
+
+    List<EmployeeAttendance>
+    findByEmployee_IdAndOrganization_IdAndAttendanceDateBetween(
+            Long employeeId,
+            Long organizationId,
+            LocalDate startDate,
+            LocalDate endDate
+    );
 }

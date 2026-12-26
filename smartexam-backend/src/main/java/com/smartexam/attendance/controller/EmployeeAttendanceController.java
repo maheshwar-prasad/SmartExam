@@ -1,3 +1,4 @@
+
 package com.smartexam.attendance.controller;
 
 import com.smartexam.attendance.dto.*;
@@ -15,6 +16,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -52,7 +55,7 @@ public class EmployeeAttendanceController {
 
     @GetMapping("/daily")
     public ResponseEntity<Page<EmployeeAttendanceResponse>> getDailyAttendance(
-            @RequestParam Long organizationId,
+            @RequestParam(required = false) Long organizationId,
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate attendanceDate,
@@ -88,6 +91,7 @@ public class EmployeeAttendanceController {
                 size,
                 Sort.by(direction, sortProperty)
         );
+
         return ResponseEntity.ok(
                 attendanceService.getDailyAttendance(
                         organizationId, attendanceDate, pageable));
@@ -96,7 +100,7 @@ public class EmployeeAttendanceController {
     @GetMapping("/date-range")
     public ResponseEntity<List<EmployeeAttendanceResponse>>
     getAttendanceBetweenDates(
-            @RequestParam Long organizationId,
+            @RequestParam(required = false) Long organizationId,
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate startDate,
@@ -108,6 +112,7 @@ public class EmployeeAttendanceController {
                 attendanceService.getAttendanceBetweenDates(
                         organizationId, startDate, endDate));
     }
+
     @GetMapping("/employee/{employeeId}/date-range")
     public ResponseEntity<List<EmployeeAttendanceResponse>>
     getEmployeeAttendance(
@@ -123,14 +128,16 @@ public class EmployeeAttendanceController {
                 attendanceService.getEmployeeAttendanceBetweenDates(
                         employeeId, startDate, endDate));
     }
+
     @GetMapping("/daily/count")
     public ResponseEntity<Map<String, Long>> getDailyStatusCounts(
-            @RequestParam Long organizationId,
+            @RequestParam(required = false) Long organizationId,
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate attendanceDate) {
 
-        Map<String, Long> counts = new java.util.LinkedHashMap<>();
+        Map<String, Long> counts = new LinkedHashMap<>();
+
         for (EmployeeAttendanceStatus status
                 : EmployeeAttendanceStatus.values()) {
             counts.put(
@@ -138,13 +145,14 @@ public class EmployeeAttendanceController {
                     attendanceService.countByStatus(
                             organizationId, attendanceDate, status));
         }
+
         return ResponseEntity.ok(counts);
     }
 
     @GetMapping("/monthly-summary")
     public ResponseEntity<List<EmployeeMonthlyAttendanceResponse>>
     getMonthlyAttendanceSummary(
-            @RequestParam Long organizationId,
+            @RequestParam(required = false) Long organizationId,
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate startDate,
@@ -160,13 +168,13 @@ public class EmployeeAttendanceController {
     @PostMapping("/check-in")
     public ResponseEntity<EmployeeAttendanceResponse> checkIn(
             @RequestParam Long employeeId,
-            @RequestParam Long organizationId,
+            @RequestParam(required = false) Long organizationId,
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate attendanceDate,
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
-            java.time.LocalTime checkInTime) {
+            LocalTime checkInTime) {
 
         return ResponseEntity.ok(
                 attendanceService.checkIn(
@@ -177,13 +185,13 @@ public class EmployeeAttendanceController {
     @PostMapping("/check-out")
     public ResponseEntity<EmployeeAttendanceResponse> checkOut(
             @RequestParam Long employeeId,
-            @RequestParam Long organizationId,
+            @RequestParam(required = false) Long organizationId,
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate attendanceDate,
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
-            java.time.LocalTime checkOutTime) {
+            LocalTime checkOutTime) {
 
         return ResponseEntity.ok(
                 attendanceService.checkOut(
@@ -193,7 +201,7 @@ public class EmployeeAttendanceController {
 
     @GetMapping("/dashboard")
     public ResponseEntity<EmployeeAttendanceDashboardResponse> getDashboard(
-            @RequestParam Long organizationId,
+            @RequestParam(required = false) Long organizationId,
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate attendanceDate) {

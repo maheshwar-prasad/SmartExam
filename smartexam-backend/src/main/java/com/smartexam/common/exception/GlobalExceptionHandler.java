@@ -4,6 +4,7 @@ import com.smartexam.staff.directory.exception.DuplicateStaffException;
 import com.smartexam.staff.directory.exception.StaffNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -258,6 +260,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleDataIntegrityViolation(
             DataIntegrityViolationException exception,
             HttpServletRequest request) {
+
+        // Log the complete exception for debugging.
+        log.error(
+                "Database integrity violation on {}: {}",
+                request.getRequestURI(),
+                exception.getMostSpecificCause().getMessage(),
+                exception
+        );
 
         return buildResponse(
                 HttpStatus.CONFLICT,

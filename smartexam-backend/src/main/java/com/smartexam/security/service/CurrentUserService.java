@@ -30,11 +30,29 @@ public class CurrentUserService {
     }
 
     public Long getOrganizationId() {
-        return getCurrentUser().getUser().getOrganization().getId();
+
+        var user = getCurrentUser().getUser();
+
+        if (user.getOrganization() == null) {
+            throw new IllegalStateException(
+                    "Organization is not assigned to the current user"
+            );
+        }
+
+        return user.getOrganization().getId();
     }
 
     public String getRole() {
-        return getCurrentUser().getUser().getRole().getName();
+
+        var user = getCurrentUser().getUser();
+
+        if (user.getRole() == null) {
+            throw new IllegalStateException(
+                    "Role is not assigned to the current user"
+            );
+        }
+
+        return user.getRole().getName();
     }
 
     public String getEmail() {
@@ -45,8 +63,13 @@ public class CurrentUserService {
         return getCurrentUser().getAuthorities().stream().anyMatch(authority -> authority.getAuthority().equals("ROLE_" + role));
     }
 
+
     public boolean isAdmin() {
         return hasRole("ADMIN");
+    }
+
+    public boolean isSuperAdmin() {
+        return hasRole("SUPER_ADMIN");
     }
 
     public boolean isOrganizationAdmin() {
@@ -60,4 +83,5 @@ public class CurrentUserService {
     public boolean isStudent() {
         return hasRole("STUDENT");
     }
+
 }

@@ -54,28 +54,20 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         log.info("Login request received for {}", request.getEmail());
 
-        Authentication authentication =
-                authenticationManager.authenticate(
-                        new UsernamePasswordAuthenticationToken(
-                                request.getEmail(),
-                                request.getPassword()
-                        )
-                );
+        Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
 
         if (!authentication.isAuthenticated()) {
             throw new BadCredentialsException("Invalid username or password");
         }
 
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() ->
-                        new UsernameNotFoundException("User not found"));
+        User user = userRepository.findByEmail(request.getEmail()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         String accessToken = jwtService.generateAccessToken(user);
 
-        RefreshToken refreshToken =
-                refreshTokenService.createRefreshToken(user);
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
 
         log.info("User {} logged in successfully", user.getEmail());
+
 
         return JwtResponse.builder()
                 .accessToken(accessToken)
@@ -84,9 +76,18 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .role(user.getRole().getName())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
+                .userId(user.getId())
+                .organizationId(
+                        user.getOrganization() != null
+                                ? user.getOrganization().getId()
+                                : null
+                )
                 .build();
 
+
     }
+
+
 
     @SneakyThrows
     @Override
@@ -155,12 +156,22 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         RefreshToken newRefreshToken =
                 refreshTokenService.createRefreshToken(user);
         log.info("Access token refreshed successfully for {}", user.getEmail());
+
         return JwtResponse.builder()
                 .accessToken(accessToken)
-                .refreshToken(newRefreshToken.getToken())
+                .refreshToken(refreshToken.getToken())
                 .username(user.getEmail())
                 .role(user.getRole().getName())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .userId(user.getId())
+                .organizationId(
+                        user.getOrganization() != null
+                                ? user.getOrganization().getId()
+                                : null
+                )
                 .build();
+
     }
 
     @Override
