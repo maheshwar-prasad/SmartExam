@@ -1,0 +1,467 @@
+<div class="page-container">
+
+  <!-- ===================================================== -->
+  <!-- HEADER -->
+  <!-- ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Academics</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>Class Subjects</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>
+          {{ isEditMode ? 'Edit' : 'Create' }}
+        </span>
+
+      </div>
+
+      <h1>
+        {{ pageTitle }}
+      </h1>
+
+      <p>
+        {{
+        isEditMode
+        ? 'Update the subject assigned to a class.'
+        : 'Assign a subject to a class.'
+        }}
+      </p>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="cancel()">
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Back
+
+    </button>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- ERROR -->
+  <!-- ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert-error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- SUCCESS -->
+  <!-- ===================================================== -->
+
+  @if (successMessage) {
+
+  <div class="alert-success">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    <span>
+        {{ successMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- LOADING -->
+  <!-- ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <p>
+      Loading class subject...
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- FORM -->
+  <!-- ===================================================== -->
+
+  @if (!loading) {
+
+  <div class="form-card">
+
+    <div class="form-section">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>
+            Class Subject Assignment
+          </h2>
+
+          <p>
+            Select the academic session, class and subject.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- ================================================= -->
+        <!-- ACADEMIC SESSION -->
+        <!-- ================================================= -->
+
+        <div class="form-group">
+
+          <label for="academicSessionId">
+
+            Academic Session
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <select
+            id="academicSessionId"
+            name="academicSessionId"
+            [(ngModel)]="classSubject.academicSessionId"
+            (ngModelChange)="onAcademicSessionChange()">
+
+            <option
+              [ngValue]="0">
+
+              Select Academic Session
+
+            </option>
+
+
+            @for (
+            session of academicSessions;
+            track session.id
+            ) {
+
+            <option [ngValue]="session.id">
+              {{ session.name }}
+
+              @if (session.code) {
+              — {{ session.code }}
+              }
+            </option>
+
+            }
+
+          </select>
+
+
+          @if (
+          academicSessions.length === 0
+          ) {
+
+          <small class="field-help error-text">
+
+            No active academic sessions available.
+
+          </small>
+
+          }
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- CLASS -->
+        <!-- ================================================= -->
+
+        <div class="form-group">
+
+          <label for="classRoomId">
+
+            Class
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <select
+            id="classRoomId"
+            name="classRoomId"
+            [(ngModel)]="classSubject.classRoomId">
+
+            <option
+              [ngValue]="0">
+
+              Select Class
+
+            </option>
+
+
+            @for (
+            classRoom of classRooms;
+            track classRoom.id
+            ) {
+
+            <option
+              [ngValue]="classRoom.id">
+
+              {{ classRoom.name }}
+
+              @if (classRoom.code) {
+              — {{ classRoom.code }}
+              }
+
+            </option>
+
+            }
+
+          </select>
+
+
+          @if (
+          classRooms.length === 0
+          ) {
+
+          <small class="field-help error-text">
+
+            No active classes available.
+
+          </small>
+
+          }
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- SUBJECT -->
+        <!-- ================================================= -->
+
+        <div class="form-group">
+
+          <label for="subjectId">
+
+            Subject
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <select
+            id="subjectId"
+            name="subjectId"
+            [(ngModel)]="classSubject.subjectId">
+
+            <option
+              [ngValue]="0">
+
+              Select Subject
+
+            </option>
+
+
+            @for (
+            subject of subjects;
+            track subject.id
+            ) {
+
+            <option
+              [ngValue]="subject.id">
+
+              {{ subject.name }}
+
+              @if (subject.code) {
+              — {{ subject.code }}
+              }
+
+            </option>
+
+            }
+
+          </select>
+
+
+          @if (
+          subjects.length === 0
+          ) {
+
+          <small class="field-help error-text">
+
+            No active subjects available.
+
+          </small>
+
+          }
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- ACTIVE -->
+        <!-- ================================================= -->
+
+        @if (isEditMode) {
+
+        <div class="form-group">
+
+          <label for="active">
+
+            Status
+
+          </label>
+
+
+          <select
+            id="active"
+            name="active"
+            [(ngModel)]="classSubject.active">
+
+            <option
+              [ngValue]="true">
+
+              Active
+
+            </option>
+
+            <option
+              [ngValue]="false">
+
+              Inactive
+
+            </option>
+
+          </select>
+
+        </div>
+
+        }
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- INFORMATION -->
+    <!-- ===================================================== -->
+
+    <div class="info-box">
+
+      <mat-icon>
+        info
+      </mat-icon>
+
+      <div>
+
+        <strong>
+          Assignment rule
+        </strong>
+
+        <p>
+          A subject can be assigned only once to the same
+          class within the selected academic session.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- ACTIONS -->
+    <!-- ===================================================== -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="saving"
+        (click)="cancel()">
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="saving"
+        (click)="save()">
+
+        @if (saving) {
+
+        <mat-icon class="button-spinner">
+          sync
+        </mat-icon>
+
+        Saving...
+
+        } @else {
+
+        <mat-icon>
+          save
+        </mat-icon>
+
+        {{ isEditMode ? 'Update' : 'Save' }}
+
+        }
+
+      </button>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

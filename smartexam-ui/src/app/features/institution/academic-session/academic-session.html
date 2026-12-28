@@ -1,0 +1,336 @@
+<section class="academic-session-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        <span>Institution</span>
+        <span>/</span>
+        <strong>Academic Sessions</strong>
+      </div>
+
+      <h1>Academic Sessions</h1>
+
+      <p>
+        Manage academic years and sessions for your organization.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="openCreateForm()">
+
+      <span class="button-icon">+</span>
+      Create Academic Session
+
+    </button>
+
+  </div>
+
+  <!-- Messages -->
+  @if (successMessage) {
+  <div class="alert success-alert">
+    {{ successMessage }}
+  </div>
+  }
+
+  @if (errorMessage) {
+  <div class="alert error-alert">
+    {{ errorMessage }}
+  </div>
+  }
+
+  <!-- Current Session -->
+  @if (currentAcademicSession) {
+  <div class="current-session-card">
+
+    <div class="current-session-icon">
+      ✓
+    </div>
+
+    <div class="current-session-content">
+        <span class="section-label">
+          Current Academic Session
+        </span>
+
+      <h2>
+        {{ currentAcademicSession.name }}
+      </h2>
+
+      <p>
+        {{ formatDate(currentAcademicSession.startDate) }}
+        -
+        {{ formatDate(currentAcademicSession.endDate) }}
+      </p>
+    </div>
+
+    <span class="status-badge active">
+        Active
+      </span>
+
+  </div>
+  }
+
+  <!-- Filters -->
+  <div class="filter-card">
+
+    <div class="search-box">
+
+      <label for="sessionSearch">
+        Search Academic Session
+      </label>
+
+      <input
+        id="sessionSearch"
+        type="text"
+        placeholder="Search by session name..."
+        [(ngModel)]="searchText"
+        (ngModelChange)="onSearchChange()" />
+
+    </div>
+
+    <div class="filter-box">
+
+      <label for="sessionStatus">
+        Status
+      </label>
+
+      <select
+        id="sessionStatus"
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="onStatusFilterChange()">
+
+        <option value="ALL">
+          All Sessions
+        </option>
+
+        <option value="ACTIVE">
+          Active
+        </option>
+
+        <option value="INACTIVE">
+          Inactive
+        </option>
+
+      </select>
+
+    </div>
+
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="clearFilters()">
+
+      Clear Filters
+
+    </button>
+
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <p>Loading academic sessions...</p>
+  </div>
+
+  } @else {
+
+  <!-- Empty State -->
+  @if (filteredAcademicSessions.length === 0) {
+
+  <div class="empty-card">
+
+    <div class="empty-icon">
+      📅
+    </div>
+
+    <h2>No Academic Sessions Found</h2>
+
+    <p>
+      Create your first academic session to get started.
+    </p>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="openCreateForm()">
+
+      Create Academic Session
+
+    </button>
+
+  </div>
+
+  } @else {
+
+  <!-- Session Table -->
+  <div class="table-card">
+
+    <div class="table-header">
+
+      <div>
+        <h2>Academic Session List</h2>
+
+        <p>
+          {{ filteredAcademicSessions.length }}
+          session(s) found
+        </p>
+      </div>
+
+    </div>
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+        <tr>
+          <th>#</th>
+          <th>Session Name</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Status</th>
+          <th>Current</th>
+          <th class="action-column">
+            Actions
+          </th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        @for (
+        session of filteredAcademicSessions;
+        track session.id;
+        let index = $index
+        ) {
+
+        <tr>
+
+          <td>
+            {{ index + 1 }}
+          </td>
+
+          <td>
+            <div class="session-name">
+              {{ session.name }}
+            </div>
+          </td>
+
+          <td>
+            {{ formatDate(session.startDate) }}
+          </td>
+
+          <td>
+            {{ formatDate(session.endDate) }}
+          </td>
+
+          <td>
+
+            @if (session.active) {
+            <span class="status-badge active">
+                        Active
+                      </span>
+            } @else {
+            <span class="status-badge inactive">
+                        Inactive
+                      </span>
+            }
+
+          </td>
+
+          <td>
+
+            @if (session.currentSession) {
+            <span class="current-badge">
+                        Current
+                      </span>
+            } @else {
+            <span class="not-current">
+                        —
+                      </span>
+            }
+
+          </td>
+
+          <td class="actions-cell">
+
+<!--            <button-->
+<!--              type="button"-->
+<!--              class="table-button edit-button"-->
+<!--              title="Edit academic session"-->
+<!--              (click)="openEditForm(session)">-->
+
+<!--              Edit-->
+
+<!--            </button>-->
+            <button
+              type="button"
+              class="table-button edit-button"
+              title="Edit academic session"
+              (click)="editAcademicSession(session.id)">
+              Edit
+            </button>
+
+            @if (session.active) {
+
+            <button
+              type="button"
+              class="table-button deactivate-button"
+              [disabled]="actionLoading"
+              title="Deactivate academic session"
+              (click)="deactivateSession(session)">
+
+              Deactivate
+
+            </button>
+
+            } @else {
+
+            <button
+              type="button"
+              class="table-button activate-button"
+              [disabled]="actionLoading"
+              title="Activate academic session"
+              (click)="activateSession(session)">
+
+              Activate
+
+            </button>
+
+            }
+
+            <button
+              type="button"
+              class="table-button delete-button"
+              [disabled]="actionLoading"
+              title="Delete academic session"
+              (click)="deleteSession(session)">
+
+              Delete
+
+            </button>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  }
+
+  }
+
+</section>

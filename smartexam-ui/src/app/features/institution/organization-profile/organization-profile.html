@@ -1,0 +1,845 @@
+<div class="organization-page">
+
+  <!-- ===================================================== -->
+  <!-- PAGE HEADER -->
+  <!-- ===================================================== -->
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="breadcrumb">
+        <span>Institution</span>
+        <span class="separator">/</span>
+        <span class="current">Organization Profile</span>
+      </div>
+
+      <h1>Organization Profile</h1>
+
+      <p>
+        Manage your organization's basic information and contact details.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="btn btn-edit"
+        (click)="enableEdit()"
+        [disabled]="actionLoading || saving">
+
+        <span class="edit-icon" aria-hidden="true">✎</span>
+        <span>Edit Profile</span>
+
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- SUCCESS MESSAGE -->
+  <!-- ===================================================== -->
+
+  @if (successMessage) {
+
+  <div
+    class="alert alert-success"
+    role="alert">
+
+    <span class="alert-icon">✓</span>
+
+    <span>
+        {{ successMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- ERROR MESSAGE -->
+  <!-- ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div
+    class="alert alert-error"
+    role="alert">
+
+    <span class="alert-icon">!</span>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- LOADING STATE -->
+  <!-- ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <div class="spinner"></div>
+
+    <div class="loading-text">
+      Loading organization profile...
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- ORGANIZATION EXISTS -->
+  <!-- ===================================================== -->
+
+  @else if (organization) {
+
+
+  <!-- =================================================== -->
+  <!-- READ-ONLY PROFILE VIEW -->
+  <!-- =================================================== -->
+
+  @if (!editMode) {
+
+  <div class="profile-layout">
+
+
+    <!-- =============================================== -->
+    <!-- LEFT COLUMN -->
+    <!-- =============================================== -->
+
+    <div class="left-column">
+
+
+      <!-- ============================================= -->
+      <!-- ORGANIZATION SUMMARY -->
+      <!-- ============================================= -->
+
+      <div class="profile-card organization-summary">
+
+        <div class="organization-logo-section">
+
+          <div class="organization-logo">
+
+            @if (logoPreviewUrl) {
+
+            <img
+              [src]="logoPreviewUrl"
+              [alt]="organization.name || 'Organization logo'" />
+
+            } @else {
+
+            <span>
+                    {{ getOrganizationInitials() }}
+                  </span>
+
+            }
+
+          </div>
+
+        </div>
+
+
+        <h2>
+          {{ organization.name || 'Organization' }}
+        </h2>
+
+
+        <div class="organization-code">
+          {{ organization.code || 'No code available' }}
+        </div>
+
+
+        <div
+          class="status-badge"
+          [class.active]="organization.active"
+          [class.inactive]="!organization.active">
+
+          <span class="status-dot"></span>
+
+          {{ organization.active ? 'Active' : 'Inactive' }}
+
+        </div>
+
+
+        <div class="summary-divider"></div>
+
+
+        <div class="summary-item">
+
+              <span class="summary-label">
+                Organization ID
+              </span>
+
+          <span class="summary-value">
+                #{{ organization.id }}
+              </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- ============================================= -->
+      <!-- ACCOUNT STATUS -->
+      <!-- ============================================= -->
+
+      <div class="profile-card status-card">
+
+        <div class="card-title-row">
+
+          <div>
+
+            <h3>
+              Account Status
+            </h3>
+
+            <p>
+              Manage organization availability.
+            </p>
+
+          </div>
+
+
+          <div
+            class="status-icon"
+            [class.active]="organization.active">
+
+            {{ organization.active ? '✓' : '!' }}
+
+          </div>
+
+        </div>
+
+
+        <div class="status-content">
+
+          <div>
+
+            <strong>
+              {{
+              organization.active
+              ? 'Organization is active'
+              : 'Organization is inactive'
+              }}
+            </strong>
+
+            <p>
+
+              @if (organization.active) {
+
+              This organization is currently active
+              and available throughout SmartExam.
+
+              } @else {
+
+              This organization is currently inactive
+              and unavailable throughout SmartExam.
+
+              }
+
+            </p>
+
+          </div>
+
+        </div>
+
+
+        @if (organization.active) {
+
+        <button
+          type="button"
+          class="btn btn-danger-outline full-width"
+          (click)="deactivateOrganization()"
+          [disabled]="actionLoading || saving">
+
+          @if (actionLoading) {
+          Processing...
+          } @else {
+          Deactivate Organization
+          }
+
+        </button>
+
+        } @else {
+
+        <button
+          type="button"
+          class="btn btn-success full-width"
+          (click)="activateOrganization()"
+          [disabled]="actionLoading || saving">
+
+          @if (actionLoading) {
+          Processing...
+          } @else {
+          Activate Organization
+          }
+
+        </button>
+
+        }
+
+      </div>
+
+    </div>
+
+
+    <!-- =============================================== -->
+    <!-- RIGHT COLUMN -->
+    <!-- =============================================== -->
+
+    <div class="right-column">
+
+
+      <!-- ============================================= -->
+      <!-- ORGANIZATION INFORMATION -->
+      <!-- ============================================= -->
+
+      <!-- Organization Information Card -->
+      <section class="profile-card">
+        <div class="card-header">
+          <div>
+            <h3>Organization Information</h3>
+
+            <p>
+              Basic information about your institution.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-edit btn-edit-small"
+            (click)="enableEdit()"
+            [disabled]="actionLoading || saving">
+
+            <span class="edit-icon" aria-hidden="true">✎</span>
+            <span>Edit</span>
+
+          </button>
+        </div>
+
+        <div class="information-grid">
+          <div class="info-item">
+            <span class="info-label">Organization Name</span>
+            <span class="info-value">
+        {{ organization?.name || '—' }}
+      </span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">Organization Code</span>
+            <span class="info-value code-value">
+        {{ organization?.code || '—' }}
+      </span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">Email Address</span>
+            <span class="info-value">
+        {{ organization?.email || '—' }}
+      </span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">Mobile Number</span>
+            <span class="info-value">
+        {{ organization?.mobile || '—' }}
+      </span>
+          </div>
+
+          <div class="info-item full-span">
+            <span class="info-label">Address</span>
+            <span class="info-value address-value">
+        {{ organization?.address || '—' }}
+      </span>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ============================================= -->
+      <!-- CONTACT INFORMATION -->
+      <!-- ============================================= -->
+
+      <div class="profile-card contact-card">
+
+        <div class="card-header">
+
+          <div>
+
+            <h3>
+              Contact Information
+            </h3>
+
+            <p>
+              Organization communication details.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="contact-grid">
+
+
+          <!-- Email -->
+          <div class="contact-item">
+
+            <div class="contact-icon">
+              ✉
+            </div>
+
+            <div>
+
+                  <span class="contact-label">
+                    Email
+                  </span>
+
+              <span class="contact-value">
+                    {{ organization.email || 'Not provided' }}
+                  </span>
+
+            </div>
+
+          </div>
+
+
+          <!-- Mobile -->
+          <div class="contact-item">
+
+            <div class="contact-icon">
+              ☎
+            </div>
+
+            <div>
+
+                  <span class="contact-label">
+                    Mobile
+                  </span>
+
+              <span class="contact-value">
+                    {{ organization.mobile || 'Not provided' }}
+                  </span>
+
+            </div>
+
+          </div>
+
+
+          <!-- Address -->
+          <div class="contact-item full-span">
+
+            <div class="contact-icon">
+              ⌖
+            </div>
+
+            <div>
+
+                  <span class="contact-label">
+                    Address
+                  </span>
+
+              <span class="contact-value">
+                    {{ organization.address || 'Not provided' }}
+                  </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ============================================= -->
+      <!-- PROFILE INFORMATION -->
+      <!-- ============================================= -->
+
+      <div class="profile-card">
+
+        <div class="card-header">
+
+          <div>
+
+            <h3>
+              Profile Information
+            </h3>
+
+            <p>
+              System information for this organization.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="metadata-grid">
+
+
+          <!-- Organization ID -->
+          <div class="metadata-item">
+
+                <span>
+                  Organization ID
+                </span>
+
+            <strong>
+              {{ organization.id }}
+            </strong>
+
+          </div>
+
+
+          <!-- Status -->
+          <div class="metadata-item">
+
+                <span>
+                  Status
+                </span>
+
+            <strong
+              [class.status-active]="organization.active"
+              [class.status-inactive]="!organization.active">
+
+              {{ organization.active ? 'Active' : 'Inactive' }}
+
+            </strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- =================================================== -->
+  <!-- EDIT ORGANIZATION VIEW -->
+  <!-- =================================================== -->
+
+  @if (editMode) {
+
+  <div class="edit-layout">
+
+
+    <!-- =============================================== -->
+    <!-- EDIT FORM CARD -->
+    <!-- =============================================== -->
+
+    <div class="profile-card edit-profile-card">
+
+      <div class="card-header">
+
+        <div>
+
+          <h3>
+            Edit Organization Information
+          </h3>
+
+          <p>
+            Update your organization's basic information
+            and contact details.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="card-body">
+
+        <form
+          class="organization-edit-form"
+          (ngSubmit)="save()"
+          #organizationForm="ngForm">
+
+
+          <!-- ========================================= -->
+          <!-- ORGANIZATION NAME -->
+          <!-- ========================================= -->
+
+          <div class="form-group">
+
+            <label for="organizationName">
+              Organization Name
+            </label>
+
+            <input
+              id="organizationName"
+              name="name"
+              type="text"
+              [(ngModel)]="form.name"
+              placeholder="Enter organization name"
+              required
+              [disabled]="saving" />
+
+          </div>
+
+
+          <!-- ========================================= -->
+          <!-- ORGANIZATION CODE -->
+          <!-- ========================================= -->
+
+          <div class="form-group">
+
+            <label for="organizationCode">
+              Organization Code
+            </label>
+
+            <input
+              id="organizationCode"
+              name="code"
+              type="text"
+              [(ngModel)]="form.code"
+              placeholder="Enter organization code"
+              required
+              [disabled]="saving" />
+
+          </div>
+
+
+          <!-- ========================================= -->
+          <!-- EMAIL -->
+          <!-- ========================================= -->
+
+          <div class="form-group">
+
+            <label for="organizationEmail">
+              Email Address
+            </label>
+
+            <input
+              id="organizationEmail"
+              name="email"
+              type="email"
+              [(ngModel)]="form.email"
+              placeholder="Enter email address"
+              required
+              [disabled]="saving" />
+
+          </div>
+
+
+          <!-- ========================================= -->
+          <!-- MOBILE -->
+          <!-- ========================================= -->
+
+          <div class="form-group">
+
+            <label for="organizationMobile">
+              Mobile Number
+            </label>
+
+            <input
+              id="organizationMobile"
+              name="mobile"
+              type="text"
+              [(ngModel)]="form.mobile"
+              placeholder="Enter mobile number"
+              [disabled]="saving" />
+
+          </div>
+
+
+          <!-- ========================================= -->
+          <!-- ADDRESS -->
+          <!-- ========================================= -->
+
+          <div class="form-group">
+
+            <label for="organizationAddress">
+              Address
+            </label>
+
+            <textarea
+              id="organizationAddress"
+              name="address"
+              rows="4"
+              [(ngModel)]="form.address"
+              placeholder="Enter organization address"
+              [disabled]="saving">
+                </textarea>
+
+          </div>
+
+
+          <!-- ========================================= -->
+          <!-- LOGO UPLOAD -->
+          <!-- ========================================= -->
+
+          <div class="form-group logo-form-group">
+
+            <label for="organizationLogo">
+              Organization Logo
+            </label>
+
+
+            @if (logoPreviewUrl) {
+
+            <div class="edit-logo-preview">
+
+              <img
+                [src]="logoPreviewUrl"
+                [alt]="organization.name || 'Organization logo'" />
+
+            </div>
+
+            }
+
+
+            <input
+              id="organizationLogo"
+              name="organizationLogo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="onLogoSelected($event)"
+              [disabled]="saving || logoUploading" />
+
+
+            <small class="form-help">
+              JPG, PNG or WEBP. Maximum size: 5 MB.
+            </small>
+
+
+            @if (logoUploading) {
+
+            <div class="upload-status">
+              Uploading logo...
+            </div>
+
+            }
+
+
+            @if (logoError) {
+
+            <div
+              class="field-error"
+              role="alert">
+
+              {{ logoError }}
+
+            </div>
+
+            }
+
+          </div>
+
+
+          <!-- ========================================= -->
+          <!-- FORM MESSAGES -->
+          <!-- ========================================= -->
+
+          @if (errorMessage) {
+
+          <div
+            class="form-error"
+            role="alert">
+
+            {{ errorMessage }}
+
+          </div>
+
+          }
+
+
+          <!-- ========================================= -->
+          <!-- FORM ACTIONS -->
+          <!-- ========================================= -->
+
+          <div class="form-actions">
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="cancel()"
+              [disabled]="saving || logoUploading">
+
+              Cancel
+
+            </button>
+
+
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="
+                    saving ||
+                    logoUploading ||
+                    organizationForm.invalid
+                  ">
+
+              @if (saving) {
+              Saving...
+              } @else {
+              Save Changes
+              }
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- EMPTY STATE -->
+  <!-- ===================================================== -->
+
+  @else {
+
+  <div class="empty-state">
+
+    <div class="empty-icon">
+      !
+    </div>
+
+    <h2>
+      Organization Not Available
+    </h2>
+
+    <p>
+      No organization profile is available yet.
+      Create an organization to get started with SmartExam.
+    </p>
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="createOrganization()"
+      [disabled]="actionLoading">
+
+      + Create Organization
+
+    </button>
+
+  </div>
+
+  }
+
+</div>

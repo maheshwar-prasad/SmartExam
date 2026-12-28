@@ -1,0 +1,185 @@
+<div class="page-container">
+  <div class="breadcrumb">
+    <span>Academics</span>
+    <mat-icon>chevron_right</mat-icon>
+    <strong>Grading System</strong>
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h1>Grading System</h1>
+      <p>Manage grading scales, grade bands and pass criteria.</p>
+    </div>
+
+    <button class="btn-primary" type="button" (click)="create()">
+      <mat-icon>add</mat-icon>
+      Create Grading System
+    </button>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-icon purple">
+        <mat-icon>grading</mat-icon>
+      </div>
+      <div>
+        <span>Total Grading Systems</span>
+        <h2>{{ gradingSystems.length }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div>
+        <span>Active</span>
+        <h2>{{ gradingSystems.filter(s => s.active).length }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon orange">
+        <mat-icon>cancel</mat-icon>
+      </div>
+      <div>
+        <span>Inactive</span>
+        <h2>{{ gradingSystems.filter(s => !s.active).length }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="toolbar">
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (ngModelChange)="applyFilters()"
+          placeholder="Search by name, code or description">
+      </div>
+
+      <select
+        aria-label="Filter by status"
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="applyFilters()">
+        <option value="ALL">All statuses</option>
+        <option value="ACTIVE">Active</option>
+        <option value="INACTIVE">Inactive</option>
+      </select>
+
+      <button class="btn-secondary" type="button" (click)="loadGradingSystems()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      <mat-icon>error_outline</mat-icon>
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="loading" class="loading-state">
+      Loading grading systems...
+    </div>
+
+    <div *ngIf="!loading && !errorMessage && filteredSystems.length === 0"
+         class="empty-state">
+      <mat-icon>grading</mat-icon>
+      <h3>No grading systems found</h3>
+      <p>Create a grading system to define your organization's grade scale.</p>
+      <button class="btn-primary" type="button" (click)="create()">
+        <mat-icon>add</mat-icon>
+        Create Grading System
+      </button>
+    </div>
+
+    <div class="table-wrapper" *ngIf="!loading && filteredSystems.length > 0">
+      <table>
+        <thead>
+        <tr>
+          <th>#</th>
+          <th>Grading System</th>
+          <th>Code</th>
+          <th>Grade Bands</th>
+          <th>Pass Grades</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let system of paginatedSystems; let i = index">
+          <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+
+          <td>
+            <div class="system-name">{{ system.name }}</div>
+            <div class="muted-text">
+              {{ system.description || 'No description' }}
+            </div>
+          </td>
+
+          <td><span class="code-badge">{{ system.code }}</span></td>
+
+          <td>{{ system.grades?.length ?? 0 }}</td>
+
+          <td>
+            {{ system.grades?.filter(g => g.passing).length ?? 0 }}
+          </td>
+
+          <td>
+              <span class="status-badge" [class.inactive]="!system.active">
+                {{ system.active ? 'Active' : 'Inactive' }}
+              </span>
+          </td>
+
+          <td>
+            <div class="actions">
+              <button type="button" title="View" (click)="view(system.id)">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button type="button" title="Edit" (click)="edit(system.id)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                type="button"
+                [title]="system.active ? 'Deactivate' : 'Activate'"
+                (click)="toggleStatus(system)">
+                <mat-icon>{{ system.active ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+              </button>
+              <button type="button" title="Delete" (click)="delete(system.id)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="!loading && filteredSystems.length > 0">
+      <span>
+        Showing
+            {{ (currentPage - 1) * pageSize + 1 }}–{{ visibleCount }}
+            of {{ filteredSystems.length }}
+      </span>
+
+      <div class="pagination-actions">
+        <button
+          type="button"
+          [disabled]="currentPage === 1"
+          (click)="changePage(currentPage - 1)">
+          Previous
+        </button>
+        <span>Page {{ currentPage }} of {{ totalPages }}</span>
+        <button
+          type="button"
+          [disabled]="currentPage === totalPages"
+          (click)="changePage(currentPage + 1)">
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

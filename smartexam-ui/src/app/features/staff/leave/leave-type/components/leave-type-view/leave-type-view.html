@@ -1,0 +1,428 @@
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Staff</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>Leave Management</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>Leave Types</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>View</span>
+
+      </div>
+
+      <h1>Leave Type Details</h1>
+
+      <p>
+        View leave type configuration and policy details.
+      </p>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="goBack()"
+      >
+        <mat-icon>arrow_back</mat-icon>
+        Back
+      </button>
+
+      @if (leaveType) {
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="editLeaveType()"
+      >
+        <mat-icon>edit</mat-icon>
+        Edit
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- Error -->
+  @if (errorMessage) {
+
+  <div class="error-message">
+
+    <mat-icon>error_outline</mat-icon>
+
+    <span>{{ errorMessage }}</span>
+
+  </div>
+
+  }
+
+
+  <!-- Loading -->
+  @if (loading) {
+
+  <div class="state-card">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <p>Loading leave type...</p>
+
+  </div>
+
+  }
+
+
+  <!-- Details -->
+  @else if (leaveType) {
+
+  <!-- Summary -->
+  <div class="summary-card">
+
+    <div class="leave-icon">
+      <mat-icon>event_available</mat-icon>
+    </div>
+
+    <div class="summary-content">
+
+      <div class="title-row">
+
+        <h2>
+          {{ leaveType.name }}
+        </h2>
+
+        <span
+          class="status-badge"
+          [class.active]="leaveType.active"
+          [class.inactive]="!leaveType.active"
+        >
+            {{ leaveType.active ? 'Active' : 'Inactive' }}
+          </span>
+
+      </div>
+
+      <span class="code-badge">
+          {{ leaveType.code }}
+        </span>
+
+      @if (leaveType.description) {
+
+      <p>
+        {{ leaveType.description }}
+      </p>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- Basic Information -->
+  <div class="details-card">
+
+    <div class="card-header">
+
+      <div class="section-icon">
+        <mat-icon>info</mat-icon>
+      </div>
+
+      <div>
+
+        <h2>Basic Information</h2>
+
+        <p>
+          General information about this leave type.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Leave Type Name
+          </span>
+
+        <span class="detail-value">
+            {{ leaveType.name }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Code
+          </span>
+
+        <span class="detail-value">
+            {{ leaveType.code }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item full-width">
+
+          <span class="detail-label">
+            Description
+          </span>
+
+        <span class="detail-value">
+            {{ leaveType.description || 'No description available' }}
+          </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Leave Policy -->
+  <div class="details-card">
+
+    <div class="card-header">
+
+      <div class="section-icon">
+        <mat-icon>calendar_month</mat-icon>
+      </div>
+
+      <div>
+
+        <h2>Leave Policy</h2>
+
+        <p>
+          Annual allocation and carry-forward configuration.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="policy-grid">
+
+      <div class="policy-item">
+
+        <div class="policy-icon">
+          <mat-icon>event</mat-icon>
+        </div>
+
+        <div>
+
+            <span class="policy-label">
+              Days Per Year
+            </span>
+
+          <strong>
+            {{ leaveType.daysPerYear }}
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <div class="policy-item">
+
+        <div class="policy-icon">
+          <mat-icon>sync</mat-icon>
+        </div>
+
+        <div>
+
+            <span class="policy-label">
+              Carry Forward
+            </span>
+
+          <strong>
+            {{ getCarryForwardText() }}
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <div class="policy-item">
+
+        <div class="policy-icon">
+          <mat-icon>approval</mat-icon>
+        </div>
+
+        <div>
+
+            <span class="policy-label">
+              Approval
+            </span>
+
+          <strong>
+            {{
+            leaveType.requiresApproval
+            ? 'Required'
+            : 'Not Required'
+            }}
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <div class="policy-item">
+
+        <div class="policy-icon">
+          <mat-icon>toggle_on</mat-icon>
+        </div>
+
+        <div>
+
+            <span class="policy-label">
+              Status
+            </span>
+
+          <strong>
+            {{ leaveType.active ? 'Active' : 'Inactive' }}
+          </strong>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Organization -->
+  <div class="details-card">
+
+    <div class="card-header">
+
+      <div class="section-icon">
+        <mat-icon>business</mat-icon>
+      </div>
+
+      <div>
+
+        <h2>Organization</h2>
+
+        <p>
+          Organization associated with this leave type.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Organization ID
+          </span>
+
+        <span class="detail-value">
+            {{ leaveType.organizationId }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Organization Name
+          </span>
+
+        <span class="detail-value">
+            {{ leaveType.organizationName || 'N/A' }}
+          </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Actions -->
+  <div class="action-card">
+
+    @if (leaveType.active) {
+
+    <div>
+
+      <h3>Deactivate Leave Type</h3>
+
+      <p>
+        Deactivating this leave type will prevent it from being used
+        for new leave requests.
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="danger-button"
+      (click)="deactivateLeaveType()"
+    >
+      <mat-icon>block</mat-icon>
+      Deactivate
+    </button>
+
+    } @else {
+
+    <div>
+
+      <h3>Activate Leave Type</h3>
+
+      <p>
+        Activate this leave type to make it available for leave requests.
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="success-button"
+      (click)="activateLeaveType()"
+    >
+      <mat-icon>check_circle</mat-icon>
+      Activate
+    </button>
+
+    }
+
+  </div>
+
+  }
+
+</div>

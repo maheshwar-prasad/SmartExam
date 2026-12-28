@@ -1,0 +1,538 @@
+<div class="page">
+
+  <!-- =====================================================
+       Header
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+        Students / Alumni
+      </div>
+
+      <h1>
+        Alumni
+      </h1>
+
+      <p>
+        Manage former students and alumni records.
+      </p>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="addAlumni()">
+
+      <span class="button-icon">+</span>
+
+      Add Alumni
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       Messages
+       ===================================================== -->
+
+  @if (successMessage) {
+
+  <div class="alert success">
+    {{ successMessage }}
+  </div>
+
+  }
+
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+    {{ errorMessage }}
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       Filters
+       ===================================================== -->
+
+  <div class="card filter-card">
+
+    <div class="filter-group search-group">
+
+      <label>
+        Search Alumni
+      </label>
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Search by name, code, email, mobile..."
+      />
+
+    </div>
+
+
+    <div class="filter-group">
+
+      <label>
+        Status
+      </label>
+
+      <select
+        [(ngModel)]="statusFilter">
+
+        <option value="">
+          All Status
+        </option>
+
+        <option value="ACTIVE">
+          Active
+        </option>
+
+        <option value="INACTIVE">
+          Inactive
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <div class="filter-group">
+
+      <label>
+        Graduation Year
+      </label>
+
+      <select
+        [(ngModel)]="graduationYearFilter">
+
+        <option value="">
+          All Years
+        </option>
+
+        @for (
+        year of graduationYears;
+        track year
+        ) {
+
+        <option [ngValue]="year">
+          {{ year }}
+        </option>
+
+        }
+
+      </select>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="clear-button"
+      (click)="clearFilters()">
+
+      Clear
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       Summary
+       ===================================================== -->
+
+  <div class="summary">
+
+    <span>
+      Showing
+      <strong>
+        {{ filteredAlumni.length }}
+      </strong>
+      of
+      <strong>
+        {{ totalElements }}
+      </strong>
+      alumni
+    </span>
+
+  </div>
+
+
+  <!-- =====================================================
+       Table
+       ===================================================== -->
+
+  <div class="card table-card">
+
+    @if (loading) {
+
+    <div class="loading">
+      <div class="spinner"></div>
+
+      <span>
+          Loading alumni...
+        </span>
+    </div>
+
+    } @else if (filteredAlumni.length === 0) {
+
+    <div class="empty-state">
+
+      <div class="empty-icon">
+        🎓
+      </div>
+
+      <h3>
+        No alumni found
+      </h3>
+
+      <p>
+        No alumni records match your current filters.
+      </p>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="addAlumni()">
+
+        Add Alumni
+
+      </button>
+
+    </div>
+
+    } @else {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>
+            Alumni
+          </th>
+
+          <th>
+            Student Code
+          </th>
+
+          <th>
+            Last Class
+          </th>
+
+          <th>
+            Graduation
+          </th>
+
+          <th>
+            Current Organization
+          </th>
+
+          <th>
+            Location
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th>
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        alumni of filteredAlumni;
+        track alumni.id
+        ) {
+
+        <tr>
+
+          <!-- Alumni -->
+
+          <td>
+
+            <div class="student">
+
+              <div class="avatar">
+
+                {{ getInitials(alumni.studentName) }}
+
+              </div>
+
+              <div class="student-info">
+
+                <strong>
+                  {{ alumni.studentName || '-' }}
+                </strong>
+
+                <small>
+                  {{ alumni.admissionNo || 'No admission number' }}
+                </small>
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- Student Code -->
+
+          <td>
+
+                  <span class="code">
+                    {{ alumni.studentCode || '-' }}
+                  </span>
+
+          </td>
+
+
+          <!-- Last Class -->
+
+          <td>
+
+                  <span>
+                    {{ alumni.lastClassName || '-' }}
+                  </span>
+
+          </td>
+
+
+          <!-- Graduation -->
+
+          <td>
+
+                  <span class="year">
+                    {{ alumni.graduationYear || '-' }}
+                  </span>
+
+          </td>
+
+
+          <!-- Organization -->
+
+          <td>
+
+            <div class="organization">
+
+              <strong>
+                {{ alumni.currentOrganization || '-' }}
+              </strong>
+
+              @if (alumni.currentDesignation) {
+
+              <small>
+                {{ alumni.currentDesignation }}
+              </small>
+
+              }
+
+            </div>
+
+          </td>
+
+
+          <!-- Location -->
+
+          <td>
+
+            @if (
+            alumni.currentCity ||
+            alumni.currentCountry
+            ) {
+
+            <span>
+                      {{
+                        [alumni.currentCity, alumni.currentCountry]
+                          .filter(x => !!x)
+                          .join(', ')
+                      }}
+                    </span>
+
+            } @else {
+
+            <span class="muted">
+                      -
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- Status -->
+
+          <td>
+
+            @if (alumni.status === 'ACTIVE') {
+
+            <span class="status active">
+                      Active
+                    </span>
+
+            } @else {
+
+            <span class="status inactive">
+                      Inactive
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- Actions -->
+
+          <td>
+
+            <div class="actions">
+
+              <button
+                type="button"
+                class="action view"
+                (click)="viewAlumni(alumni.id)">
+
+                View
+
+              </button>
+
+
+              <button
+                type="button"
+                class="action edit"
+                (click)="editAlumni(alumni.id)">
+
+                Edit
+
+              </button>
+
+
+              @if (alumni.active) {
+
+              <button
+                type="button"
+                class="action deactivate"
+                (click)="deactivateAlumni(alumni)">
+
+                Deactivate
+
+              </button>
+
+              } @else {
+
+              <button
+                type="button"
+                class="action activate"
+                (click)="activateAlumni(alumni)">
+
+                Activate
+
+              </button>
+
+              }
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- =================================================
+         Pagination
+         ================================================= -->
+
+    <div class="pagination">
+
+      <div class="pagination-info">
+
+        Page
+        <strong>
+          {{ page + 1 }}
+        </strong>
+        of
+        <strong>
+          {{ totalPages || 1 }}
+        </strong>
+
+      </div>
+
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="page === 0"
+          (click)="previousPage()">
+
+          Previous
+
+        </button>
+
+
+        @for (
+        pageNumber of pageNumbers;
+        track pageNumber
+        ) {
+
+        <button
+          type="button"
+          class="page-number"
+          [class.active]="pageNumber === page"
+          (click)="goToPage(pageNumber)">
+
+          {{ pageNumber + 1 }}
+
+        </button>
+
+        }
+
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="page >= totalPages - 1"
+          (click)="nextPage()">
+
+          Next
+
+        </button>
+
+      </div>
+
+    </div>
+
+    }
+
+  </div>
+
+</div>

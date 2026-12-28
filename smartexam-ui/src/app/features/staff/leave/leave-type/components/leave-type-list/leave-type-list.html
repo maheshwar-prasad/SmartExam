@@ -1,0 +1,393 @@
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        <span>Staff</span>
+        <mat-icon>chevron_right</mat-icon>
+        <span>Leave Management</span>
+        <mat-icon>chevron_right</mat-icon>
+        <span>Leave Types</span>
+      </div>
+
+      <h1>Leave Types</h1>
+
+      <p>
+        Manage leave types and annual leave policies for your organization.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="goToCreate()"
+    >
+      <mat-icon>add</mat-icon>
+      Add Leave Type
+    </button>
+
+  </div>
+
+
+  <!-- Filters -->
+  <div class="filter-card">
+
+    <div class="filter-group search-group">
+
+      <label for="search">
+        Search
+      </label>
+
+      <div class="search-box">
+
+        <mat-icon>search</mat-icon>
+
+        <input
+          id="search"
+          type="text"
+          [(ngModel)]="searchText"
+          (input)="onSearch()"
+          placeholder="Search by name, code or description"
+        />
+
+      </div>
+
+    </div>
+
+
+    <div class="filter-group">
+
+      <label for="status">
+        Status
+      </label>
+
+      <select
+        id="status"
+        [(ngModel)]="statusFilter"
+        (change)="onStatusChange()"
+      >
+        <option value="ALL">All</option>
+        <option value="ACTIVE">Active</option>
+        <option value="INACTIVE">Inactive</option>
+      </select>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="clearFilters()"
+    >
+      <mat-icon>refresh</mat-icon>
+      Clear
+    </button>
+
+  </div>
+
+
+  <!-- Error -->
+  @if (errorMessage) {
+
+  <div class="error-message">
+
+    <mat-icon>error_outline</mat-icon>
+
+    <span>{{ errorMessage }}</span>
+
+  </div>
+
+  }
+
+
+  <!-- Loading -->
+  @if (loading) {
+
+  <div class="state-card">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <p>Loading leave types...</p>
+
+  </div>
+
+  }
+
+
+  <!-- Data -->
+  @else if (paginatedLeaveTypes.length > 0) {
+
+  <div class="table-card">
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>Leave Type</th>
+          <th>Code</th>
+          <th>Days / Year</th>
+          <th>Carry Forward</th>
+          <th>Approval</th>
+          <th>Status</th>
+          <th>Actions</th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        leaveType of paginatedLeaveTypes;
+        track leaveType.id
+        ) {
+
+        <tr>
+
+          <!-- Leave Type -->
+          <td>
+
+            <div class="leave-type-info">
+
+              <div class="leave-type-icon">
+                <mat-icon>event_available</mat-icon>
+              </div>
+
+              <div>
+
+                <div class="leave-name">
+                  {{ leaveType.name }}
+                </div>
+
+                @if (leaveType.description) {
+                <div class="leave-description">
+                  {{ leaveType.description }}
+                </div>
+                }
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- Code -->
+          <td>
+
+                  <span class="code-badge">
+                    {{ leaveType.code }}
+                  </span>
+
+          </td>
+
+
+          <!-- Days -->
+          <td>
+
+                  <span class="days-value">
+                    {{ leaveType.daysPerYear }}
+                  </span>
+
+          </td>
+
+
+          <!-- Carry Forward -->
+          <td>
+
+                  <span
+                    [class.text-success]="leaveType.carryForwardAllowed"
+                    [class.text-muted]="!leaveType.carryForwardAllowed"
+                  >
+                    {{ getCarryForwardText(leaveType) }}
+                  </span>
+
+          </td>
+
+
+          <!-- Approval -->
+          <td>
+
+            @if (leaveType.requiresApproval) {
+
+            <span class="approval-badge required">
+                      Required
+                    </span>
+
+            } @else {
+
+            <span class="approval-badge not-required">
+                      Not Required
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- Status -->
+          <td>
+
+                  <span
+                    class="status-badge"
+                    [class.active]="leaveType.active"
+                    [class.inactive]="!leaveType.active"
+                  >
+                    {{ getStatusText(leaveType.active) }}
+                  </span>
+
+          </td>
+
+
+          <!-- Actions -->
+          <td>
+
+            <div class="actions">
+
+              <button
+                type="button"
+                class="icon-button"
+                title="View"
+                (click)="viewLeaveType(leaveType.id)"
+              >
+                <mat-icon>visibility</mat-icon>
+              </button>
+
+
+              <button
+                type="button"
+                class="icon-button"
+                title="Edit"
+                (click)="editLeaveType(leaveType.id)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+
+
+              @if (leaveType.active) {
+
+              <button
+                type="button"
+                class="icon-button warning"
+                title="Deactivate"
+                (click)="deactivateLeaveType(leaveType)"
+              >
+                <mat-icon>block</mat-icon>
+              </button>
+
+              } @else {
+
+              <button
+                type="button"
+                class="icon-button success"
+                title="Activate"
+                (click)="activateLeaveType(leaveType)"
+              >
+                <mat-icon>check_circle</mat-icon>
+              </button>
+
+              }
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- Pagination -->
+    <div class="pagination">
+
+      <div class="pagination-info">
+
+        Showing
+        <strong>{{ displayedStartIndex }}</strong>
+        -
+        <strong>{{ displayedEndIndex }}</strong>
+        of
+        <strong>{{ totalElements }}</strong>
+
+      </div>
+
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="page === 0"
+          (click)="previousPage()"
+        >
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+
+
+        <span class="page-number">
+            Page {{ page + 1 }} of {{ totalPages }}
+          </span>
+
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="page >= totalPages - 1"
+          (click)="nextPage()"
+        >
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- Empty -->
+  @else {
+
+  <div class="state-card empty-state">
+
+    <div class="empty-icon">
+      <mat-icon>event_busy</mat-icon>
+    </div>
+
+    <h3>No Leave Types Found</h3>
+
+    <p>
+      No leave types match your current search or filter.
+    </p>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="goToCreate()"
+    >
+      <mat-icon>add</mat-icon>
+      Add Leave Type
+    </button>
+
+  </div>
+
+  }
+
+</div>

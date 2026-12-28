@@ -1,0 +1,606 @@
+// ============================================================
+// TEACHER FORM PAGE
+// ============================================================
+
+.teacher-form-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+
+// ============================================================
+// PAGE HEADER
+// ============================================================
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.page-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.page-subtitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+
+// ============================================================
+// FORM SECTION
+// ============================================================
+
+.form-section {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.section-header {
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.section-header h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+
+// ============================================================
+// FORM GRID
+// ============================================================
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+
+// ============================================================
+// FORM GROUP
+// ============================================================
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.required {
+  margin-left: 2px;
+  color: #dc2626;
+}
+
+
+// ============================================================
+// INPUTS
+// ============================================================
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 10px 12px;
+
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+
+  background: #ffffff;
+
+  color: #111827;
+
+  font-size: 14px;
+
+  outline: none;
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.form-group input,
+.form-group select {
+  min-height: 42px;
+}
+
+.form-group textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+
+// ============================================================
+// INPUT FOCUS
+// ============================================================
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #2563eb;
+
+  box-shadow:
+    0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+
+// ============================================================
+// READONLY / DISABLED EMPLOYEE CODE
+// ============================================================
+
+.readonly-field,
+.form-group input:disabled {
+  background: #f3f4f6;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+.readonly-field {
+  font-weight: 500;
+}
+
+.form-group input:disabled {
+  opacity: 1;
+}
+
+
+// ============================================================
+// SELECT
+// ============================================================
+
+.form-group select {
+  cursor: pointer;
+}
+
+
+// ============================================================
+// INVALID INPUT
+// ============================================================
+
+.form-group input.invalid,
+.form-group select.invalid,
+.form-group textarea.invalid {
+  border-color: #dc2626;
+}
+
+.form-group input.invalid:focus,
+.form-group select.invalid:focus,
+.form-group textarea.invalid:focus {
+  border-color: #dc2626;
+
+  box-shadow:
+    0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+
+// ============================================================
+// FIELD ERROR
+// ============================================================
+
+.field-error {
+  margin-top: 5px;
+
+  font-size: 12px;
+  line-height: 1.4;
+
+  color: #dc2626;
+}
+
+
+// ============================================================
+// FIELD HELP
+// ============================================================
+
+.field-help {
+  display: block;
+
+  margin-top: 6px;
+
+  font-size: 12px;
+  line-height: 1.4;
+
+  color: #6b7280;
+}
+
+
+// ============================================================
+// PHOTO UPLOAD
+// ============================================================
+
+.photo-upload-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+
+// ============================================================
+// PHOTO FILE INPUT
+// ============================================================
+
+.photo-file-input {
+  max-width: 500px;
+}
+
+.photo-file-input input[type='file'] {
+  padding: 8px 10px;
+
+  background: #ffffff;
+
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+
+  cursor: pointer;
+}
+
+.photo-file-input input[type='file']:focus {
+  border-color: #2563eb;
+
+  outline: none;
+
+  box-shadow:
+    0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+
+// ============================================================
+// CURRENT PHOTO
+// ============================================================
+
+.current-photo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  padding: 14px;
+
+  max-width: 600px;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+
+  background: #f9fafb;
+}
+
+.current-photo img {
+  width: 100px;
+  height: 100px;
+
+  object-fit: cover;
+
+  border-radius: 8px;
+
+  border: 1px solid #d1d5db;
+
+  background: #ffffff;
+}
+
+.photo-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+
+// ============================================================
+// NEW PHOTO PREVIEW
+// ============================================================
+
+.photo-preview {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  padding: 14px;
+
+  max-width: 600px;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+
+  background: #eff6ff;
+}
+
+.photo-preview img {
+  width: 100px;
+  height: 100px;
+
+  object-fit: cover;
+
+  border-radius: 8px;
+
+  border: 1px solid #d1d5db;
+
+  background: #ffffff;
+}
+
+
+// ============================================================
+// CHECKBOX
+// ============================================================
+
+.checkbox-group {
+  justify-content: center;
+}
+
+.checkbox-group label {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  margin: 0;
+
+  cursor: pointer;
+}
+
+.checkbox-group input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+
+  cursor: pointer;
+}
+
+
+// ============================================================
+// BUTTONS
+// ============================================================
+
+.btn {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 40px;
+
+  padding: 9px 16px;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+// ============================================================
+// PRIMARY BUTTON
+// ============================================================
+
+.btn-primary {
+  color: #ffffff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+
+// ============================================================
+// SECONDARY BUTTON
+// ============================================================
+
+.btn-secondary {
+  color: #374151;
+  background: #ffffff;
+  border-color: #d1d5db;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+
+// ============================================================
+// DANGER BUTTON
+// ============================================================
+
+.btn-danger {
+  color: #ffffff;
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+
+// ============================================================
+// FORM ACTIONS
+// ============================================================
+
+.form-actions {
+  display: flex;
+
+  justify-content: flex-end;
+
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 20px 0 4px;
+}
+
+
+// ============================================================
+// ALERTS
+// ============================================================
+
+.alert {
+  margin-bottom: 20px;
+
+  padding: 12px 14px;
+
+  border-radius: 6px;
+
+  font-size: 14px;
+}
+
+.alert-error {
+  color: #991b1b;
+
+  background: #fef2f2;
+
+  border: 1px solid #fecaca;
+}
+
+.alert-success {
+  color: #166534;
+
+  background: #f0fdf4;
+
+  border: 1px solid #bbf7d0;
+}
+
+
+// ============================================================
+// LOADING
+// ============================================================
+
+.loading-container {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 200px;
+
+  color: #6b7280;
+
+  font-size: 14px;
+}
+
+
+// ============================================================
+// RESPONSIVE - TABLET
+// ============================================================
+
+@media (max-width: 768px) {
+
+  .teacher-form-page {
+    padding: 16px;
+  }
+
+  .page-header {
+    align-items: flex-start;
+  }
+
+  .form-section {
+    padding: 18px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+}
+
+
+// ============================================================
+// RESPONSIVE - MOBILE
+// ============================================================
+
+@media (max-width: 480px) {
+
+  .teacher-form-page {
+    padding: 12px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-header h2 {
+    font-size: 20px;
+  }
+
+  .form-section {
+    padding: 14px;
+    border-radius: 8px;
+  }
+
+  .section-header h3 {
+    font-size: 16px;
+  }
+
+  .current-photo,
+  .photo-preview {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .photo-actions {
+    width: 100%;
+  }
+
+  .photo-actions .btn {
+    width: 100%;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
+
+}

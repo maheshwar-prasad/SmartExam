@@ -1,0 +1,341 @@
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <button
+      type="button"
+      class="back-button"
+      (click)="goBack()">
+
+      ← Back to Students
+
+    </button>
+
+    <div class="header-content">
+
+      <div>
+        <h1>Student Documents</h1>
+
+        <p>
+          View and manage student documents
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="upload-button"
+        (click)="uploadDocument()">
+
+        + Upload Document
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- Error -->
+  @if (errorMessage) {
+
+  <div class="error-message">
+
+    <span>{{ errorMessage }}</span>
+
+    <button
+      type="button"
+      (click)="loadDocuments()">
+
+      Retry
+
+    </button>
+
+  </div>
+
+  }
+
+
+  <!-- Student Information -->
+  @if (studentLoading) {
+
+  <div class="student-card loading-card">
+    Loading student information...
+  </div>
+
+  } @else if (student) {
+
+  <div class="student-card">
+
+    <div class="student-avatar">
+
+      {{ student.firstName?.charAt(0) }}
+      {{ student.lastName?.charAt(0) }}
+
+    </div>
+
+    <div class="student-info">
+
+      <h2>
+        {{ getStudentName() }}
+      </h2>
+
+      <div class="student-meta">
+
+          <span>
+            <strong>Student Code:</strong>
+            {{ student.studentCode || '-' }}
+          </span>
+
+        <span>
+            <strong>Admission No:</strong>
+            {{ student.admissionNo || '-' }}
+          </span>
+
+        <span>
+            <strong>Class:</strong>
+            {{ getClassName() }}
+          </span>
+
+      </div>
+
+    </div>
+
+    @if (student.active) {
+
+    <span class="student-status active">
+          Active
+        </span>
+
+    } @else {
+
+    <span class="student-status inactive">
+          Inactive
+        </span>
+
+    }
+
+  </div>
+
+  }
+
+
+  <!-- Documents -->
+  <div class="content-card">
+
+    <div class="content-header">
+
+      <div>
+
+        <h2>Documents</h2>
+
+        <span>
+          {{ documents.length }} document(s)
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- Loading -->
+    @if (loading) {
+
+    <div class="loading-state">
+
+      <div class="spinner"></div>
+
+      <span>
+          Loading documents...
+        </span>
+
+    </div>
+
+    }
+
+
+    <!-- Documents -->
+    @if (!loading && documents.length > 0) {
+
+    <div class="documents-list">
+
+      @for (
+      document of documents;
+      track document.id
+      ) {
+
+      <div class="document-row">
+
+        <!-- Icon -->
+        <div class="document-icon">
+
+          {{ getFileIcon(document.contentType) }}
+
+        </div>
+
+
+        <!-- Information -->
+        <div class="document-info">
+
+          <div class="document-title">
+
+            {{ document.documentName }}
+
+          </div>
+
+          <div class="document-type">
+
+            {{ getDocumentTypeLabel(
+            document.documentType
+            ) }}
+
+          </div>
+
+          <div class="document-file">
+
+            {{ document.originalFileName }}
+
+            <span class="separator">•</span>
+
+            {{ getFileSize(document.fileSize) }}
+
+          </div>
+
+          @if (document.documentNumber) {
+
+          <div class="document-number">
+
+            Document No:
+            <strong>
+              {{ document.documentNumber }}
+            </strong>
+
+          </div>
+
+          }
+
+          @if (document.remarks) {
+
+          <div class="remarks">
+
+            {{ document.remarks }}
+
+          </div>
+
+          }
+
+        </div>
+
+
+        <!-- Status -->
+        <div class="document-status">
+
+          @if (document.active) {
+
+          <span class="status active">
+                  Active
+                </span>
+
+          } @else {
+
+          <span class="status inactive">
+                  Inactive
+                </span>
+
+          }
+
+        </div>
+
+
+        <!-- Actions -->
+        <div class="document-actions">
+
+          <button
+            type="button"
+            class="action-button download"
+            [disabled]="actionInProgress === document.id"
+            (click)="downloadDocument(document)">
+
+            @if (
+            actionInProgress === document.id
+            ) {
+
+            Processing...
+
+            } @else {
+
+            Download
+
+            }
+
+          </button>
+
+
+          @if (document.active) {
+
+          <button
+            type="button"
+            class="action-button deactivate"
+            [disabled]="actionInProgress === document.id"
+            (click)="deactivateDocument(document)">
+
+            Deactivate
+
+          </button>
+
+          } @else {
+
+          <button
+            type="button"
+            class="action-button activate"
+            [disabled]="actionInProgress === document.id"
+            (click)="activateDocument(document)">
+
+            Activate
+
+          </button>
+
+          }
+
+        </div>
+
+      </div>
+
+      }
+
+    </div>
+
+    }
+
+
+    <!-- Empty -->
+    @if (!loading && documents.length === 0) {
+
+    <div class="empty-state">
+
+      <div class="empty-icon">
+        📄
+      </div>
+
+      <h3>No documents found</h3>
+
+      <p>
+        This student does not have any uploaded documents.
+      </p>
+
+      <button
+        type="button"
+        class="upload-button"
+        (click)="uploadDocument()">
+
+        + Upload First Document
+
+      </button>
+
+    </div>
+
+    }
+
+  </div>
+
+</div>

@@ -1,0 +1,372 @@
+<div class="page-container">
+
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        <span>Institution</span>
+        <span>/</span>
+        <span>Academic Years</span>
+      </div>
+
+      <h1>Academic Years</h1>
+
+      <p>
+        Manage academic years for your institution.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="createAcademicYear()">
+
+      <span>+</span>
+      Add Academic Year
+    </button>
+
+  </div>
+
+  <div
+    *ngIf="successMessage"
+    class="alert success-alert">
+
+    {{ successMessage }}
+
+  </div>
+
+  <div
+    *ngIf="errorMessage"
+    class="alert error-alert">
+
+    {{ errorMessage }}
+
+  </div>
+
+  <div class="toolbar">
+
+    <div class="search-box">
+
+      <span class="search-icon">⌕</span>
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        (ngModelChange)="onSearchChange()"
+        placeholder="Search by name or code..." />
+
+    </div>
+
+    <select
+      [(ngModel)]="selectedStatus"
+      class="filter-select">
+
+      <option value="">
+        All Status
+      </option>
+
+      <option value="ACTIVE">
+        Active
+      </option>
+
+      <option value="INACTIVE">
+        Inactive
+      </option>
+
+    </select>
+
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="clearFilters()">
+
+      Clear
+
+    </button>
+
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="refresh()">
+
+      ↻ Refresh
+
+    </button>
+
+  </div>
+
+  <div class="table-card">
+
+    <div class="table-header">
+
+      <div>
+        <h2>Academic Year List</h2>
+
+        <span class="record-count">
+          {{ filteredAcademicYears.length }} records
+        </span>
+      </div>
+
+    </div>
+
+    <div
+      *ngIf="loading"
+      class="loading-state">
+
+      Loading academic years...
+
+    </div>
+
+    <div
+      *ngIf="!loading && filteredAcademicYears.length === 0"
+      class="empty-state">
+
+      <div class="empty-icon">
+        📅
+      </div>
+
+      <h3>No academic years found</h3>
+
+      <p>
+        Add an academic year to get started.
+      </p>
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="createAcademicYear()">
+
+        Add Academic Year
+
+      </button>
+
+    </div>
+
+    <div
+      *ngIf="!loading && filteredAcademicYears.length > 0"
+      class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>#</th>
+
+          <th>
+            Name
+          </th>
+
+          <th>
+            Code
+          </th>
+
+          <th>
+            Start Date
+          </th>
+
+          <th>
+            End Date
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th>
+            Current Year
+          </th>
+
+          <th class="action-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        <tr
+          *ngFor="
+              let academicYear of filteredAcademicYears;
+              let i = index;
+              trackBy: trackById
+            ">
+
+          <td>
+            {{
+            currentPage * pageSize + i + 1
+            }}
+          </td>
+
+          <td>
+            <div class="name-cell">
+
+              <strong>
+                {{ academicYear.name }}
+              </strong>
+
+            </div>
+          </td>
+
+          <td>
+              <span class="code-badge">
+                {{ academicYear.code }}
+              </span>
+          </td>
+
+          <td>
+            {{
+            academicYear.startDate
+            | date: 'dd MMM yyyy'
+            }}
+          </td>
+
+          <td>
+            {{
+            academicYear.endDate
+            | date: 'dd MMM yyyy'
+            }}
+          </td>
+
+          <td>
+
+              <span
+                class="status-badge"
+                [class.active]="academicYear.active"
+                [class.inactive]="!academicYear.active">
+
+                {{
+                  academicYear.active
+                    ? 'Active'
+                    : 'Inactive'
+                }}
+
+              </span>
+
+          </td>
+
+          <td>
+
+              <span
+                *ngIf="academicYear.currentYear"
+                class="current-badge">
+
+                Current
+
+              </span>
+
+            <span
+              *ngIf="!academicYear.currentYear"
+              class="muted-text">
+
+                —
+
+              </span>
+
+          </td>
+
+          <td class="actions">
+
+            <button
+              type="button"
+              class="icon-button view"
+              title="View"
+              (click)="viewAcademicYear(academicYear)">
+
+              👁
+
+            </button>
+
+            <button
+              type="button"
+              class="icon-button edit"
+              title="Edit"
+              (click)="editAcademicYear(academicYear)">
+
+              ✎
+
+            </button>
+
+            <button
+              type="button"
+              class="icon-button delete"
+              title="Delete"
+              [disabled]="deleting"
+              (click)="deleteAcademicYear(academicYear)">
+
+              🗑
+
+            </button>
+
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div
+      *ngIf="!loading && totalElements > 0"
+      class="pagination">
+
+      <div class="pagination-info">
+
+        Showing
+        <strong>
+          {{ getStartRecord() }}
+        </strong>
+        to
+        <strong>
+          {{ getEndRecord() }}
+        </strong>
+        of
+        <strong>
+          {{ totalElements }}
+        </strong>
+
+      </div>
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="currentPage === 0"
+          (click)="previousPage()">
+
+          ← Previous
+
+        </button>
+
+        <span class="page-number">
+
+          Page {{ currentPage + 1 }}
+          of {{ totalPages }}
+
+        </span>
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="
+            currentPage >= totalPages - 1
+          "
+          (click)="nextPage()">
+
+          Next →
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

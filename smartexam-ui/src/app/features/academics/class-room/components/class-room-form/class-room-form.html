@@ -1,0 +1,350 @@
+<div class="page-container">
+
+  <!-- =====================================================
+       HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <button
+          type="button"
+          class="back-button"
+          (click)="cancel()"
+        >
+
+          <mat-icon>
+            arrow_back
+          </mat-icon>
+
+        </button>
+
+        Academics
+        <mat-icon>chevron_right</mat-icon>
+        Classes
+        <mat-icon>chevron_right</mat-icon>
+
+        {{ pageTitle }}
+
+      </div>
+
+      <h1>
+        {{ pageTitle }}
+      </h1>
+
+      <p>
+        {{
+        isEditMode
+        ? 'Update class information.'
+        : 'Create a new academic class.'
+        }}
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-state">
+
+    <mat-icon class="spin">
+      refresh
+    </mat-icon>
+
+    Loading class...
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       FORM
+       ===================================================== -->
+
+  @if (!loading) {
+
+  <div class="form-card">
+
+    <div class="section-title">
+
+      <div class="section-icon">
+
+        <mat-icon>
+          school
+        </mat-icon>
+
+      </div>
+
+      <div>
+
+        <h2>
+          Class Information
+        </h2>
+
+        <p>
+          Enter the academic class details below.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="form-grid">
+
+      <!-- Academic Session -->
+
+      <div class="form-group">
+
+        <label>
+          Academic Session
+          <span>*</span>
+        </label>
+
+        <select
+          [(ngModel)]="classRoom.academicSessionId"
+          [disabled]="isEditMode"
+        >
+
+          <option
+            [ngValue]="null"
+          >
+            Select Academic Session
+          </option>
+
+          @for (
+          session of academicSessions;
+          track session.id
+          ) {
+
+          <option
+            [ngValue]="session.id"
+          >
+            {{ session.name }}
+          </option>
+
+          }
+
+        </select>
+
+        @if (isEditMode) {
+
+        <small class="hint">
+          Academic session cannot be changed after creation.
+        </small>
+
+        }
+
+      </div>
+
+
+      <!-- Class Name -->
+
+      <div class="form-group">
+
+        <label>
+          Class Name
+          <span>*</span>
+        </label>
+
+        <input
+          type="text"
+          [(ngModel)]="classRoom.name"
+          maxlength="100"
+          placeholder="Example: Class 10"
+        />
+
+      </div>
+
+
+      <!-- Class Code -->
+
+      <div class="form-group">
+
+        <label>
+          Class Code
+          <span>*</span>
+        </label>
+
+        <input
+          type="text"
+          [(ngModel)]="classRoom.code"
+          maxlength="50"
+          placeholder="Example: CLS-10"
+        />
+
+        <small class="hint">
+          Use a unique code for this class.
+        </small>
+
+      </div>
+
+
+      <!-- Capacity -->
+
+      <div class="form-group">
+
+        <label>
+          Capacity
+        </label>
+
+        <input
+          type="number"
+          [(ngModel)]="classRoom.capacity"
+          min="0"
+          placeholder="Example: 40"
+        />
+
+      </div>
+
+
+      <!-- Display Order -->
+
+      <div class="form-group">
+
+        <label>
+          Display Order
+        </label>
+
+        <input
+          type="number"
+          [(ngModel)]="classRoom.displayOrder"
+          min="0"
+          placeholder="Example: 10"
+        />
+
+      </div>
+
+
+      <!-- Status -->
+
+      @if (isEditMode) {
+
+      <div class="form-group">
+
+        <label>
+          Status
+        </label>
+
+        <select
+          [(ngModel)]="classRoom.active"
+        >
+
+          <option [ngValue]="true">
+            Active
+          </option>
+
+          <option [ngValue]="false">
+            Inactive
+          </option>
+
+        </select>
+
+      </div>
+
+      }
+
+
+      <!-- Description -->
+
+      <div class="form-group full-width">
+
+        <label>
+          Description
+        </label>
+
+        <textarea
+          [(ngModel)]="classRoom.description"
+          rows="4"
+          maxlength="500"
+          placeholder="Enter class description..."
+        ></textarea>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         ACTIONS
+         ================================================= -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="cancel()"
+        [disabled]="saving"
+      >
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="save()"
+        [disabled]="saving"
+      >
+
+        @if (saving) {
+
+        <mat-icon class="spin">
+          refresh
+        </mat-icon>
+
+        Saving...
+
+        } @else {
+
+        <mat-icon>
+          save
+        </mat-icon>
+
+        {{ isEditMode ? 'Update Class' : 'Create Class' }}
+
+        }
+
+      </button>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

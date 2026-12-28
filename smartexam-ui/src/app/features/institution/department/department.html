@@ -1,0 +1,376 @@
+<div class="page-container">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div class="page-title-section">
+      <h1>Departments</h1>
+
+      <p>
+        Manage all departments of your organization.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="createDepartment()">
+
+      <span class="button-icon">+</span>
+      Add Department
+
+    </button>
+
+  </div>
+
+
+  <!-- Search and Filters -->
+  <div class="department-toolbar">
+
+    <!-- Search -->
+    <div class="search-box">
+
+      <span class="search-icon">🔍</span>
+
+      <input
+        type="text"
+        placeholder="Search departments..."
+        [value]="searchTerm"
+        (input)="onSearch($any($event.target).value)" />
+
+    </div>
+
+
+    <!-- Status Filter -->
+    <select
+      class="filter-select"
+      [value]="statusFilter"
+      (change)="onStatusChange($any($event.target).value)">
+
+      <option value="ALL">
+        All Status
+      </option>
+
+      <option value="ACTIVE">
+        Active
+      </option>
+
+      <option value="INACTIVE">
+        Inactive
+      </option>
+
+    </select>
+
+
+    <!-- Campus Filter -->
+    <select
+      class="filter-select"
+      [value]="campusFilter"
+      (change)="onCampusChange($any($event.target).value)">
+
+      <option value="ALL">
+        All Campuses
+      </option>
+
+      @for (campus of campuses; track campus.id) {
+      <option [value]="campus.id">
+        {{ campus.name }}
+      </option>
+      }
+
+    </select>
+
+
+    <!-- Refresh Button -->
+    <button
+      type="button"
+      class="refresh-button"
+      (click)="refreshDepartments()">
+
+      <span class="refresh-icon">↻</span>
+      Refresh
+
+    </button>
+
+  </div>
+
+
+  <!-- Loading State -->
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <div class="loading-spinner"></div>
+
+    <p>
+      Loading departments...
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- Error State -->
+  @if (!loading && errorMessage) {
+
+  <div class="error-message">
+
+    {{ errorMessage }}
+
+    <button
+      type="button"
+      class="retry-button"
+      (click)="refreshDepartments()">
+
+      Try Again
+
+    </button>
+
+  </div>
+
+  }
+
+
+  <!-- Empty State -->
+  @if (
+  !loading &&
+  !errorMessage &&
+  filteredDepartments.length === 0
+  ) {
+
+  <div class="empty-state">
+
+    <div class="empty-icon">
+      🏢
+    </div>
+
+    <h3>
+      No departments found
+    </h3>
+
+    <p>
+      There are no departments matching your search.
+    </p>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="createDepartment()">
+
+      <span class="button-icon">+</span>
+      Add Department
+
+    </button>
+
+  </div>
+
+  }
+
+
+  <!-- Department Table -->
+  @if (
+  !loading &&
+  !errorMessage &&
+  filteredDepartments.length > 0
+  ) {
+
+  <div class="table-card">
+
+    <div class="table-header">
+
+      <div>
+        <h2>
+          Department List
+        </h2>
+
+        <p>
+          {{ filteredDepartments.length }}
+          department(s) found
+        </p>
+      </div>
+
+    </div>
+
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>
+            Department Name
+          </th>
+
+          <th>
+            Code
+          </th>
+
+          <th>
+            Campus
+          </th>
+
+          <th>
+            Organization
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th>
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        department of filteredDepartments;
+        track department.id
+        ) {
+
+        <tr>
+
+          <!-- Department Name -->
+          <td>
+
+            <div class="department-name-cell">
+
+              <div class="department-avatar">
+                {{ department.name.charAt(0).toUpperCase() }}
+              </div>
+
+              <div class="department-details">
+
+                      <span class="department-name">
+                        {{ department.name }}
+                      </span>
+
+                @if (department.description) {
+                <span class="department-description">
+                          {{ department.description }}
+                        </span>
+                }
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- Code -->
+          <td>
+
+                  <span class="code-badge">
+                    {{ department.code }}
+                  </span>
+
+          </td>
+
+
+          <!-- Campus -->
+          <td>
+
+            {{ department.campusName || '-' }}
+
+          </td>
+
+
+          <!-- Organization -->
+          <td>
+
+            {{
+            department.organizationName ||
+            department.organizationId
+            }}
+
+          </td>
+
+
+          <!-- Status -->
+          <td>
+
+                  <span
+                    class="status-badge"
+                    [class.active]="department.active"
+                    [class.inactive]="!department.active">
+
+                    <span class="status-dot"></span>
+
+                    {{
+                      department.active
+                        ? 'Active'
+                        : 'Inactive'
+                    }}
+
+                  </span>
+
+          </td>
+
+
+          <!-- Actions -->
+          <td>
+
+            <div class="actions">
+
+              <button
+                type="button"
+                class="action-button edit-button"
+                (click)="editDepartment(department.id)">
+
+                Edit
+
+              </button>
+
+
+              <button
+                type="button"
+                class="action-button status-button"
+                (click)="toggleDepartment(department)">
+
+                {{
+                department.active
+                ? 'Deactivate'
+                : 'Activate'
+                }}
+
+              </button>
+
+
+              <button
+                type="button"
+                class="action-button delete-button"
+                (click)="deleteDepartment(department)">
+
+                Delete
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

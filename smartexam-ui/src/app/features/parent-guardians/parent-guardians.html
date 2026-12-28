@@ -1,0 +1,525 @@
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="back()">
+
+        ← Back to Parents / Guardians
+
+      </button>
+
+      @if (parentGuardian) {
+
+      <div class="profile-heading">
+
+        <div class="avatar">
+
+          {{
+          parentGuardian.firstName?.charAt(0)
+          }}{{
+          parentGuardian.lastName?.charAt(0)
+          }}
+
+        </div>
+
+        <div>
+
+          <h1>
+            {{ parentGuardian.fullName }}
+          </h1>
+
+          <p>
+            Parent / Guardian Profile
+          </p>
+
+        </div>
+
+      </div>
+
+      }
+
+    </div>
+
+    @if (parentGuardian) {
+
+    <button
+      type="button"
+      class="edit-button"
+      (click)="editParentGuardian()">
+
+      Edit Profile
+
+    </button>
+
+    }
+
+  </div>
+
+
+  @if (errorMessage) {
+
+  <div class="message error">
+
+    <span>⚠</span>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+    <button
+      type="button"
+      (click)="errorMessage = ''">
+
+      ×
+
+    </button>
+
+  </div>
+
+  }
+
+
+  @if (successMessage) {
+
+  <div class="message success">
+
+    <span>✓</span>
+
+    <span>
+        {{ successMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  @if (loading) {
+
+  <div class="loading-card">
+
+    Loading parent / guardian...
+
+  </div>
+
+  } @else if (parentGuardian) {
+
+  <!-- ===================================================
+       Parent Information
+       =================================================== -->
+
+  <div class="info-card">
+
+    <div class="section-header">
+
+      <h2>
+        Personal & Contact Information
+      </h2>
+
+    </div>
+
+    <div class="info-grid">
+
+      <div class="info-item">
+        <label>Name</label>
+        <span>{{ parentGuardian.fullName }}</span>
+      </div>
+
+      <div class="info-item">
+        <label>Mobile</label>
+        <span>
+            {{ parentGuardian.mobile || '—' }}
+          </span>
+      </div>
+
+      <div class="info-item">
+        <label>Alternate Mobile</label>
+        <span>
+            {{ parentGuardian.alternateMobile || '—' }}
+          </span>
+      </div>
+
+      <div class="info-item">
+        <label>Email</label>
+        <span>
+            {{ parentGuardian.email || '—' }}
+          </span>
+      </div>
+
+      <div class="info-item">
+        <label>Occupation</label>
+        <span>
+            {{ parentGuardian.occupation || '—' }}
+          </span>
+      </div>
+
+      <div class="info-item">
+        <label>Status</label>
+
+        <span
+          class="status-badge"
+          [class.active]="parentGuardian.active"
+          [class.inactive]="!parentGuardian.active">
+
+            {{ parentGuardian.active ? 'Active' : 'Inactive' }}
+
+          </span>
+
+      </div>
+
+      <div class="info-item full">
+        <label>Address</label>
+
+        <span>
+            {{ parentGuardian.address || '—' }}
+          </span>
+      </div>
+
+      <div class="info-item">
+        <label>City</label>
+        <span>
+            {{ parentGuardian.city || '—' }}
+          </span>
+      </div>
+
+      <div class="info-item">
+        <label>State</label>
+        <span>
+            {{ parentGuardian.state || '—' }}
+          </span>
+      </div>
+
+      <div class="info-item">
+        <label>Pincode</label>
+        <span>
+            {{ parentGuardian.pincode || '—' }}
+          </span>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       Associated Students
+       =================================================== -->
+
+  <div class="info-card">
+
+    <div class="section-header students-header">
+
+      <div>
+
+        <h2>
+          Associated Students
+        </h2>
+
+        <p>
+          Students linked to this parent / guardian.
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="openMappingForm()">
+
+        + Add Student
+
+      </button>
+
+    </div>
+
+
+    <!-- Mapping Form -->
+
+    @if (showMappingForm) {
+
+    <div class="mapping-form">
+
+      <h3>
+        Map Student
+      </h3>
+
+      <div class="form-grid">
+
+        <!-- Student -->
+
+        <div class="form-field">
+
+          <label>
+            Student
+            <span class="required">*</span>
+          </label>
+
+          <select
+            [(ngModel)]="selectedStudentId">
+
+            <option [ngValue]="null">
+              Select Student
+            </option>
+
+            @for (
+            student of students;
+            track student.id
+            ) {
+
+            <option
+              [ngValue]="student.id">
+
+              {{ student.firstName }}
+              {{ student.lastName || '' }}
+
+              —
+              {{ student.studentCode }}
+
+            </option>
+
+            }
+
+          </select>
+
+        </div>
+
+
+        <!-- Relation -->
+
+        <div class="form-field">
+
+          <label>
+            Relationship
+            <span class="required">*</span>
+          </label>
+
+          <select
+            [(ngModel)]="selectedRelation">
+
+            @for (
+            relation of relations;
+            track relation
+            ) {
+
+            <option
+              [ngValue]="relation">
+
+              {{ relation }}
+
+            </option>
+
+            }
+
+          </select>
+
+        </div>
+
+
+        <!-- Primary -->
+
+        <div class="checkbox-field">
+
+          <label>
+
+            <input
+              type="checkbox"
+              [(ngModel)]="primaryContact"
+            />
+
+            Primary Contact
+
+          </label>
+
+        </div>
+
+
+        <!-- Emergency -->
+
+        <div class="checkbox-field">
+
+          <label>
+
+            <input
+              type="checkbox"
+              [(ngModel)]="emergencyContact"
+            />
+
+            Emergency Contact
+
+          </label>
+
+        </div>
+
+
+        <!-- Remarks -->
+
+        <div class="form-field full">
+
+          <label>
+            Remarks
+          </label>
+
+          <textarea
+            [(ngModel)]="remarks"
+            rows="3"
+            maxlength="500"
+            placeholder="Optional remarks">
+              </textarea>
+
+        </div>
+
+      </div>
+
+
+      <div class="mapping-actions">
+
+        <button
+          type="button"
+          class="cancel-button"
+          [disabled]="savingMapping"
+          (click)="closeMappingForm()">
+
+          Cancel
+
+        </button>
+
+        <button
+          type="button"
+          class="save-button"
+          [disabled]="savingMapping"
+          (click)="saveMapping()">
+
+          {{
+          savingMapping
+          ? 'Saving...'
+          : 'Map Student'
+          }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+    }
+
+
+    <!-- Students -->
+
+    @if (associatedStudents.length === 0) {
+
+    <div class="empty-students">
+
+      <div class="empty-icon">
+        👨‍🎓
+      </div>
+
+      <h3>
+        No students associated
+      </h3>
+
+      <p>
+        Add a student to this parent / guardian.
+      </p>
+
+    </div>
+
+    } @else {
+
+    <div class="student-list">
+
+      @for (
+      relationship of associatedStudents;
+      track relationship.id
+      ) {
+
+      <div class="student-row">
+
+        <div class="student-avatar">
+
+          {{
+          relationship.studentName?.charAt(0)
+          }}
+
+        </div>
+
+        <div class="student-details">
+
+          <strong>
+            {{ relationship.studentName }}
+          </strong>
+
+          <span>
+                  {{ relationship.relation }}
+                </span>
+
+        </div>
+
+        <div class="student-contact">
+
+          @if (relationship.mobile) {
+
+          <span>
+                    {{ relationship.mobile }}
+                  </span>
+
+          }
+
+          @if (relationship.email) {
+
+          <span>
+                    {{ relationship.email }}
+                  </span>
+
+          }
+
+        </div>
+
+        <div class="student-flags">
+
+          @if (relationship.primaryContact) {
+
+          <span class="flag primary">
+                    Primary
+                  </span>
+
+          }
+
+          @if (relationship.emergencyContact) {
+
+          <span class="flag emergency">
+                    Emergency
+                  </span>
+
+          }
+
+        </div>
+
+        <button
+          type="button"
+          class="remove-button"
+          (click)="removeMapping(relationship)">
+
+          Remove
+
+        </button>
+
+      </div>
+
+      }
+
+    </div>
+
+    }
+
+  </div>
+
+  }
+
+</div>

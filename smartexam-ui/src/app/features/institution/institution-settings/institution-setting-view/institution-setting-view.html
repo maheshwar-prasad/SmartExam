@@ -1,0 +1,473 @@
+@if (settings) {
+
+<div class="institution-view">
+
+  <!-- Header Card -->
+  <div class="institution-header-card">
+
+    <div class="institution-brand">
+
+      <div class="institution-logo">
+
+        @if (settings.logoUrl) {
+
+        <img
+          [src]="getLogoUrl(settings.logoUrl)"
+          alt="Institution logo" />
+
+        } @else {
+
+        <span>
+              🏫
+            </span>
+
+        }
+
+      </div>
+
+
+      <div class="institution-heading">
+
+        <h2>
+          {{ settings.institutionName }}
+        </h2>
+
+        <p>
+          {{ settings.institutionCode }}
+        </p>
+
+        <span
+          class="status-badge"
+          [class.active]="settings.active"
+          [class.inactive]="!settings.active">
+
+            <span class="status-dot"></span>
+
+            {{ settings.active ? 'Active' : 'Inactive' }}
+
+          </span>
+
+      </div>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="isSaving"
+        (click)="onEdit()">
+
+        ✎ Edit
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- Institution Information -->
+  <section class="details-card">
+
+    <div class="card-heading">
+
+      <div>
+
+        <h3>
+          Institution Information
+        </h3>
+
+        <p>
+          Basic details of your institute.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Institution Name
+          </span>
+
+        <span class="detail-value">
+            {{ settings.institutionName || '—' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Institution Code
+          </span>
+
+        <span class="detail-value">
+            {{ settings.institutionCode || '—' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Organization ID
+          </span>
+
+        <span class="detail-value">
+            {{ settings.organizationId || '—' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Email Address
+          </span>
+
+        <span class="detail-value">
+            {{ settings.email || '—' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Phone Number
+          </span>
+
+        <span class="detail-value">
+            {{ settings.phone || '—' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Website
+          </span>
+
+        @if (settings.website) {
+
+        <a
+          class="website-link"
+          [href]="settings.website"
+          target="_blank"
+          rel="noopener noreferrer">
+
+          {{ settings.website }}
+
+        </a>
+
+        } @else {
+
+        <span class="detail-value">
+              —
+            </span>
+
+        }
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- Address Information -->
+  <section class="details-card">
+
+    <div class="card-heading">
+
+      <div>
+
+        <h3>
+          Address Information
+        </h3>
+
+        <p>
+          Registered institute address.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item full-width">
+
+          <span class="detail-label">
+            Address
+          </span>
+
+        <span class="detail-value">
+            {{ settings.address || '—' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            City
+          </span>
+
+        <span class="detail-value">
+            {{ settings.city || '—' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            State
+          </span>
+
+        <span class="detail-value">
+            {{ settings.state || '—' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Country
+          </span>
+
+        <span class="detail-value">
+            {{ settings.country || '—' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Postal Code
+          </span>
+
+        <span class="detail-value">
+            {{ settings.postalCode || '—' }}
+          </span>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- Institution Logo Information -->
+  <section class="details-card">
+
+    <div class="card-heading">
+
+      <div>
+
+        <h3>
+          Institution Logo
+        </h3>
+
+        <p>
+          Current logo configured for this institute.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="logo-details">
+
+      @if (settings.logoUrl) {
+
+      <img
+        class="large-logo"
+        [src]="getLogoUrl(settings.logoUrl)"
+        alt="Current institution logo" />
+
+      <div class="logo-url-content">
+
+            <span class="detail-label">
+              Logo Path
+            </span>
+
+        <span class="logo-url">
+              {{ settings.logoUrl }}
+            </span>
+
+      </div>
+
+      } @else {
+
+      <div class="no-logo">
+
+            <span class="no-logo-icon">
+              🖼️
+            </span>
+
+        <span>
+              No institution logo uploaded.
+            </span>
+
+      </div>
+
+      }
+
+    </div>
+
+  </section>
+
+
+  <!-- Status and Actions -->
+  <section class="details-card">
+
+    <div class="card-heading">
+
+      <div>
+
+        <h3>
+          Institution Status
+        </h3>
+
+        <p>
+          Manage the active status of your institute.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="status-management">
+
+      <div class="current-status">
+
+          <span
+            class="status-badge large"
+            [class.active]="settings.active"
+            [class.inactive]="!settings.active">
+
+            <span class="status-dot"></span>
+
+            {{ settings.active ? 'Active Institution' : 'Inactive Institution' }}
+
+          </span>
+
+        <p>
+          {{
+          settings.active
+          ? 'This institute is currently active.'
+          : 'This institute is currently inactive.'
+          }}
+        </p>
+
+      </div>
+
+
+      <div class="status-actions">
+
+        @if (settings.active) {
+
+        <button
+          type="button"
+          class="warning-button"
+          [disabled]="isSaving"
+          (click)="onDeactivate()">
+
+          ⏸ Deactivate Institute
+
+        </button>
+
+        } @else {
+
+        <button
+          type="button"
+          class="activate-button"
+          [disabled]="isSaving"
+          (click)="onActivate()">
+
+          ✓ Activate Institute
+
+        </button>
+
+        }
+
+
+        <button
+          type="button"
+          class="delete-button"
+          [disabled]="isSaving"
+          (click)="onDelete()">
+
+          🗑 Delete Settings
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- Audit Information -->
+  @if (settings.createdAt || settings.updatedAt) {
+
+  <section class="audit-card">
+
+    <div class="audit-item">
+
+          <span class="audit-label">
+            Created At
+          </span>
+
+      <span class="audit-value">
+            {{ settings.createdAt ? (settings.createdAt | date:'medium') : '—' }}
+          </span>
+
+    </div>
+
+
+    <div class="audit-item">
+
+          <span class="audit-label">
+            Last Updated
+          </span>
+
+      <span class="audit-value">
+            {{ settings.updatedAt ? (settings.updatedAt | date:'medium') : '—' }}
+          </span>
+
+    </div>
+
+  </section>
+
+  }
+
+</div>
+
+}

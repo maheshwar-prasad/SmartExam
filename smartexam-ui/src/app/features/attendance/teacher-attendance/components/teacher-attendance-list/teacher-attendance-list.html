@@ -1,0 +1,523 @@
+
+<div class="page-container">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <h1>Staff Attendance</h1>
+      <p>Manage teaching and non-teaching employee attendance.</p>
+    </div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </div>
+
+  <!-- ATTENDANCE SUMMARY -->
+  <div class="attendance-summary">
+
+    <div class="summary-card total-card">
+      <div class="summary-icon">
+        <mat-icon>groups</mat-icon>
+      </div>
+      <div class="summary-content">
+        <span>Total Staff</span>
+        <h2>{{ totalStaff }}</h2>
+        <small>Active employees</small>
+      </div>
+    </div>
+
+    <div class="summary-card present-card">
+      <div class="summary-icon">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div class="summary-content">
+        <span>Present</span>
+        <h2>{{ presentCount }}</h2>
+        <small>{{ attendancePercentage }}% attendance</small>
+      </div>
+    </div>
+
+    <div class="summary-card absent-card">
+      <div class="summary-icon">
+        <mat-icon>cancel</mat-icon>
+      </div>
+      <div class="summary-content">
+        <span>Absent</span>
+        <h2>{{ absentCount }}</h2>
+        <small>Employees absent</small>
+      </div>
+    </div>
+
+    <div class="summary-card leave-card">
+      <div class="summary-icon">
+        <mat-icon>event_busy</mat-icon>
+      </div>
+      <div class="summary-content">
+        <span>On Leave</span>
+        <h2>{{ onLeaveCount }}</h2>
+        <small>Employees on leave</small>
+      </div>
+    </div>
+
+    <div class="summary-card not-marked-card">
+      <div class="summary-icon">
+        <mat-icon>pending_actions</mat-icon>
+      </div>
+      <div class="summary-content">
+        <span>Not Marked</span>
+        <h2>{{ notMarkedCount }}</h2>
+        <small>Attendance pending</small>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FILTER SECTION -->
+  <section class="filter-card">
+    <div class="filter-grid">
+
+      <div class="form-field">
+        <label for="attendanceDate">Attendance Date</label>
+        <input
+          id="attendanceDate"
+          type="date"
+          [(ngModel)]="attendanceDate"
+          (change)="onDateChange()">
+      </div>
+
+      <div class="form-field">
+        <label for="search">Search Staff</label>
+        <input
+          id="search"
+          type="text"
+          [(ngModel)]="searchKeyword"
+          (input)="onSearchChange()"
+          placeholder="Search name, employee code or type">
+      </div>
+
+      <div class="form-field">
+        <label for="status">Attendance Status</label>
+        <select
+          id="status"
+          [(ngModel)]="selectedStatus"
+          (change)="onStatusChange()">
+
+          <option value="">All Statuses</option>
+          <option value="NOT_MARKED">Not Marked</option>
+
+          <option *ngFor="let status of statuses" [value]="status">
+            {{ status.replace('_', ' ') }}
+          </option>
+
+        </select>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- BULK ATTENDANCE -->
+  <section class="bulk-attendance-card">
+
+    <div class="bulk-info">
+      <h3>Bulk Attendance</h3>
+      <p>Apply attendance status to selected staff members.</p>
+
+      <div class="selection-info">
+        <mat-icon>groups</mat-icon>
+
+        <span>
+          {{ selectedCount }} staff member(s) selected
+        </span>
+
+        <button
+          *ngIf="selectedCount > 0"
+          type="button"
+          class="clear-selection-btn"
+          [disabled]="bulkSaving"
+          (click)="clearSelection()">
+          Clear Selection
+        </button>
+      </div>
+    </div>
+
+    <div class="bulk-actions">
+
+      <button
+        type="button"
+        class="bulk-btn present-btn"
+        [disabled]="bulkSaving || loading || selectedCount === 0"
+        (click)="bulkMarkAttendance('PRESENT')">
+        <mat-icon>check_circle</mat-icon>
+        Mark Selected Present
+      </button>
+
+      <button
+        type="button"
+        class="bulk-btn absent-btn"
+        [disabled]="bulkSaving || loading || selectedCount === 0"
+        (click)="bulkMarkAttendance('ABSENT')">
+        <mat-icon>cancel</mat-icon>
+        Mark Selected Absent
+      </button>
+
+      <button
+        type="button"
+        class="bulk-btn leave-btn"
+        [disabled]="bulkSaving || loading || selectedCount === 0"
+        (click)="bulkMarkAttendance('WEEKLY_OFF')">
+        <mat-icon>event</mat-icon>
+        Mark Weekly Off
+      </button>
+
+    </div>
+
+    <div *ngIf="bulkSaving" class="bulk-loading">
+      Saving attendance for selected staff...
+    </div>
+
+  </section>
+
+  <!-- STAFF TABLE -->
+  <section class="table-card">
+
+    <div class="table-header">
+      <div>
+        <h2>All Staff Members</h2>
+        <p>Manage attendance and daily check-in/check-out.</p>
+      </div>
+
+      <span class="record-count">
+        Total Staff: {{ filteredRecords.length }}
+      </span>
+    </div>
+
+    <!-- LOADING -->
+    <div *ngIf="loading" class="loading-state">
+      Loading staff and attendance records...
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div
+      *ngIf="!loading && filteredRecords.length === 0"
+      class="empty-state">
+
+      <mat-icon>people_outline</mat-icon>
+      <h3>No Staff Found</h3>
+      <p>No active employees match your search or filter.</p>
+
+    </div>
+
+    <!-- TABLE -->
+    <div
+      class="table-responsive"
+      *ngIf="!loading && filteredRecords.length > 0">
+
+      <table>
+
+        <thead>
+        <tr>
+
+          <th class="select-column">
+            <input
+              type="checkbox"
+              [checked]="allFilteredSelected"
+              [indeterminate]="someFilteredSelected && !allFilteredSelected"
+              [disabled]="bulkSaving"
+              (change)="toggleSelectAll($any($event.target).checked)"
+              aria-label="Select all filtered staff">
+          </th>
+
+          <th>S.No.</th>
+          <th>Employee Code</th>
+          <th>Employee Name</th>
+          <th>Employee Type</th>
+          <th>Attendance Status</th>
+          <th>Check In</th>
+          <th>Check Out</th>
+          <th>Punch Status</th>
+          <th>Punch Actions</th>
+          <th>Remarks</th>
+          <th>Attendance Action</th>
+          <th>Working Hours</th>
+
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr
+          *ngFor="let record of filteredRecords; let i = index"
+          [class.selected-row]="isEmployeeSelected(record.id)">
+
+          <!-- SELECTION -->
+          <td class="select-column">
+            <input
+              type="checkbox"
+              [checked]="isEmployeeSelected(record.id)"
+              [disabled]="bulkSaving"
+              (change)="toggleEmployeeSelection(
+                  record.id,
+                  $any($event.target).checked
+                )"
+              [attr.aria-label]="'Select ' + record.fullName">
+          </td>
+
+          <!-- SERIAL NUMBER -->
+          <td>{{ i + 1 }}</td>
+
+          <!-- EMPLOYEE CODE -->
+          <td>{{ record.employeeCode }}</td>
+
+          <!-- EMPLOYEE NAME -->
+          <td>
+            <strong>{{ record.fullName }}</strong>
+          </td>
+
+          <!-- EMPLOYEE TYPE -->
+          <td>{{ record.employeeType }}</td>
+
+          <!-- ATTENDANCE STATUS -->
+          <td>
+              <span
+                class="status-badge"
+                [ngClass]="getStatusClass(
+                  record.attendance?.status ?? 'NOT_MARKED'
+                )">
+                {{ getStatusLabel(record) }}
+              </span>
+
+            <select
+              class="attendance-status-select"
+              [(ngModel)]="record.draftStatus"
+              [ngModelOptions]="{standalone: true}"
+              [disabled]="record.saving || bulkSaving">
+
+              <option
+                *ngFor="let status of statuses"
+                [value]="status">
+                {{ status.replace('_', ' ') }}
+              </option>
+
+            </select>
+          </td>
+
+          <!-- CHECK IN TIME -->
+          <td>
+              <span class="punch-time">
+                {{ record.attendance?.checkInTime || '—' }}
+              </span>
+          </td>
+
+          <!-- CHECK OUT TIME -->
+          <td>
+              <span class="punch-time">
+                {{ record.attendance?.checkOutTime || '—' }}
+              </span>
+          </td>
+
+          <!-- PUNCH STATUS -->
+          <td>
+              <span
+                class="punch-status"
+                [ngClass]="getPunchStatusClass(record)">
+                {{ getPunchStatus(record) }}
+              </span>
+          </td>
+
+          <!-- CHECK IN / CHECK OUT ACTIONS -->
+          <td>
+            <div class="punch-actions">
+
+              <button
+                type="button"
+                class="punch-btn check-in-btn"
+                [disabled]="
+                    record.saving ||
+                    bulkSaving ||
+                    !record.attendance?.id ||
+                    !!record.attendance?.checkInTime ||
+                    record.attendance?.status !== 'PRESENT'
+                  "
+                (click)="checkInStaff(record)">
+
+                <mat-icon>login</mat-icon>
+                Check In
+              </button>
+
+              <button
+                type="button"
+                class="punch-btn check-out-btn"
+                [disabled]="
+                    record.saving ||
+                    bulkSaving ||
+                    !record.attendance?.checkInTime ||
+                    !!record.attendance?.checkOutTime
+                  "
+                (click)="checkOutStaff(record)">
+
+                <mat-icon>logout</mat-icon>
+                Check Out
+              </button>
+
+            </div>
+
+            <small *ngIf="record.saving" class="punch-saving">
+              Processing...
+            </small>
+          </td>
+
+          <!-- REMARKS -->
+          <td>
+            {{ record.attendance?.remarks || '—' }}
+          </td>
+
+          <!-- SAVE ATTENDANCE -->
+          <td>
+            <button
+              type="button"
+              class="primary-btn save-btn"
+              [disabled]="record.saving || bulkSaving"
+              (click)="saveAttendance(record)">
+
+              <mat-icon>
+                {{ record.attendance ? 'save' : 'check' }}
+              </mat-icon>
+
+              {{
+              record.saving
+              ? 'Saving...'
+              : record.attendance
+              ? 'Update'
+              : 'Mark'
+              }}
+
+            </button>
+          </td>
+          <td>
+            <button
+              type="button"
+              class="working-hours-icon-btn"
+              title="View working hours"
+              aria-label="View working hours"
+              (click)="openWorkingHoursModal(record)">
+
+              <mat-icon>schedule</mat-icon>
+            </button>
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- WORKING HOURS MODAL -->
+  <div
+    class="modal-overlay"
+    *ngIf="showWorkingHoursModal && selectedStaffForDetails"
+    (click)="closeWorkingHoursModal()">
+
+    <div
+      class="working-hours-modal"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2>Working Hours Details</h2>
+          <p>Staff attendance information</p>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close-btn"
+          (click)="closeWorkingHoursModal()">
+
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="staff-details">
+          <h3>{{ selectedStaffForDetails.fullName }}</h3>
+
+          <p>
+            {{ selectedStaffForDetails.employeeCode }}
+            |
+            {{ selectedStaffForDetails.employeeType }}
+          </p>
+        </div>
+
+        <div class="detail-grid">
+
+          <div class="detail-card">
+            <mat-icon>login</mat-icon>
+            <span>Check In</span>
+            <strong>
+              {{ selectedStaffForDetails.attendance?.checkInTime || 'Not Checked In' }}
+            </strong>
+          </div>
+
+          <div class="detail-card">
+            <mat-icon>logout</mat-icon>
+            <span>Check Out</span>
+            <strong>
+              {{ selectedStaffForDetails.attendance?.checkOutTime || 'Not Checked Out' }}
+            </strong>
+          </div>
+
+          <div class="detail-card">
+            <mat-icon>schedule</mat-icon>
+            <span>Working Hours</span>
+            <strong>
+              {{ getWorkingHours(selectedStaffForDetails) }}
+            </strong>
+          </div>
+
+          <div class="detail-card">
+            <mat-icon>alarm</mat-icon>
+            <span>Late Arrival</span>
+            <strong>
+              {{ getLateMinutes(selectedStaffForDetails) }} minutes
+            </strong>
+          </div>
+
+        </div>
+
+        <div class="detail-row">
+          <span>Attendance Date</span>
+          <strong>{{ attendanceDate }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Attendance Status</span>
+          <strong>
+            {{ getStatusLabel(selectedStaffForDetails) }}
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="secondary-btn"
+          (click)="closeWorkingHoursModal()">
+          Close
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

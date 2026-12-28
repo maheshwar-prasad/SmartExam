@@ -1,0 +1,566 @@
+<div class="page-container">
+
+  <!-- ====================================================== -->
+  <!-- HEADER -->
+  <!-- ====================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Staff</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>Teachers</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>Documents</span>
+
+      </div>
+
+      <h1>Teacher Documents</h1>
+
+      <p>
+        Manage Aadhaar, PAN, certificates and
+        other staff documents.
+      </p>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="back()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+        Back
+
+      </button>
+
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="addDocument()">
+
+        <mat-icon>
+          add
+        </mat-icon>
+
+        Add Document
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ====================================================== -->
+  <!-- MESSAGES -->
+  <!-- ====================================================== -->
+
+  @if (successMessage) {
+
+  <div class="alert success">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    {{ successMessage }}
+
+  </div>
+
+  }
+
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+
+    <mat-icon>
+      error
+    </mat-icon>
+
+    {{ errorMessage }}
+
+  </div>
+
+  }
+
+
+  <!-- ====================================================== -->
+  <!-- TEACHER CARD -->
+  <!-- ====================================================== -->
+
+  @if (teacher) {
+
+  <div class="card teacher-card">
+
+    <div class="teacher-info">
+
+      <div class="teacher-avatar">
+
+        @if (teacher.photoUrl) {
+
+        <img
+          [src]="teacher.photoUrl"
+          [alt]="teacher.firstName">
+
+        } @else {
+
+        <mat-icon>
+          person
+        </mat-icon>
+
+        }
+
+      </div>
+
+
+      <div>
+
+        <h2>
+          {{ teacher.firstName }}
+          {{ teacher.lastName }}
+        </h2>
+
+        <p>
+          Employee Code:
+          <strong>
+            {{ teacher.employeeCode }}
+          </strong>
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- ====================================================== -->
+  <!-- SUMMARY -->
+  <!-- ====================================================== -->
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+
+      <div class="summary-icon">
+        <mat-icon>description</mat-icon>
+      </div>
+
+      <div>
+        <span class="summary-label">
+          Total Documents
+        </span>
+
+        <strong>
+          {{ documents.length }}
+        </strong>
+      </div>
+
+    </div>
+
+
+    <div class="summary-card">
+
+      <div class="summary-icon">
+        <mat-icon>hourglass_empty</mat-icon>
+      </div>
+
+      <div>
+        <span class="summary-label">
+          Pending
+        </span>
+
+        <strong>
+          {{ getPendingCount() }}
+        </strong>
+      </div>
+
+    </div>
+
+
+    <div class="summary-card">
+
+      <div class="summary-icon">
+        <mat-icon>verified</mat-icon>
+      </div>
+
+      <div>
+        <span class="summary-label">
+          Verified
+        </span>
+
+        <strong>
+          {{ getVerifiedCount() }}
+        </strong>
+      </div>
+
+    </div>
+
+
+    <div class="summary-card">
+
+      <div class="summary-icon">
+        <mat-icon>cancel</mat-icon>
+      </div>
+
+      <div>
+        <span class="summary-label">
+          Rejected
+        </span>
+
+        <strong>
+          {{ getRejectedCount() }}
+        </strong>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ====================================================== -->
+  <!-- DOCUMENTS -->
+  <!-- ====================================================== -->
+
+  <div class="card">
+
+    <div class="card-header">
+
+      <div>
+
+        <h2>
+          Documents
+        </h2>
+
+        <p>
+          All documents uploaded for this teacher.
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="addDocument()">
+
+        <mat-icon>
+          add
+        </mat-icon>
+
+        Add Document
+
+      </button>
+
+    </div>
+
+
+    @if (loading) {
+
+    <div class="loading-state">
+
+      <mat-icon>
+        hourglass_empty
+      </mat-icon>
+
+      <span>
+          Loading documents...
+        </span>
+
+    </div>
+
+    }
+
+    @else if (documents.length === 0) {
+
+    <div class="empty-state">
+
+      <mat-icon>
+        folder_open
+      </mat-icon>
+
+      <h3>
+        No Documents Found
+      </h3>
+
+      <p>
+        No documents have been uploaded for
+        this teacher yet.
+      </p>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="addDocument()">
+
+        <mat-icon>
+          add
+        </mat-icon>
+
+        Add First Document
+
+      </button>
+
+    </div>
+
+    }
+
+    @else {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>
+            Document Type
+          </th>
+
+          <th>
+            Document Number
+          </th>
+
+          <th>
+            File
+          </th>
+
+          <th>
+            Verification
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th>
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        document of documents;
+        track document.id
+        ) {
+
+        <tr>
+
+          <td>
+
+            <div class="document-type">
+
+              <strong>
+                {{ document.documentTypeName || '-' }}
+              </strong>
+
+              @if (document.documentTypeCode) {
+
+              <small>
+                {{ document.documentTypeCode }}
+              </small>
+
+              }
+
+            </div>
+
+          </td>
+
+
+          <td>
+            {{ document.documentNumber || '-' }}
+          </td>
+
+
+          <td>
+
+            @if (document.fileName) {
+
+            <div class="file-info">
+
+              <mat-icon>
+                attach_file
+              </mat-icon>
+
+              <div>
+
+                        <span>
+                          {{ document.fileName }}
+                        </span>
+
+                <small>
+                  {{ getFileSize(document.fileSize) }}
+                </small>
+
+              </div>
+
+            </div>
+
+            } @else {
+
+            <span class="no-file">
+                      No file
+                    </span>
+
+            }
+
+          </td>
+
+
+          <td>
+
+                  <span
+                    class="verification-badge"
+                    [class.verified]="
+                      document.verificationStatus === 'VERIFIED'
+                    "
+                    [class.pending]="
+                      document.verificationStatus === 'PENDING'
+                    "
+                    [class.rejected]="
+                      document.verificationStatus === 'REJECTED'
+                    "
+                  >
+
+                    {{
+                      getVerificationLabel(
+                        document.verificationStatus
+                      )
+                    }}
+
+                  </span>
+
+          </td>
+
+
+          <td>
+
+                  <span
+                    class="status-badge"
+                    [class.active]="document.active"
+                    [class.inactive]="!document.active"
+                  >
+
+                    {{
+                      document.active
+                        ? 'Active'
+                        : 'Inactive'
+                    }}
+
+                  </span>
+
+          </td>
+
+
+          <td>
+
+            <div class="actions">
+
+              <button
+                type="button"
+                class="icon-btn view"
+                title="View"
+                (click)="viewDocument(document.id)">
+
+                <mat-icon>
+                  visibility
+                </mat-icon>
+
+              </button>
+
+
+              <button
+                type="button"
+                class="icon-btn edit"
+                title="Edit"
+                (click)="editDocument(document.id)">
+
+                <mat-icon>
+                  edit
+                </mat-icon>
+
+              </button>
+
+
+              <button
+                type="button"
+                class="icon-btn status"
+                [title]="
+                        document.active
+                          ? 'Deactivate'
+                          : 'Activate'
+                      "
+                (click)="toggleActive(document)">
+
+                <mat-icon>
+
+                  {{
+                  document.active
+                  ? 'toggle_on'
+                  : 'toggle_off'
+                  }}
+
+                </mat-icon>
+
+              </button>
+
+
+              <button
+                type="button"
+                class="icon-btn delete"
+                title="Delete"
+                (click)="deleteDocument(document)">
+
+                <mat-icon>
+                  delete
+                </mat-icon>
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    }
+
+  </div>
+
+</div>

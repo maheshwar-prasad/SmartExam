@@ -1,0 +1,337 @@
+<div class="page-container">
+
+  <div class="breadcrumb">
+    <span>Institution</span>
+    <span>/</span>
+    <strong>Courses</strong>
+  </div>
+
+  <div class="page-header">
+
+    <div>
+      <h1>Courses</h1>
+      <p>Manage academic courses and course information</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="addCourse()">
+      <span class="button-icon">+</span>
+      Add Course
+    </button>
+
+  </div>
+
+  <div class="filter-card">
+
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+
+      <input
+        type="text"
+        placeholder="Search by course name or code..."
+        [(ngModel)]="searchText"
+        (ngModelChange)="onSearchChange()" />
+    </div>
+
+    <select
+      [(ngModel)]="selectedCourseType"
+      (ngModelChange)="onFilterChange()">
+
+      <option value="">All Course Types</option>
+
+      <option
+        *ngFor="let type of courseTypes"
+        [value]="type">
+        {{ getCourseTypeLabel(type) }}
+      </option>
+
+    </select>
+
+    <select
+      [(ngModel)]="selectedStatus"
+      (ngModelChange)="onFilterChange()">
+
+      <option value="">All Status</option>
+      <option value="ACTIVE">Active</option>
+      <option value="INACTIVE">Inactive</option>
+
+    </select>
+
+    <button
+      type="button"
+      class="btn-clear"
+      (click)="clearFilters()">
+      Clear
+    </button>
+
+  </div>
+
+  <div
+    class="error-card"
+    *ngIf="errorMessage">
+
+    {{ errorMessage }}
+
+  </div>
+
+  <div class="table-card">
+
+    <div class="table-header">
+
+      <div>
+        <h2>Course List</h2>
+        <p>
+          {{ totalElements }}
+          course{{ totalElements === 1 ? '' : 's' }} found
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-refresh"
+        (click)="loadCourses()"
+        [disabled]="loading">
+
+        ↻ Refresh
+
+      </button>
+
+    </div>
+
+    <div
+      class="loading-container"
+      *ngIf="loading">
+
+      <div class="loader"></div>
+      <span>Loading courses...</span>
+
+    </div>
+
+    <div
+      class="empty-container"
+      *ngIf="!loading && courses.length === 0">
+
+      <div class="empty-icon">📚</div>
+
+      <h3>No courses found</h3>
+
+      <p>
+        Try changing your search or filter,
+        or create a new course.
+      </p>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="addCourse()">
+
+        Add Course
+
+      </button>
+
+    </div>
+
+    <div
+      class="table-wrapper"
+      *ngIf="!loading && courses.length > 0">
+
+      <table>
+
+        <thead>
+        <tr>
+
+          <th>#</th>
+
+          <th
+            class="sortable"
+            (click)="sort('name')">
+
+            Course Name
+            <span>
+                {{ getSortIcon('name') }}
+              </span>
+
+          </th>
+
+          <th
+            class="sortable"
+            (click)="sort('code')">
+
+            Code
+            <span>
+                {{ getSortIcon('code') }}
+              </span>
+
+          </th>
+
+          <th>Program ID</th>
+
+          <th>Credits</th>
+
+          <th>Course Type</th>
+
+          <th>Status</th>
+
+          <th class="action-column">
+            Actions
+          </th>
+
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr
+          *ngFor="let course of courses; let i = index">
+
+          <td>
+            {{ currentPage * pageSize + i + 1 }}
+          </td>
+
+          <td>
+            <div class="course-name">
+              <div class="course-avatar">
+                {{ course.name.charAt(0).toUpperCase() }}
+              </div>
+
+              <div>
+                <strong>{{ course.name }}</strong>
+
+                <small>
+                  Department ID:
+                  {{ course.departmentId }}
+                </small>
+              </div>
+            </div>
+          </td>
+
+          <td>
+              <span class="course-code">
+                {{ course.code }}
+              </span>
+          </td>
+
+          <td>
+            {{ course.programId }}
+          </td>
+
+          <td>
+            {{ course.credits }}
+          </td>
+
+          <td>
+              <span class="type-badge">
+                {{ getCourseTypeLabel(course.courseType) }}
+              </span>
+          </td>
+
+          <td>
+              <span
+                class="status-badge"
+                [class.active]="course.active"
+                [class.inactive]="!course.active">
+
+                <span class="status-dot"></span>
+
+                {{ course.active ? 'Active' : 'Inactive' }}
+
+              </span>
+          </td>
+
+          <td class="action-column">
+
+            <div class="action-buttons">
+
+              <button
+                type="button"
+                class="action-btn view"
+                title="View Course"
+                (click)="viewCourse(course)">
+
+                View
+
+              </button>
+
+              <button
+                type="button"
+                class="action-btn edit"
+                title="Edit Course"
+                (click)="editCourse(course)">
+
+                Edit
+
+              </button>
+
+              <button
+                type="button"
+                class="action-btn delete"
+                title="Delete Course"
+                (click)="deleteCourse(course)">
+
+                Delete
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div
+      class="pagination"
+      *ngIf="!loading && totalElements > 0">
+
+      <div class="pagination-info">
+
+        Showing
+        <strong>{{ getStartRecord() }}</strong>
+        to
+        <strong>{{ getEndRecord() }}</strong>
+        of
+        <strong>{{ totalElements }}</strong>
+
+      </div>
+
+      <div class="pagination-actions">
+
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="currentPage === 0"
+          (click)="previousPage()">
+
+          ← Previous
+
+        </button>
+
+        <span class="page-number">
+          Page {{ currentPage + 1 }}
+          of {{ totalPages }}
+        </span>
+
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="currentPage >= totalPages - 1"
+          (click)="nextPage()">
+
+          Next →
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,485 @@
+<div class="page-container">
+
+  <!-- =====================================================
+       Header
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="cancel()">
+
+        ← Back to Parents / Guardians
+
+      </button>
+
+      <h1>
+        {{
+        isEditMode
+        ? 'Edit Parent / Guardian'
+        : 'Add Parent / Guardian'
+        }}
+      </h1>
+
+      <p>
+        {{
+        isEditMode
+        ? 'Update parent or guardian information.'
+        : 'Add a new parent or guardian to your organization.'
+        }}
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       Loading
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-card">
+
+    <div class="spinner"></div>
+
+    <span>
+        Loading parent / guardian...
+      </span>
+
+  </div>
+
+  } @else {
+
+  <!-- ===================================================
+       Error
+       =================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="message error">
+
+    <span>⚠</span>
+
+    <span>
+          {{ errorMessage }}
+        </span>
+
+    <button
+      type="button"
+      (click)="errorMessage = ''">
+
+      ×
+
+    </button>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================
+       Success
+       =================================================== -->
+
+  @if (successMessage) {
+
+  <div class="message success">
+
+    <span>✓</span>
+
+    <span>
+          {{ successMessage }}
+        </span>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================
+       Form
+       =================================================== -->
+
+  <form
+    #parentForm="ngForm"
+    (ngSubmit)="save(parentForm)"
+    novalidate>
+
+    <!-- =================================================
+         Personal Information
+         ================================================= -->
+
+    <div class="form-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          👤
+        </div>
+
+        <div>
+
+          <h2>
+            Personal Information
+          </h2>
+
+          <p>
+            Basic information about the parent or guardian.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- First Name -->
+
+        <div class="form-field">
+
+          <label for="firstName">
+            First Name
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="firstName"
+            name="firstName"
+            type="text"
+            [(ngModel)]="form.firstName"
+            #firstName="ngModel"
+            required
+            maxlength="100"
+            placeholder="Enter first name"
+          />
+
+          @if (
+          firstName.invalid &&
+          (firstName.touched || parentForm.submitted)
+          ) {
+
+          <div class="field-error">
+            First name is required.
+          </div>
+
+          }
+
+        </div>
+
+
+        <!-- Last Name -->
+
+        <div class="form-field">
+
+          <label for="lastName">
+            Last Name
+          </label>
+
+          <input
+            id="lastName"
+            name="lastName"
+            type="text"
+            [(ngModel)]="form.lastName"
+            maxlength="100"
+            placeholder="Enter last name"
+          />
+
+        </div>
+
+
+        <!-- Occupation -->
+
+        <div class="form-field">
+
+          <label for="occupation">
+            Occupation
+          </label>
+
+          <input
+            id="occupation"
+            name="occupation"
+            type="text"
+            [(ngModel)]="form.occupation"
+            maxlength="150"
+            placeholder="e.g. Business, Teacher, Engineer"
+          />
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         Contact Information
+         ================================================= -->
+
+    <div class="form-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          📞
+        </div>
+
+        <div>
+
+          <h2>
+            Contact Information
+          </h2>
+
+          <p>
+            Contact details used for communication.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- Mobile -->
+
+        <div class="form-field">
+
+          <label for="mobile">
+            Mobile Number
+          </label>
+
+          <input
+            id="mobile"
+            name="mobile"
+            type="tel"
+            [(ngModel)]="form.mobile"
+            maxlength="20"
+            placeholder="Enter mobile number"
+          />
+
+        </div>
+
+
+        <!-- Alternate Mobile -->
+
+        <div class="form-field">
+
+          <label for="alternateMobile">
+            Alternate Mobile
+          </label>
+
+          <input
+            id="alternateMobile"
+            name="alternateMobile"
+            type="tel"
+            [(ngModel)]="form.alternateMobile"
+            maxlength="20"
+            placeholder="Enter alternate mobile"
+          />
+
+        </div>
+
+
+        <!-- Email -->
+
+        <div class="form-field">
+
+          <label for="email">
+            Email Address
+          </label>
+
+          <input
+            id="email"
+            name="email"
+            type="email"
+            [(ngModel)]="form.email"
+            #email="ngModel"
+            maxlength="150"
+            email
+            placeholder="example@email.com"
+          />
+
+          @if (
+          email.invalid &&
+          email.touched
+          ) {
+
+          <div class="field-error">
+            Please enter a valid email address.
+          </div>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         Address
+         ================================================= -->
+
+    <div class="form-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          📍
+        </div>
+
+        <div>
+
+          <h2>
+            Address
+          </h2>
+
+          <p>
+            Residential address information.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- Address -->
+
+        <div class="form-field full-width">
+
+          <label for="address">
+            Address
+          </label>
+
+          <textarea
+            id="address"
+            name="address"
+            [(ngModel)]="form.address"
+            maxlength="500"
+            rows="3"
+            placeholder="Enter complete address">
+            </textarea>
+
+        </div>
+
+
+        <!-- City -->
+
+        <div class="form-field">
+
+          <label for="city">
+            City
+          </label>
+
+          <input
+            id="city"
+            name="city"
+            type="text"
+            [(ngModel)]="form.city"
+            maxlength="100"
+            placeholder="Enter city"
+          />
+
+        </div>
+
+
+        <!-- State -->
+
+        <div class="form-field">
+
+          <label for="state">
+            State
+          </label>
+
+          <input
+            id="state"
+            name="state"
+            type="text"
+            [(ngModel)]="form.state"
+            maxlength="100"
+            placeholder="Enter state"
+          />
+
+        </div>
+
+
+        <!-- Pincode -->
+
+        <div class="form-field">
+
+          <label for="pincode">
+            Pincode
+          </label>
+
+          <input
+            id="pincode"
+            name="pincode"
+            type="text"
+            [(ngModel)]="form.pincode"
+            maxlength="10"
+            placeholder="Enter pincode"
+          />
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         Actions
+         ================================================= -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="cancel-button"
+        [disabled]="saving"
+        (click)="cancel()">
+
+        Cancel
+
+      </button>
+
+      <button
+        type="submit"
+        class="save-button"
+        [disabled]="saving">
+
+        @if (saving) {
+
+        <span class="small-spinner"></span>
+
+        Saving...
+
+        } @else {
+
+        {{
+        isEditMode
+        ? 'Update Parent / Guardian'
+        : 'Save Parent / Guardian'
+        }}
+
+        }
+
+      </button>
+
+    </div>
+
+  </form>
+
+  }
+
+</div>

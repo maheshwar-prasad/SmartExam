@@ -1,0 +1,115 @@
+<div class="daily-attendance-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Daily Attendance</h2>
+      <p>Combined attendance overview for students and staff.</p>
+    </div>
+
+    <div class="date-filter">
+      <label for="attendanceDate">Attendance Date</label>
+      <input
+        id="attendanceDate"
+        type="date"
+        [(ngModel)]="attendanceDate"
+        (change)="onDateChange()"
+      />
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <span>Total</span>
+      <h3>{{ summary.total }}</h3>
+    </div>
+
+    <div class="summary-card present">
+      <span>Present</span>
+      <h3>{{ summary.present }}</h3>
+    </div>
+
+    <div class="summary-card absent">
+      <span>Absent</span>
+      <h3>{{ summary.absent }}</h3>
+    </div>
+
+    <div class="summary-card leave">
+      <span>On Leave</span>
+      <h3>{{ summary.onLeave }}</h3>
+    </div>
+
+    <div class="summary-card pending">
+      <span>Not Marked</span>
+      <h3>{{ summary.notMarked }}</h3>
+    </div>
+  </div>
+
+  <div class="filter-panel">
+    <input
+      type="text"
+      placeholder="Search name or code..."
+      [(ngModel)]="searchText"
+      (input)="applyFilters()"
+    />
+
+    <select [(ngModel)]="selectedType" (change)="applyFilters()">
+      <option value="ALL">All</option>
+      <option value="STUDENT">Students</option>
+      <option value="STAFF">Staff</option>
+    </select>
+
+    <select [(ngModel)]="selectedStatus" (change)="applyFilters()">
+      <option value="ALL">All Statuses</option>
+      <option value="PRESENT">Present</option>
+      <option value="ABSENT">Absent</option>
+      <option value="ON_LEAVE">On Leave</option>
+      <option value="NOT_MARKED">Not Marked</option>
+    </select>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Code</th>
+        <th>Type</th>
+        <th>Class / Employee Type</th>
+        <th>Status</th>
+        <th>Check-In</th>
+        <th>Check-Out</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let record of filteredRecords; let i = index">
+        <td>{{ i + 1 }}</td>
+        <td>{{ record.personName }}</td>
+        <td>{{ record.personCode }}</td>
+        <td>{{ record.type }}</td>
+        <td>
+          {{ record.type === 'STUDENT'
+          ? record.className + ' ' + (record.sectionName || '')
+          : record.employeeType || '-' }}
+        </td>
+        <td>
+            <span class="status-badge"
+                  [ngClass]="record.status.toLowerCase().replace('_', '-')">
+              {{ record.status.replace('_', ' ') }}
+            </span>
+        </td>
+        <td>{{ record.checkInTime || '-' }}</td>
+        <td>{{ record.checkOutTime || '-' }}</td>
+      </tr>
+
+      <tr *ngIf="filteredRecords.length === 0">
+        <td colspan="8" class="empty-state">
+          No attendance records found.
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

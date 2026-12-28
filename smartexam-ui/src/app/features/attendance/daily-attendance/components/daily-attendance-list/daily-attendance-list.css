@@ -1,0 +1,195 @@
+.daily-attendance-page {
+  padding: 24px;
+  background: #f8fafc;
+  min-height: 100%;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-header h2 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.page-header p {
+  color: #64748b;
+  margin: 6px 0 0;
+}
+
+.date-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.date-filter label {
+  font-size: 13px;
+  color: #475569;
+}
+
+.date-filter input,
+.filter-panel input,
+.filter-panel select {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  outline: none;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(140px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.summary-card span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.summary-card h3 {
+  margin: 10px 0 0;
+  font-size: 28px;
+  color: #1e293b;
+}
+
+.summary-card.present h3 {
+  color: #16a34a;
+}
+
+.summary-card.absent h3 {
+  color: #dc2626;
+}
+
+.summary-card.leave h3 {
+  color: #d97706;
+}
+
+.summary-card.pending h3 {
+  color: #64748b;
+}
+
+.filter-panel {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.filter-panel input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.table-container {
+  background: white;
+  border-radius: 12px;
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 900px;
+}
+
+th,
+td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+th {
+  background: #f1f5f9;
+  color: #475569;
+  font-weight: 600;
+}
+
+td {
+  color: #334155;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-badge.present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-badge.absent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-badge.on-leave {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.status-badge.not-marked {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 35px;
+  color: #64748b;
+}
+
+@media (max-width: 1000px) {
+  .summary-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .daily-attendance-page {
+    padding: 14px;
+  }
+
+  .page-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .filter-panel {
+    flex-direction: column;
+  }
+
+  .filter-panel input,
+  .filter-panel select {
+    width: 100%;
+  }
+}

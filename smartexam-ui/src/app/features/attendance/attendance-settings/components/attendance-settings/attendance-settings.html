@@ -1,0 +1,483 @@
+
+<div class="attendance-settings-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <h2>Attendance Settings</h2>
+      <p>Configure attendance rules and preferences for your organization.</p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="btn btn-outline"
+        (click)="resetSettings()"
+        [disabled]="isLoading || isSaving">
+        Reset Defaults
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="saveSettings()"
+        [disabled]="isLoading || isSaving">
+        {{ isSaving ? 'Saving...' : 'Save Settings' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="isLoading" class="loading-state">
+    <span class="spinner"></span>
+    <p>Loading attendance settings...</p>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <ng-container *ngIf="!isLoading">
+
+    <!-- SUCCESS MESSAGE -->
+    <div
+      *ngIf="successMessage"
+      class="alert alert-success"
+      role="status">
+      <span>✓</span>
+      {{ successMessage }}
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    <div
+      *ngIf="errorMessage"
+      class="alert alert-danger"
+      role="alert">
+      <span>⚠</span>
+      {{ errorMessage }}
+    </div>
+
+    <div class="settings-layout">
+
+      <!-- SIDEBAR -->
+      <aside class="settings-sidebar">
+
+        <button
+          type="button"
+          class="settings-tab"
+          [class.active]="activeTab === 'general'"
+          (click)="setActiveTab('general')">
+          <span class="tab-icon">⚙</span>
+          General Settings
+        </button>
+
+        <button
+          type="button"
+          class="settings-tab"
+          [class.active]="activeTab === 'working-days'"
+          (click)="setActiveTab('working-days')">
+          <span class="tab-icon">📅</span>
+          Working Days
+        </button>
+
+        <button
+          type="button"
+          class="settings-tab"
+          [class.active]="activeTab === 'rules'"
+          (click)="setActiveTab('rules')">
+          <span class="tab-icon">⏱</span>
+          Attendance Rules
+        </button>
+
+        <button
+          type="button"
+          class="settings-tab"
+          [class.active]="activeTab === 'permissions'"
+          (click)="setActiveTab('permissions')">
+          <span class="tab-icon">🔐</span>
+          Permissions
+        </button>
+
+        <button
+          type="button"
+          class="settings-tab"
+          [class.active]="activeTab === 'notifications'"
+          (click)="setActiveTab('notifications')">
+          <span class="tab-icon">🔔</span>
+          Notifications
+        </button>
+
+      </aside>
+
+      <!-- SETTINGS CONTENT -->
+      <main class="settings-content">
+
+        <!-- =====================================
+             GENERAL SETTINGS
+        ====================================== -->
+        <section *ngIf="activeTab === 'general'">
+
+          <div class="section-header">
+            <h3>General Settings</h3>
+            <p>Manage the basic attendance configuration.</p>
+          </div>
+
+          <div class="setting-card">
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>Student Attendance</h4>
+                <p>Enable or disable attendance tracking for students.</p>
+              </div>
+
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  name="studentAttendanceEnabled"
+                  [(ngModel)]="settings.studentAttendanceEnabled">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>Staff Attendance</h4>
+                <p>Enable or disable attendance tracking for teachers and staff.</p>
+              </div>
+
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  name="staffAttendanceEnabled"
+                  [(ngModel)]="settings.staffAttendanceEnabled">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>Allow Future Attendance</h4>
+                <p>Allow authorized users to mark attendance for future dates.</p>
+              </div>
+
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  name="allowFutureAttendance"
+                  [(ngModel)]="settings.allowFutureAttendance">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+          </div>
+
+          <div class="setting-card">
+
+            <h4>Available Attendance Statuses</h4>
+
+            <p class="card-description">
+              These are the attendance statuses supported by the system.
+            </p>
+
+            <div class="status-list">
+
+              <span
+                *ngFor="let status of attendanceStatuses"
+                class="status-item"
+                [ngClass]="'status-' + status.toLowerCase().replace('_', '-')">
+                {{ status.replace('_', ' ') }}
+              </span>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- =====================================
+             WORKING DAYS
+        ====================================== -->
+        <section *ngIf="activeTab === 'working-days'">
+
+          <div class="section-header">
+            <h3>Working Days & Holidays</h3>
+            <p>Configure your organization's weekly working schedule.</p>
+          </div>
+
+          <div class="setting-card">
+
+            <h4>Working Days</h4>
+
+            <p class="card-description">
+              Select the days when your school operates.
+            </p>
+
+            <div class="day-grid">
+
+              <label
+                *ngFor="let day of days"
+                class="day-option"
+                [class.selected]="isWorkingDay(day)">
+
+                <input
+                  type="checkbox"
+                  [checked]="isWorkingDay(day)"
+                  (change)="toggleWorkingDay(day)">
+
+                <span>{{ day }}</span>
+
+              </label>
+
+            </div>
+
+          </div>
+
+          <div class="setting-card">
+
+            <h4>Weekly Holidays</h4>
+
+            <p class="card-description">
+              Select the days when your school remains closed.
+              A day cannot be both a working day and a holiday.
+            </p>
+
+            <div class="day-grid">
+
+              <label
+                *ngFor="let day of days"
+                class="day-option holiday-option"
+                [class.selected]="isHoliday(day)">
+
+                <input
+                  type="checkbox"
+                  [checked]="isHoliday(day)"
+                  (change)="toggleHoliday(day)">
+
+                <span>{{ day }}</span>
+
+              </label>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- =====================================
+             ATTENDANCE RULES
+        ====================================== -->
+        <section *ngIf="activeTab === 'rules'">
+
+          <div class="section-header">
+            <h3>Attendance Rules</h3>
+            <p>Configure late arrival and half-day thresholds.</p>
+          </div>
+
+          <div class="setting-card">
+
+            <h4>Attendance Time Configuration</h4>
+
+            <p class="card-description">
+              Define the time thresholds used by attendance processing.
+            </p>
+
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label for="lateAfter">Late Arrival After</label>
+
+                <input
+                  id="lateAfter"
+                  type="time"
+                  name="lateAfter"
+                  [(ngModel)]="settings.lateAfter"
+                  (ngModelChange)="clearTimeMessage()">
+
+                <small>Attendance after this time may be classified as late.</small>
+              </div>
+
+              <div class="form-group">
+                <label for="halfDayAfter">Half Day After</label>
+
+                <input
+                  id="halfDayAfter"
+                  type="time"
+                  name="halfDayAfter"
+                  [(ngModel)]="settings.halfDayAfter"
+                  (ngModelChange)="clearTimeMessage()">
+
+                <small>Attendance after this threshold may be classified as half-day.</small>
+              </div>
+
+            </div>
+
+            <div class="rule-note">
+              <strong>Note:</strong>
+              Late arrival time must be earlier than the half-day threshold.
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- =====================================
+             PERMISSIONS
+        ====================================== -->
+        <section *ngIf="activeTab === 'permissions'">
+
+          <div class="section-header">
+            <h3>Attendance Permissions</h3>
+            <p>Configure attendance editing permissions.</p>
+          </div>
+
+          <div class="setting-card">
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>Allow Attendance Editing</h4>
+                <p>
+                  Allow authorized users to edit previously marked attendance.
+                </p>
+              </div>
+
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  name="allowAttendanceEditing"
+                  [(ngModel)]="settings.allowAttendanceEditing">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+          </div>
+
+          <div class="setting-card">
+
+            <h4>Role-Based Access Overview</h4>
+
+            <p class="card-description">
+              Suggested access policy for attendance management.
+            </p>
+
+            <div class="permission-table">
+
+              <div class="permission-row permission-header">
+                <span>Role</span>
+                <span>View</span>
+                <span>Mark</span>
+                <span>Edit</span>
+                <span>Manage</span>
+              </div>
+
+              <div class="permission-row">
+                <strong>Super Admin</strong>
+                <span class="permission-yes">✓</span>
+                <span class="permission-yes">✓</span>
+                <span class="permission-yes">✓</span>
+                <span class="permission-yes">✓</span>
+              </div>
+
+              <div class="permission-row">
+                <strong>Admin</strong>
+                <span class="permission-yes">✓</span>
+                <span class="permission-yes">✓</span>
+                <span class="permission-yes">✓</span>
+                <span class="permission-yes">✓</span>
+              </div>
+
+              <div class="permission-row">
+                <strong>Teacher</strong>
+                <span class="permission-yes">✓</span>
+                <span class="permission-yes">✓</span>
+                <span class="permission-yes">✓</span>
+                <span class="permission-no">✕</span>
+              </div>
+
+            </div>
+
+            <p class="permission-note">
+              This table is an informational policy overview.
+              Actual permissions must also be enforced by backend authorization.
+            </p>
+
+          </div>
+
+        </section>
+
+        <!-- =====================================
+             NOTIFICATIONS
+        ====================================== -->
+        <section *ngIf="activeTab === 'notifications'">
+
+          <div class="section-header">
+            <h3>Attendance Notifications</h3>
+            <p>Configure attendance-related notification preferences.</p>
+          </div>
+
+          <div class="setting-card">
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>Absence Notifications</h4>
+                <p>
+                  Enable notifications when a student or staff member is marked absent.
+                </p>
+              </div>
+
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  name="notifyOnAbsence"
+                  [(ngModel)]="settings.notifyOnAbsence">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>Late Arrival Notifications</h4>
+                <p>
+                  Enable notifications when a student or staff member arrives late.
+                </p>
+              </div>
+
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  name="notifyOnLate"
+                  [(ngModel)]="settings.notifyOnLate">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+          </div>
+
+        </section>
+
+      </main>
+
+    </div>
+
+    <!-- BOTTOM ACTIONS -->
+    <div class="bottom-actions">
+
+      <button
+        type="button"
+        class="btn btn-outline"
+        (click)="resetSettings()"
+        [disabled]="isSaving">
+        Reset Defaults
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="saveSettings()"
+        [disabled]="isSaving">
+
+        {{ isSaving ? 'Saving...' : 'Save Settings' }}
+
+      </button>
+
+    </div>
+
+  </ng-container>
+
+</div>

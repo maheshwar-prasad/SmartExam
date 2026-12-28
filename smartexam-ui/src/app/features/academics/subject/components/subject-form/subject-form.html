@@ -1,0 +1,645 @@
+<div class="page-container">
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+
+  <div class="page-header">
+
+    <div class="header-left">
+
+      <button
+        type="button"
+        class="back-btn"
+        title="Back"
+        aria-label="Back"
+        (click)="cancel()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+      </button>
+
+
+      <div>
+
+        <h1>
+          {{ isEditMode ? 'Edit Subject' : 'Add Subject' }}
+        </h1>
+
+        <p>
+          {{
+          isEditMode
+          ? 'Update subject information'
+          : 'Create a new academic subject'
+          }}
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <span>
+        Loading subject...
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert alert-error">
+
+    <mat-icon>
+      error
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       SUCCESS
+  ====================================================== -->
+
+  @if (successMessage) {
+
+  <div class="alert alert-success">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    <span>
+        {{ successMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  @if (!loading) {
+
+  <form
+    class="subject-form"
+    [formGroup]="subjectForm"
+    (ngSubmit)="submit()">
+
+
+    <!-- =================================================
+         SUBJECT INFORMATION
+    ================================================== -->
+
+    <div class="form-card">
+
+      <div class="card-header">
+
+        <div class="card-icon">
+
+          <mat-icon>
+            menu_book
+          </mat-icon>
+
+        </div>
+
+
+        <div>
+
+          <h2>
+            Subject Information
+          </h2>
+
+          <p>
+            Enter the basic subject details
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- Subject Name -->
+
+        <div class="form-group">
+
+          <label for="name">
+
+            Subject Name
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            maxlength="150"
+            autocomplete="off"
+            placeholder="Enter subject name"
+            [class.invalid]="
+                name?.invalid &&
+                name?.touched
+              " />
+
+
+          @if (
+          name?.hasError('required') &&
+          name?.touched
+          ) {
+
+          <div class="field-error">
+            Subject name is required.
+          </div>
+
+          }
+
+
+          @if (
+          name?.hasError('maxlength') &&
+          name?.touched
+          ) {
+
+          <div class="field-error">
+            Subject name cannot exceed 150 characters.
+          </div>
+
+          }
+
+        </div>
+
+
+        <!-- Subject Code -->
+
+        <div class="form-group">
+
+          <label for="code">
+
+            Subject Code
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <input
+            id="code"
+            type="text"
+            formControlName="code"
+            maxlength="50"
+            autocomplete="off"
+            placeholder="Enter subject code"
+            [class.invalid]="
+                code?.invalid &&
+                code?.touched
+              " />
+
+
+          @if (
+          code?.hasError('required') &&
+          code?.touched
+          ) {
+
+          <div class="field-error">
+            Subject code is required.
+          </div>
+
+          }
+
+
+          @if (
+          code?.hasError('maxlength') &&
+          code?.touched
+          ) {
+
+          <div class="field-error">
+            Subject code cannot exceed 50 characters.
+          </div>
+
+          }
+
+        </div>
+
+
+        <!-- Academic Session -->
+
+        <div class="form-group">
+
+          <label for="academicSessionId">
+            Academic Session
+          </label>
+
+
+          <select
+            id="academicSessionId"
+            formControlName="academicSessionId">
+
+            <option [ngValue]="null">
+              {{
+              loadingSessions
+              ? 'Loading Academic Sessions...'
+              : 'Select Academic Session'
+              }}
+            </option>
+
+
+            @for (
+            session of academicSessions;
+            track session.id
+            ) {
+
+            <option
+              [ngValue]="session.id">
+
+              {{ session.name }}
+
+            </option>
+
+            }
+
+          </select>
+
+        </div>
+
+
+        <!-- Display Order -->
+
+        <div class="form-group">
+
+          <label for="displayOrder">
+            Display Order
+          </label>
+
+
+          <input
+            id="displayOrder"
+            type="number"
+            formControlName="displayOrder"
+            min="0"
+            placeholder="0"
+            [class.invalid]="
+                displayOrder?.invalid &&
+                displayOrder?.touched
+              " />
+
+
+          @if (
+          displayOrder?.hasError('min') &&
+          displayOrder?.touched
+          ) {
+
+          <div class="field-error">
+            Display order cannot be negative.
+          </div>
+
+          }
+
+        </div>
+
+
+        <!-- Description -->
+
+        <div class="form-group full-width">
+
+          <label for="description">
+            Description
+          </label>
+
+
+          <textarea
+            id="description"
+            formControlName="description"
+            rows="4"
+            maxlength="500"
+            placeholder="Enter subject description">
+            </textarea>
+
+
+          <div class="character-count">
+
+            {{
+            subjectForm.get('description')?.value?.length || 0
+            }}/500
+
+          </div>
+
+
+          @if (
+          description?.hasError('maxlength') &&
+          description?.touched
+          ) {
+
+          <div class="field-error">
+            Description cannot exceed 500 characters.
+          </div>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         MARKS CONFIGURATION
+    ================================================== -->
+
+    <div class="form-card">
+
+      <div class="card-header">
+
+        <div class="card-icon">
+
+          <mat-icon>
+            grading
+          </mat-icon>
+
+        </div>
+
+
+        <div>
+
+          <h2>
+            Marks Configuration
+          </h2>
+
+          <p>
+            Configure theory, practical and passing marks
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- Theory Marks -->
+
+        <div class="form-group">
+
+          <label for="theoryMarks">
+            Theory Marks
+          </label>
+
+
+          <input
+            id="theoryMarks"
+            type="number"
+            formControlName="theoryMarks"
+            min="0"
+            placeholder="Enter theory marks"
+            [class.invalid]="
+                theoryMarks?.invalid &&
+                theoryMarks?.touched
+              " />
+
+
+          @if (
+          theoryMarks?.hasError('min') &&
+          theoryMarks?.touched
+          ) {
+
+          <div class="field-error">
+            Theory marks cannot be negative.
+          </div>
+
+          }
+
+        </div>
+
+
+        <!-- Practical Marks -->
+
+        <div class="form-group">
+
+          <label for="practicalMarks">
+            Practical Marks
+          </label>
+
+
+          <input
+            id="practicalMarks"
+            type="number"
+            formControlName="practicalMarks"
+            min="0"
+            placeholder="Enter practical marks"
+            [class.invalid]="
+                practicalMarks?.invalid &&
+                practicalMarks?.touched
+              " />
+
+
+          @if (
+          practicalMarks?.hasError('min') &&
+          practicalMarks?.touched
+          ) {
+
+          <div class="field-error">
+            Practical marks cannot be negative.
+          </div>
+
+          }
+
+        </div>
+
+
+        <!-- Pass Marks -->
+
+        <div class="form-group">
+
+          <label for="passMarks">
+            Pass Marks
+          </label>
+
+
+          <input
+            id="passMarks"
+            type="number"
+            formControlName="passMarks"
+            min="0"
+            placeholder="Enter pass marks"
+            [class.invalid]="
+                passMarks?.invalid &&
+                passMarks?.touched
+              " />
+
+
+          @if (
+          passMarks?.hasError('min') &&
+          passMarks?.touched
+          ) {
+
+          <div class="field-error">
+            Pass marks cannot be negative.
+          </div>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         STATUS
+    ================================================== -->
+
+    @if (isEditMode) {
+
+    <div class="form-card">
+
+      <div class="card-header">
+
+        <div class="card-icon">
+
+          <mat-icon>
+            toggle_on
+          </mat-icon>
+
+        </div>
+
+
+        <div>
+
+          <h2>
+            Status
+          </h2>
+
+          <p>
+            Manage subject status
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <label class="checkbox-container">
+
+        <input
+          type="checkbox"
+          formControlName="active" />
+
+
+        <span class="checkbox-text">
+
+              <strong>
+                Active Subject
+              </strong>
+
+              <small>
+                Inactive subjects will not be available for assignment.
+              </small>
+
+            </span>
+
+      </label>
+
+    </div>
+
+    }
+
+
+    <!-- =================================================
+         FORM ACTIONS
+    ================================================== -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="submitting"
+        (click)="cancel()">
+
+        <mat-icon>
+          close
+        </mat-icon>
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="submitting">
+
+        @if (submitting) {
+
+        <mat-icon class="spinning">
+          sync
+        </mat-icon>
+
+        {{
+        isEditMode
+        ? 'Updating...'
+        : 'Creating...'
+        }}
+
+        } @else {
+
+        <mat-icon>
+          {{ isEditMode ? 'save' : 'add' }}
+        </mat-icon>
+
+        {{
+        isEditMode
+        ? 'Update Subject'
+        : 'Create Subject'
+        }}
+
+        }
+
+      </button>
+
+    </div>
+
+  </form>
+
+  }
+
+</div>

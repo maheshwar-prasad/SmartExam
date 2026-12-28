@@ -1,0 +1,133 @@
+/* =========================================================
+   MEDHA HOSTEL MODULE - SHARED RESPONSIVE ADMIN DESIGN
+   Applies to Hostels, Buildings, Rooms, Beds, Allocation,
+   Attendance, Fees and Reports.
+   ========================================================= */
+:host { display: block; min-width: 0; }
+
+.hostel-page {
+  width: 100%;
+  max-width: 100%;
+  padding: 22px 24px 30px;
+  color: #243247;
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  box-sizing: border-box;
+}
+.hostel-page *, .hostel-page *::before, .hostel-page *::after { box-sizing: border-box; }
+
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 18px; margin: 0 0 22px;
+}
+.page-header h2 { margin: 0 0 5px; color: #172b4d; font-size: 25px; line-height: 1.25; font-weight: 750; }
+.page-header p { margin: 0; color: #718096; font-size: 13px; }
+.header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 38px; padding: 9px 15px; border: 1px solid transparent;
+  border-radius: 7px; font: inherit; font-size: 13px; font-weight: 650;
+  cursor: pointer; transition: background .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 9px rgba(15, 23, 42, .12); }
+.button:disabled { opacity: .55; cursor: not-allowed; }
+.button.primary { color: #fff; background: #2459a6; border-color: #2459a6; }
+.button.primary:hover:not(:disabled) { background: #194987; }
+.button.secondary { color: #334155; background: #edf2f7; border-color: #e2e8f0; }
+.button.secondary:hover:not(:disabled) { background: #e2e8f0; }
+.button.danger { color: #b42318; background: #fff1f0; border-color: #ffd5d2; }
+.button.tiny { min-height: 29px; padding: 5px 9px; font-size: 11px; border-radius: 5px; }
+
+.panel, .report-grid article {
+  background: #fff; border: 1px solid #e5eaf1; border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(20, 40, 70, .045);
+}
+.form-panel { margin-bottom: 18px; padding: 20px; }
+.form-panel h3, .table-header h3 { margin: 0; color: #1e293b; font-size: 16px; font-weight: 750; }
+.form-panel h3 { margin-bottom: 18px; }
+.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; }
+.form-grid label { display: flex; flex-direction: column; min-width: 0; gap: 7px; color: #475569; font-size: 12px; font-weight: 650; }
+.form-grid label span b { color: #dc2626; }
+.form-grid input, .form-grid select, .form-grid textarea {
+  display: block; width: 100%; min-width: 0; min-height: 42px; padding: 9px 12px;
+  color: #1e293b; background: #fff; border: 1px solid #d8e0ea;
+  border-radius: 7px; outline: none; font: inherit; font-size: 13px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus {
+  border-color: #3975c6; box-shadow: 0 0 0 3px rgba(57, 117, 198, .12);
+}
+.form-grid input:disabled, .form-grid select:disabled { background: #f1f5f9; cursor: not-allowed; }
+.form-grid textarea { min-height: 82px; resize: vertical; }
+.field-hint { color: #a16207; font-size: 11px; font-weight: 500; }
+.form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #edf0f4; }
+
+.table-panel { padding: 18px 18px 14px; min-width: 0; }
+.table-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; }
+.table-header span { color: #7b8798; font-size: 12px; white-space: nowrap; }
+.table-scroll { width: 100%; overflow-x: auto; border: 1px solid #e6ebf2; border-radius: 8px; }
+.table-scroll table { width: 100%; min-width: 850px; border-collapse: separate; border-spacing: 0; background: #fff; }
+.table-scroll thead th {
+  position: sticky; top: 0; z-index: 1; padding: 12px 13px; color: #475569;
+  background: #f3f6fa; border-bottom: 1px solid #e2e8f0; text-align: left;
+  font-size: 11px; font-weight: 750; text-transform: capitalize; white-space: nowrap;
+}
+.table-scroll tbody td { padding: 12px 13px; color: #334155; border-bottom: 1px solid #edf0f4; font-size: 12px; white-space: nowrap; }
+.table-scroll tbody tr:last-child td { border-bottom: 0; }
+.table-scroll tbody tr:hover { background: #f8fbff; }
+.table-scroll td.actions { display: flex; align-items: center; gap: 6px; }
+.table-scroll td.empty { padding: 28px; color: #8290a3; text-align: center; white-space: normal; }
+
+.hostel-pagination {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  flex-wrap: wrap; padding: 14px 2px 2px;
+}
+.pagination-summary { color: #64748b; font-size: 12px; }
+.pagination-summary strong { color: #334155; }
+.pagination-controls { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.page-size-control { display: inline-flex; align-items: center; gap: 7px; margin-right: 8px; color: #64748b; font-size: 12px; }
+.page-size-control select { min-height: 32px; padding: 5px 25px 5px 8px; border: 1px solid #d8e0ea; border-radius: 6px; background: #fff; color: #334155; }
+.page-button { min-width: 32px; min-height: 32px; padding: 5px 9px; color: #475569; background: #fff; border: 1px solid #dce3ec; border-radius: 6px; font-size: 12px; cursor: pointer; }
+.page-button:hover:not(:disabled), .page-button.active { color: #fff; background: #2459a6; border-color: #2459a6; }
+.page-button:disabled { opacity: .45; cursor: not-allowed; }
+
+.report-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.report-grid article { display: flex; flex-direction: column; gap: 9px; padding: 18px; }
+.report-grid article span { color: #718096; font-size: 12px; font-weight: 600; }
+.report-grid article strong { color: #1e3a63; font-size: 24px; font-weight: 750; }
+.alert { margin: 0 0 14px; padding: 12px 15px; border-radius: 8px; font-size: 13px; }
+.alert.error { color: #b42318; background: #fff1f0; border: 1px solid #ffd5d2; }
+.alert.success { color: #067647; background: #ecfdf3; border: 1px solid #abefc6; }
+.loading { padding: 16px; color: #64748b; text-align: center; font-size: 13px; }
+.help-text { margin: 13px 2px 0; color: #778397; font-size: 11px; line-height: 1.6; }
+
+/* Fee details and payment history dialogs */
+.fee-detail-backdrop { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(15,23,42,.58); backdrop-filter: blur(3px); overflow-y: auto; }
+.fee-detail-panel { width: min(900px,100%); max-height: calc(100vh - 48px); overflow-y: auto; padding: 24px; background: #fff; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.22); }
+.fee-detail-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; }
+.fee-detail-header h3 { margin: 0; color: #172554; font-size: 20px; font-weight: 700; }
+.fee-detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-bottom: 22px; }
+.fee-detail-grid > div { display: flex; flex-direction: column; gap: 6px; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; min-width: 0; }
+.fee-detail-grid span { color: #64748b; font-size: 12px; font-weight: 600; }
+.fee-detail-grid strong { color: #1e293b; font-size: 15px; overflow-wrap: anywhere; }
+.fee-detail-note { margin: 16px 0; padding: 12px 14px; color: #475569; background: #f1f5f9; border-left: 4px solid #2563eb; border-radius: 5px; font-size: 13px; line-height: 1.6; }
+.table-scroll table { min-width: 850px; }
+.table-scroll th { white-space: nowrap; }
+.table-scroll td { white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .hostel-page { padding: 18px 16px 26px; }
+  .form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .report-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .hostel-page { padding: 14px 10px 22px; }
+  .page-header { align-items: flex-start; flex-direction: column; }
+  .header-actions { width: 100%; }
+  .form-grid, .report-grid, .fee-detail-grid { grid-template-columns: 1fr; }
+  .form-panel, .table-panel { padding: 14px; }
+  .hostel-pagination { align-items: flex-start; flex-direction: column; }
+  .pagination-controls { justify-content: flex-start; }
+  .fee-detail-backdrop { padding: 10px; align-items: flex-start; }
+  .fee-detail-panel { max-height: calc(100vh - 20px); padding: 16px; }
+}

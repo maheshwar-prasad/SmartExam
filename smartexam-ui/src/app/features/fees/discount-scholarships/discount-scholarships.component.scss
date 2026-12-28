@@ -1,0 +1,53 @@
+:host { display: block; color: #253247; }
+.concession-page { display: grid; gap: 1rem; }
+.page-header, .panel-heading, .table-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+h2 { margin: 0; color: #1d2a3d; font-size: 1.55rem; font-weight: 750; }
+h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+p { margin: .25rem 0 0; color: #738095; font-size: .86rem; }
+button, input, select, textarea { font: inherit; }
+button { min-height: 37px; border-radius: 7px; padding: .48rem .8rem; cursor: pointer; font-weight: 650; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.primary-btn { background: #285be7; border: 1px solid #285be7; color: #fff; }
+.light-btn, .icon-btn, .small-btn { background: #fff; border: 1px solid #dce2eb; color: #35445b; }
+.icon-btn { width: 36px; padding: 0; font-size: 1rem; }
+.form-panel, .list-panel { background: #fff; border: 1px solid #e5eaf1; border-radius: 12px; padding: 1.1rem; box-shadow: 0 2px 8px #14243a08; }
+.form-panel { border-color: #cbd8f5; }
+.form-panel form { margin-top: 1rem; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+label { display: grid; gap: .4rem; color: #4d5a6d; font-size: .82rem; font-weight: 650; }
+input, select, textarea { width: 100%; min-width: 0; border: 1px solid #d4dce7; border-radius: 7px; padding: .58rem .68rem; color: #26364d; background: #fff; outline: none; }
+input, select { min-height: 40px; }
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: #7094f4; box-shadow: 0 0 0 3px #285be71a; }
+.full-width { grid-column: 1 / -1; }
+.form-actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
+.notice { padding: .7rem .9rem; border-radius: 8px; font-size: .88rem; }
+.notice.success { color: #17633a; background: #ecfdf3; }
+.notice.error { color: #a32323; background: #fff1f0; }
+.filters { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(160px, .45fr) auto; gap: .8rem; align-items: end; padding-bottom: 1.1rem; border-bottom: 1px solid #edf0f4; margin-bottom: 1rem; }
+.filter-actions { display: flex; gap: .5rem; }
+.table-heading { margin-bottom: .85rem; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; min-width: 1080px; border-collapse: collapse; }
+th, td { padding: .78rem .65rem; border-bottom: 1px solid #edf0f4; text-align: left; vertical-align: middle; font-size: .83rem; }
+th { background: #f8fafc; color: #66758a; font-size: .73rem; text-transform: uppercase; white-space: nowrap; }
+td strong { display: block; color: #29384e; }
+td small { display: block; margin-top: .25rem; color: #8792a3; font-size: .75rem; }
+.type-pill, .status { display: inline-block; border-radius: 30px; padding: .25rem .55rem; background: #eff6ff; color: #1d4ed8; font-size: .69rem; font-weight: 750; white-space: nowrap; }
+.type-pill.scholarship { background: #f5f3ff; color: #6d28d9; }
+.status.pending { background: #fff7ed; color: #9a3412; }
+.status.approved { background: #ecfdf3; color: #067647; }
+.status.rejected { background: #fef2f2; color: #b42318; }
+.status.expired { background: #f3f4f6; color: #596579; }
+.value-cell { font-weight: 750; white-space: nowrap; }
+.reason-cell { max-width: 190px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: .3rem; }
+.small-btn { min-height: 29px; padding: .25rem .48rem; font-size: .72rem; }
+.small-btn.approve { border-color: #b7e4ca; background: #effaf3; color: #137342; }
+.small-btn.reject { border-color: #f2c4c0; background: #fff4f3; color: #b42318; }
+.decision-note { max-width: 160px; color: #a23a32 !important; }
+.empty-state, .loading-state { padding: 2rem; text-align: center; color: #8994a5; }
+.pagination { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .8rem; padding-top: 1rem; color: #6c788b; font-size: .83rem; }
+.pagination > div { display: flex; align-items: center; gap: .7rem; }
+@media (max-width: 800px) { .filters { grid-template-columns: 1fr 1fr; } .search-box { grid-column: 1 / -1; } .filter-actions { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .form-grid, .filters { grid-template-columns: 1fr; } .full-width, .search-box, .filter-actions { grid-column: auto; } .filter-actions { display: grid; grid-template-columns: 1fr 1fr; } .pagination { align-items: flex-start; flex-direction: column; } }

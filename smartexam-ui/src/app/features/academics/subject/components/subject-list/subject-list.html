@@ -1,0 +1,618 @@
+<div class="page-container">
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+
+  <div class="page-header">
+
+    <div class="header-content">
+
+      <h1>
+        Subjects
+      </h1>
+
+      <p>
+        Manage academic subjects for your organization.
+      </p>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="addSubject()">
+
+        <mat-icon>
+          add
+        </mat-icon>
+
+        Add Subject
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR MESSAGE
+  ====================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert alert-error">
+
+    <mat-icon>
+      error
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       SUCCESS MESSAGE
+  ====================================================== -->
+
+  @if (successMessage) {
+
+  <div class="alert alert-success">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    <span>
+        {{ successMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       FILTER CARD
+  ====================================================== -->
+
+  <div class="filter-card">
+
+    <!-- Search -->
+    <div class="search-box">
+
+      <mat-icon>
+        search
+      </mat-icon>
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        (input)="onSearchInput()"
+        placeholder="Search by subject name, code or session..."
+        autocomplete="off" />
+
+    </div>
+
+
+    <!-- Status -->
+    <div class="status-wrapper">
+
+      <label for="statusFilter">
+        Status
+      </label>
+
+      <select
+        id="statusFilter"
+        class="status-filter"
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="onStatusChange()">
+
+        <option value="ALL">
+          All
+        </option>
+
+        <option value="ACTIVE">
+          Active
+        </option>
+
+        <option value="INACTIVE">
+          Inactive
+        </option>
+
+      </select>
+
+
+
+    </div>
+
+
+    <!-- Refresh -->
+    <button
+      type="button"
+      class="refresh-btn"
+      title="Refresh"
+      aria-label="Refresh subjects"
+      (click)="refresh()">
+
+      <mat-icon>
+        refresh
+      </mat-icon>
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-state">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <span>
+        Loading subjects...
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       SUBJECT TABLE
+  ====================================================== -->
+
+  @if (!loading) {
+
+  <div class="table-card">
+
+    <div class="table-header">
+
+      <div>
+
+        <h2>
+          Subject List
+        </h2>
+
+        <p>
+          Showing
+          {{ displayStart }}
+          -
+          {{ displayEnd }}
+          of
+          {{ totalElements }}
+          subjects
+        </p>
+
+      </div>
+
+    </div>
+
+
+    @if (subjects.length > 0) {
+
+    <div class="table-wrapper">
+
+      <table class="subject-table">
+
+        <thead>
+
+        <tr>
+
+          <th>
+            Code
+          </th>
+
+          <th>
+            Subject
+          </th>
+
+          <th>
+            Academic Session
+          </th>
+
+          <th>
+            Theory
+          </th>
+
+          <th>
+            Practical
+          </th>
+
+          <th>
+            Pass Marks
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        subject of subjects;
+        track subject.id
+        ) {
+
+        <tr>
+
+          <!-- Code -->
+          <td class="code-cell">
+
+            {{ subject.code }}
+
+          </td>
+
+
+          <!-- Subject -->
+          <td>
+
+            <div class="subject-name">
+
+              <div class="subject-avatar">
+
+                <mat-icon>
+                  menu_book
+                </mat-icon>
+
+              </div>
+
+
+              <div class="subject-info">
+
+                        <span class="subject-title">
+                          {{ subject.name }}
+                        </span>
+
+                @if (subject.description) {
+
+                <span class="subject-description">
+                            {{ subject.description }}
+                          </span>
+
+                }
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- Academic Session -->
+          <td>
+
+            @if (subject.academicSessionName) {
+
+            <span class="session-name">
+                        {{ subject.academicSessionName }}
+                      </span>
+
+            } @else {
+
+            <span class="no-value">
+                        —
+                      </span>
+
+            }
+
+          </td>
+
+
+          <!-- Theory -->
+          <td class="marks-cell">
+
+            @if (
+            subject.theoryMarks !== null &&
+            subject.theoryMarks !== undefined
+            ) {
+
+            {{ subject.theoryMarks }}
+
+            } @else {
+
+            <span class="no-value">
+                        —
+                      </span>
+
+            }
+
+          </td>
+
+
+          <!-- Practical -->
+          <td class="marks-cell">
+
+            @if (
+            subject.practicalMarks !== null &&
+            subject.practicalMarks !== undefined
+            ) {
+
+            {{ subject.practicalMarks }}
+
+            } @else {
+
+            <span class="no-value">
+                        —
+                      </span>
+
+            }
+
+          </td>
+
+
+          <!-- Pass Marks -->
+          <td class="marks-cell">
+
+            @if (
+            subject.passMarks !== null &&
+            subject.passMarks !== undefined
+            ) {
+
+            {{ subject.passMarks }}
+
+            } @else {
+
+            <span class="no-value">
+                        —
+                      </span>
+
+            }
+
+          </td>
+
+
+          <!-- Status -->
+          <td>
+
+            @if (subject.active) {
+
+            <span
+              class="status-badge status-active">
+
+                        Active
+
+                      </span>
+
+            } @else {
+
+            <span
+              class="status-badge status-inactive">
+
+                        Inactive
+
+                      </span>
+
+            }
+
+          </td>
+
+
+          <!-- Actions -->
+          <td class="actions-column">
+
+            <div class="actions">
+
+              <!-- View -->
+              <button
+                type="button"
+                class="action-btn view"
+                title="View Subject"
+                aria-label="View Subject"
+                (click)="viewSubject(subject)">
+
+                <mat-icon>
+                  visibility
+                </mat-icon>
+
+              </button>
+
+
+              <!-- Edit -->
+              <button
+                type="button"
+                class="action-btn edit"
+                title="Edit Subject"
+                aria-label="Edit Subject"
+                (click)="editSubject(subject)">
+
+                <mat-icon>
+                  edit
+                </mat-icon>
+
+              </button>
+
+
+              <!-- Activate / Deactivate -->
+              <button
+                type="button"
+                [class]="subject.active
+                          ? 'action-btn deactivate'
+                          : 'action-btn activate'"
+                [title]="subject.active
+                          ? 'Deactivate Subject'
+                          : 'Activate Subject'"
+                [attr.aria-label]="subject.active
+                          ? 'Deactivate Subject'
+                          : 'Activate Subject'"
+                (click)="toggleStatus(subject)">
+
+                <mat-icon>
+                  {{
+                  subject.active
+                  ? 'delete'
+                  : 'history'
+                  }}
+                </mat-icon>
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- =================================================
+         PAGINATION
+    ================================================== -->
+
+    @if (totalPages > 1) {
+
+    <div class="pagination">
+
+      <div class="pagination-info">
+
+        Page
+        {{ currentPage + 1 }}
+        of
+        {{ totalPages }}
+
+      </div>
+
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="pagination-btn"
+          title="Previous page"
+          [disabled]="currentPage === 0"
+          (click)="previousPage()">
+
+          <mat-icon>
+            chevron_left
+          </mat-icon>
+
+        </button>
+
+
+        @for (
+        page of pageNumbers;
+        track page
+        ) {
+
+        <button
+          type="button"
+          class="pagination-btn"
+          [class.active]="currentPage === page"
+          (click)="goToPage(page)">
+
+          {{ page + 1 }}
+
+        </button>
+
+        }
+
+
+        <button
+          type="button"
+          class="pagination-btn"
+          title="Next page"
+          [disabled]="currentPage >= totalPages - 1"
+          (click)="nextPage()">
+
+          <mat-icon>
+            chevron_right
+          </mat-icon>
+
+        </button>
+
+      </div>
+
+    </div>
+
+    }
+
+    } @else {
+
+    <!-- =================================================
+         EMPTY STATE
+    ================================================== -->
+
+    <div class="empty-state">
+
+      <div class="empty-icon">
+
+        <mat-icon>
+          menu_book
+        </mat-icon>
+
+      </div>
+
+      <h3>
+        No subjects found
+      </h3>
+
+      <p>
+        @if (searchText || statusFilter !== 'ALL') {
+        Try changing your search or filter criteria.
+        } @else {
+        No subjects are available for your organization.
+        }
+      </p>
+
+
+      @if (
+      searchText ||
+      statusFilter !== 'ALL'
+      ) {
+
+      <button
+        type="button"
+        class="btn btn-secondary empty-reset-btn"
+        (click)="refresh()">
+
+        <mat-icon>
+          refresh
+        </mat-icon>
+
+        Clear Filters
+
+      </button>
+
+      }
+
+    </div>
+
+    }
+
+  </div>
+
+  }
+
+</div>

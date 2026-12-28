@@ -1,0 +1,473 @@
+
+<div class="page-container">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb">
+        <span>Academics</span>
+        <mat-icon>chevron_right</mat-icon>
+        <span>Class Timetable</span>
+      </div>
+
+      <h1>Class Timetable</h1>
+      <p>Manage class-wise schedules, subjects and periods.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="createTimetable()">
+      <mat-icon>add</mat-icon>
+      Create Timetable
+    </button>
+  </div>
+
+  <!-- Error Message -->
+  @if (errorMessage) {
+  <div class="alert-error">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+
+    <button
+      type="button"
+      class="alert-close"
+      (click)="errorMessage = ''">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+  }
+
+  <!-- Filters -->
+  <div class="filter-card">
+    <div class="filter-row">
+
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input
+          type="text"
+          placeholder="Search class, section, subject, teacher or room..."
+          [(ngModel)]="searchText"
+          (input)="applyFilters()">
+      </div>
+
+      <div class="filter-control">
+        <label for="classFilter">Class</label>
+        <select
+          id="classFilter"
+          [(ngModel)]="selectedClass"
+          (change)="onClassChange()">
+          <option value="ALL">All Classes</option>
+          @for (className of classes; track className) {
+          <option [value]="className">{{ className }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-control">
+        <label for="sectionFilter">Section</label>
+        <select
+          id="sectionFilter"
+          [(ngModel)]="selectedSection"
+          (change)="applyFilters()">
+          <option value="ALL">All Sections</option>
+          @for (section of sections; track section) {
+          <option [value]="section">{{ section }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-control">
+        <label for="dayFilter">Day</label>
+        <select
+          id="dayFilter"
+          [(ngModel)]="selectedDay"
+          (change)="applyFilters()">
+          <option value="ALL">All Days</option>
+          @for (day of days; track day) {
+          <option [value]="day">{{ formatDay(day) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-control">
+        <label for="statusFilter">Status</label>
+        <select
+          id="statusFilter"
+          [(ngModel)]="statusFilter"
+          (change)="applyFilters()">
+          <option value="ALL">All Status</option>
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive</option>
+        </select>
+      </div>
+
+      @if (
+      searchText ||
+      selectedClass !== 'ALL' ||
+      selectedSection !== 'ALL' ||
+      selectedDay !== 'ALL' ||
+      statusFilter !== 'ALL'
+      ) {
+      <button
+        type="button"
+        class="btn-clear"
+        (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        Clear
+      </button>
+      }
+
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+  <div class="loading-container">
+    <mat-icon class="loading-icon">sync</mat-icon>
+    <p>Loading class timetable...</p>
+  </div>
+  }
+
+  <!-- Timetable Views -->
+  @else if (filteredTimetables.length > 0) {
+
+  <div class="view-toolbar">
+    <div>
+      <h2>Timetable View</h2>
+      <p>Switch between detailed records and the weekly class schedule.</p>
+    </div>
+    <div class="view-switch" role="group" aria-label="Timetable view">
+      <button type="button" [class.active]="viewMode === 'LIST'" (click)="setViewMode('LIST')">
+        <mat-icon>view_list</mat-icon> List View
+      </button>
+      <button type="button" [class.active]="viewMode === 'WEEK'" (click)="setViewMode('WEEK')">
+        <mat-icon>calendar_view_week</mat-icon> Weekly View
+      </button>
+    </div>
+  </div>
+
+  @if (viewMode === 'LIST') {
+  <div class="table-card">
+
+    <div class="table-header">
+      <div>
+        <h2>Class Schedule</h2>
+        <p>
+          {{ filteredTimetables.length }}
+          {{ filteredTimetables.length === 1 ? 'entry' : 'entries' }}
+          found
+        </p>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>Class</th>
+          <th>Section</th>
+          <th>Subject</th>
+          <th>Teacher</th>
+          <th>Day</th>
+          <th>Time</th>
+          <th>Room</th>
+          <th>Status</th>
+          <th class="actions-column">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (item of displayedTimetables; track item.id) {
+        <tr>
+
+          <td>
+            <div class="primary-text">
+              {{ getClassName(item) }}
+            </div>
+            @if (item.classRoomCode) {
+            <div class="secondary-text">
+              {{ item.classRoomCode }}
+            </div>
+            }
+          </td>
+
+          <td>
+            <div class="primary-text">
+              {{ getSectionName(item) }}
+            </div>
+            @if (item.sectionCode) {
+            <div class="secondary-text">
+              {{ item.sectionCode }}
+            </div>
+            }
+          </td>
+
+          <td>
+            <div class="primary-text">
+              {{ item.subjectName || 'N/A' }}
+            </div>
+            @if (item.subjectCode) {
+            <div class="secondary-text">
+              {{ item.subjectCode }}
+            </div>
+            }
+          </td>
+
+          <td>
+            <div class="primary-text">
+              {{ getTeacherName(item) }}
+            </div>
+            @if (item.teacherCode) {
+            <div class="secondary-text">
+              {{ item.teacherCode }}
+            </div>
+            }
+          </td>
+
+          <td>
+                  <span class="day-badge">
+                    {{ formatDay(item.dayOfWeek) }}
+                  </span>
+          </td>
+
+          <td>
+            <div class="time-value">
+              <mat-icon>schedule</mat-icon>
+              {{ formatTimeRange(item) }}
+            </div>
+          </td>
+
+          <td>
+            @if (item.roomNumber) {
+            <div class="room-value">
+              <mat-icon>meeting_room</mat-icon>
+              {{ item.roomNumber }}
+            </div>
+            } @else {
+            <span class="muted-text">—</span>
+            }
+          </td>
+
+          <td>
+            @if (item.active) {
+            <span class="status-badge active">Active</span>
+            } @else {
+            <span class="status-badge inactive">Inactive</span>
+            }
+          </td>
+
+          <td class="actions-column">
+            <div class="action-buttons">
+
+              <button
+                type="button"
+                class="icon-button view"
+                title="View"
+                (click)="viewTimetable(item.id)">
+                <mat-icon>visibility</mat-icon>
+              </button>
+
+              <button
+                type="button"
+                class="icon-button edit"
+                title="Edit"
+                (click)="editTimetable(item.id)">
+                <mat-icon>edit</mat-icon>
+              </button>
+
+              @if (!item.active) {
+              <button
+                type="button"
+                class="icon-button activate"
+                title="Activate"
+                (click)="activateTimetable(item)">
+                <mat-icon>check_circle</mat-icon>
+              </button>
+              }
+
+              @if (item.active) {
+              <button
+                type="button"
+                class="icon-button deactivate"
+                title="Deactivate"
+                (click)="deactivateTimetable(item)">
+                <mat-icon>block</mat-icon>
+              </button>
+              }
+
+              <button
+                type="button"
+                class="icon-button delete"
+                title="Delete"
+                (click)="deleteTimetable(item)">
+                <mat-icon>delete</mat-icon>
+              </button>
+
+            </div>
+          </td>
+
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+
+      <div class="pagination-info">
+        Showing
+        <strong>{{ displayedStartIndex }}</strong>
+        -
+        <strong>{{ displayedEndIndex }}</strong>
+        of
+        <strong>{{ filteredTimetables.length }}</strong>
+      </div>
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="!hasPreviousPage"
+          (click)="previousPage()">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+
+        <span class="page-number">
+            Page {{ currentPage + 1 }} of {{ totalPages }}
+          </span>
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="!hasNextPage"
+          (click)="nextPage()">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+
+      </div>
+    </div>
+
+  </div>
+
+  } @else {
+  @if (selectedClass === 'ALL' || selectedSection === 'ALL') {
+  <div class="weekly-empty">
+    <div class="weekly-empty-icon"><mat-icon>filter_list</mat-icon></div>
+    <h3>Select a class and section</h3>
+    <p>Choose a specific class and section using the filters above to view its weekly timetable.</p>
+  </div>
+  } @else if (weeklyTimetables.length === 0) {
+  <div class="weekly-empty">
+    <div class="weekly-empty-icon"><mat-icon>calendar_month</mat-icon></div>
+    <h3>No active timetable found</h3>
+    <p>There are no active timetable periods for {{ selectedClass }} - {{ selectedSection }}.</p>
+  </div>
+  } @else {
+  <div class="weekly-card">
+    <div class="weekly-header">
+      <div>
+        <h2>{{ selectedClass }} - {{ selectedSection }}</h2>
+        <p>Weekly class timetable · Active periods only</p>
+      </div>
+      <span class="weekly-period-count">{{ weeklyTimetables.length }} periods</span>
+    </div>
+
+    <div class="weekly-table-wrapper">
+      <table class="weekly-table">
+        <thead>
+        <tr>
+          <th class="time-column">Time</th>
+          @for (day of weekdays; track day) {
+          <th>{{ formatDay(day) }}</th>
+          }
+        </tr>
+        </thead>
+        <tbody>
+        @for (period of weeklyPeriods; track period.key) {
+        <tr>
+          <td class="period-time">
+            <strong>{{ formatTime(period.startTime) }}</strong>
+            <span>to {{ formatTime(period.endTime) }}</span>
+          </td>
+          @for (day of weekdays; track day) {
+          <td class="weekly-cell">
+            @if (getTimetableForPeriod(day, period.startTime, period.endTime); as item) {
+            <div class="subject-card">
+              <strong>{{ item.subjectName || item.subjectCode || 'Subject' }}</strong>
+              <span><mat-icon>person</mat-icon>{{ getTeacherName(item) }}</span>
+              <span><mat-icon>meeting_room</mat-icon>{{ item.roomNumber || 'Room not assigned' }}</span>
+            </div>
+            } @else {
+            <div class="empty-period">—</div>
+            }
+          </td>
+          }
+        </tr>
+        } @empty {
+        <tr><td colspan="7" class="no-periods">No timetable periods available.</td></tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }
+  }
+  }
+
+  <!-- Empty State -->
+  @else {
+  <div class="table-card">
+    <div class="empty-state">
+
+      <div class="empty-icon">
+        <mat-icon>calendar_month</mat-icon>
+      </div>
+
+      <h3>No class timetable entries found</h3>
+
+      <p>
+        @if (
+        searchText ||
+        selectedClass !== 'ALL' ||
+        selectedSection !== 'ALL' ||
+        selectedDay !== 'ALL' ||
+        statusFilter !== 'ALL'
+        ) {
+        Try changing your search or filters.
+        } @else {
+        No class timetable has been created yet.
+        }
+      </p>
+
+      @if (
+      searchText ||
+      selectedClass !== 'ALL' ||
+      selectedSection !== 'ALL' ||
+      selectedDay !== 'ALL' ||
+      statusFilter !== 'ALL'
+      ) {
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        Clear Filters
+      </button>
+      } @else {
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="createTimetable()">
+        <mat-icon>add</mat-icon>
+        Create Timetable
+      </button>
+      }
+
+    </div>
+  </div>
+  }
+
+</div>

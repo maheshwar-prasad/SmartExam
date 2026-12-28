@@ -1,0 +1,490 @@
+<div class="page-container">
+
+  <!-- =====================================================
+       PAGE HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div class="header-left">
+
+      <div class="breadcrumb">
+
+        <span>Staff</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>Teacher Subject Assignment</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>View</span>
+
+      </div>
+
+      <h1>
+        Teacher Subject Assignment
+      </h1>
+
+      <p>
+        View complete assignment details.
+      </p>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="editAssignment()">
+
+      <mat-icon>
+        edit
+      </mat-icon>
+
+      Edit Assignment
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon>
+      sync
+    </mat-icon>
+
+    <p>
+      Loading assignment data...
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       ERROR
+       ===================================================== -->
+
+  @if (!loading && errorMessage) {
+
+  <div class="error-container">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       ASSIGNMENT CONTENT
+       ===================================================== -->
+
+  @if (!loading && assignment) {
+
+
+  <!-- ===================================================
+       SUMMARY
+       =================================================== -->
+
+  <div class="summary-card">
+
+    <div class="summary-left">
+
+      <div class="teacher-avatar">
+
+        <mat-icon>
+          person
+        </mat-icon>
+
+      </div>
+
+
+      <div class="summary-info">
+
+        <h2>
+          {{ assignment.teacherName || 'N/A' }}
+        </h2>
+
+        <div class="subject-name">
+
+          {{ assignment.subjectName || 'N/A' }}
+
+        </div>
+
+
+        <div class="summary-meta">
+
+            <span>
+              Assignment #{{ assignment.id }}
+            </span>
+
+          <span class="separator">
+              •
+            </span>
+
+          <span>
+              {{ assignment.classRoomName || 'N/A' }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div>
+
+      @if (assignment.active) {
+
+      <span class="status-badge active">
+            Active
+          </span>
+
+      } @else {
+
+      <span class="status-badge inactive">
+            Inactive
+          </span>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       ASSIGNMENT DETAILS
+       =================================================== -->
+
+  <div class="detail-card">
+
+    <div class="card-header">
+
+      <div class="card-header-icon">
+
+        <mat-icon>
+          assignment
+        </mat-icon>
+
+      </div>
+
+
+      <div class="card-header-text">
+
+        <h2>
+          Assignment Details
+        </h2>
+
+        <p>
+          Teacher and subject assignment information.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="detail-grid">
+
+
+      <!-- Teacher -->
+
+      <div class="detail-item">
+
+        <div class="detail-label">
+          Teacher
+        </div>
+
+        <div class="detail-value">
+
+          {{ assignment.teacherName || 'N/A' }}
+
+        </div>
+
+      </div>
+
+
+      <!-- Subject -->
+
+      <div class="detail-item">
+
+        <div class="detail-label">
+          Subject
+        </div>
+
+        <div class="detail-value">
+
+          {{ assignment.subjectName || 'N/A' }}
+
+        </div>
+
+      </div>
+
+
+      <!-- Class -->
+
+      <div class="detail-item">
+
+        <div class="detail-label">
+          Class
+        </div>
+
+        <div class="detail-value">
+
+          {{ assignment.classRoomName || 'N/A' }}
+
+        </div>
+
+      </div>
+
+
+      <!-- Section -->
+
+      <div class="detail-item">
+
+        <div class="detail-label">
+          Section
+        </div>
+
+        <div class="detail-value">
+
+          {{ assignment.sectionName || 'N/A' }}
+
+        </div>
+
+      </div>
+
+
+      <!-- Academic Session -->
+
+      <div class="detail-item">
+
+        <div class="detail-label">
+          Academic Session
+        </div>
+
+        <div class="detail-value">
+
+          {{ assignment.academicSessionName || 'N/A' }}
+
+        </div>
+
+      </div>
+
+
+      <!-- Class Teacher -->
+
+      <div class="detail-item">
+
+        <div class="detail-label">
+          Class Teacher
+        </div>
+
+        <div class="detail-value">
+
+          @if (assignment.classTeacher) {
+
+          <span class="boolean-badge yes">
+                Yes
+              </span>
+
+          } @else {
+
+          <span class="boolean-badge no">
+                No
+              </span>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       ORGANIZATION & STATUS
+       =================================================== -->
+
+  <div class="detail-card">
+
+    <div class="card-header">
+
+      <div class="card-header-icon">
+
+        <mat-icon>
+          business
+        </mat-icon>
+
+      </div>
+
+
+      <div class="card-header-text">
+
+        <h2>
+          Organization &amp; Status
+        </h2>
+
+        <p>
+          Organization and assignment status information.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="status-section">
+
+
+      <!-- Organization -->
+
+      <div class="status-row">
+
+          <span class="status-label">
+            Organization
+          </span>
+
+        <span class="status-value">
+
+            {{ assignment.organizationName || 'N/A' }}
+
+          </span>
+
+      </div>
+
+
+      <!-- Status -->
+
+      <div class="status-row">
+
+          <span class="status-label">
+            Status
+          </span>
+
+        <span class="status-value">
+
+            @if (assignment.active) {
+
+              <span class="status-badge active">
+                Active
+              </span>
+
+            } @else {
+
+              <span class="status-badge inactive">
+                Inactive
+              </span>
+
+            }
+
+          </span>
+
+      </div>
+
+
+      <!-- Created At -->
+
+      @if (assignment.createdAt) {
+
+      <div class="status-row">
+
+            <span class="status-label">
+              Created At
+            </span>
+
+        <span class="status-value">
+
+              {{ assignment.createdAt | date:'dd MMM yyyy, hh:mm a' }}
+
+            </span>
+
+      </div>
+
+      }
+
+
+      <!-- Updated At -->
+
+      @if (assignment.updatedAt) {
+
+      <div class="status-row">
+
+            <span class="status-label">
+              Updated At
+            </span>
+
+        <span class="status-value">
+
+              {{ assignment.updatedAt | date:'dd MMM yyyy, hh:mm a' }}
+
+            </span>
+
+      </div>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       ACTIONS
+       =================================================== -->
+
+  <div class="page-actions">
+
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="goBack()">
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Back to Assignments
+
+    </button>
+
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="editAssignment()">
+
+      <mat-icon>
+        edit
+      </mat-icon>
+
+      Edit Assignment
+
+    </button>
+
+  </div>
+
+  }
+
+</div>

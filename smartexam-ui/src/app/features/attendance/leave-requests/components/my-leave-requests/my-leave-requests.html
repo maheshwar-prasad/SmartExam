@@ -1,0 +1,371 @@
+
+<div class="my-leave-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2>{{ isAdmin ? 'Leave Requests' : 'My Leave Requests' }}</h2>
+      <p>Apply for leave and track application history.</p>
+
+      <small *ngIf="teacher">
+        {{ teacher.firstName }} {{ teacher.lastName }}
+        · {{ teacher.employeeCode }}
+      </small>
+    </div>
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="openForm()"
+      [disabled]="!teacher || submitting">
+      + Apply for Leave
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div class="message success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="message error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Admin Teacher Selection -->
+  <div class="history-card" *ngIf="isAdmin">
+    <div class="form-group">
+      <label for="historyTeacher">Select Teacher *</label>
+
+      <select
+        id="historyTeacher"
+        [(ngModel)]="selectedTeacherId"
+        name="historyTeacher"
+        (ngModelChange)="onTeacherChange()">
+
+        <option [ngValue]="null">Select Teacher</option>
+
+        <option
+          *ngFor="let item of teachers"
+          [ngValue]="item.id">
+          {{ item.firstName }} {{ item.lastName }}
+          ({{ item.employeeCode }})
+        </option>
+      </select>
+    </div>
+
+    <small *ngIf="teacher">
+      Showing leave history for
+      {{ teacher.firstName }} {{ teacher.lastName }}.
+    </small>
+  </div>
+
+  <!-- Leave Application Form -->
+  <div class="form-card" *ngIf="showForm">
+
+    <div class="form-heading">
+      <div>
+        <h3>
+          {{ editingRequestId
+          ? 'Edit Leave Application'
+          : 'New Leave Application' }}
+        </h3>
+
+        <p>
+          {{ editingRequestId
+          ? 'Update the pending leave application details.'
+          : 'Enter the leave application details below.' }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-close"
+        (click)="closeForm()"
+        [disabled]="submitting">
+        ×
+      </button>
+    </div>
+
+    <form (ngSubmit)="submitRequest()" #leaveForm="ngForm">
+
+      <div class="form-grid">
+
+        <!-- Teacher -->
+        <div class="form-group">
+          <label>Teacher</label>
+          <input
+            type="text"
+            [value]="teacher
+              ? teacher.firstName + ' ' + teacher.lastName
+              : ''"
+            disabled>
+        </div>
+
+        <!-- Academic Session -->
+        <div class="form-group">
+          <label>Academic Session *</label>
+
+          <select
+            [(ngModel)]="selectedSessionId"
+            name="academicSession"
+            required>
+
+            <option [ngValue]="null">Select Session</option>
+
+            <option
+              *ngFor="let session of academicSessions"
+              [ngValue]="session.id">
+              {{ session.name }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Leave Type -->
+        <div class="form-group">
+          <label>Leave Type *</label>
+
+          <select
+            [(ngModel)]="selectedLeaveTypeId"
+            name="leaveType"
+            required>
+
+            <option [ngValue]="null">Select Leave Type</option>
+
+            <option
+              *ngFor="let type of leaveTypes"
+              [ngValue]="type.id">
+              {{ type.name }} ({{ type.daysPerYear }} days/year)
+            </option>
+          </select>
+        </div>
+
+        <!-- From Date -->
+        <div class="form-group">
+          <label>From Date *</label>
+
+          <input
+            type="date"
+            [(ngModel)]="fromDate"
+            name="fromDate"
+            required>
+        </div>
+
+        <!-- To Date -->
+        <div class="form-group">
+          <label>To Date *</label>
+
+          <input
+            type="date"
+            [(ngModel)]="toDate"
+            name="toDate"
+            [min]="fromDate"
+            required>
+        </div>
+
+        <!-- Number of Days -->
+        <div class="form-group">
+          <label>Number of Days</label>
+
+          <input
+            type="number"
+            [value]="numberOfDays"
+            disabled>
+
+          <small>Calculated using inclusive calendar days.</small>
+        </div>
+
+        <!-- Reason -->
+        <div class="form-group full-width">
+          <label>Reason for Leave *</label>
+
+          <textarea
+            [(ngModel)]="reason"
+            name="reason"
+            rows="4"
+            maxlength="1000"
+            placeholder="Enter your reason for leave..."
+            required></textarea>
+
+          <small>{{ reason.length }}/1000 characters</small>
+        </div>
+
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="closeForm()"
+          [disabled]="submitting">
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="submitting || leaveForm.invalid || numberOfDays <= 0">
+
+          {{
+          submitting
+          ? 'Saving...'
+          : editingRequestId
+          ? 'Update Application'
+          : 'Submit Application'
+          }}
+        </button>
+
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Leave History -->
+  <div class="history-card">
+
+    <div class="history-heading">
+      <div>
+        <h3>Leave History</h3>
+
+        <p>
+          {{
+          isAdmin
+          ? 'Selected teacher leave applications.'
+          : 'Your submitted leave applications.'
+          }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="loadMyRequests()"
+        [disabled]="loading || !teacher">
+        Refresh
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading">
+      Loading leave history...
+    </div>
+
+    <!-- History Table -->
+    <div class="table-container" *ngIf="!loading">
+
+      <table>
+        <thead>
+        <tr>
+          <th>#</th>
+          <th *ngIf="isAdmin">Teacher</th>
+          <th>Leave Type</th>
+          <th>From Date</th>
+          <th>To Date</th>
+          <th>Days</th>
+          <th>Applied On</th>
+          <th>Status</th>
+          <th>Comments</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr
+          *ngFor="
+              let request of leaveRequests;
+              let i = index;
+              trackBy: trackById
+            ">
+
+          <td>{{ i + 1 }}</td>
+
+          <td *ngIf="isAdmin">
+            {{ request.teacherName }}
+          </td>
+
+          <td>{{ request.leaveTypeName }}</td>
+
+          <td>{{ request.fromDate | date:'dd MMM yyyy' }}</td>
+
+          <td>{{ request.toDate | date:'dd MMM yyyy' }}</td>
+
+          <td>{{ request.numberOfDays }}</td>
+
+          <td>{{ request.appliedAt | date:'dd MMM yyyy' }}</td>
+
+          <td>
+              <span
+                class="status"
+                [ngClass]="'status-' + request.status.toLowerCase()">
+                {{ request.status }}
+              </span>
+          </td>
+
+          <td>{{ request.approvalComments || '-' }}</td>
+
+          <!-- Action Column -->
+          <td>
+            <ng-container *ngIf="request.status === 'PENDING'">
+
+              <div class="leave-action-buttons">
+
+                <ng-container *ngIf="isAdmin">
+
+                  <button
+                    type="button"
+                    class="action-btn approve-btn"
+                    (click)="approveRequest(request)">
+                    Approve
+                  </button>
+
+                  <button
+                    type="button"
+                    class="action-btn reject-btn"
+                    (click)="rejectRequest(request)">
+                    Reject
+                  </button>
+
+                </ng-container>
+
+                <button
+                  type="button"
+                  class="action-btn edit-btn"
+                  (click)="editRequest(request)">
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  class="action-btn cancel-btn"
+                  (click)="cancelRequest(request)">
+                  Cancel
+                </button>
+
+              </div>
+
+            </ng-container>
+
+            <span *ngIf="request.status !== 'PENDING'">-</span>
+          </td>
+
+        </tr>
+
+        <!-- Empty State -->
+        <tr *ngIf="leaveRequests.length === 0">
+          <td
+            [attr.colspan]="isAdmin ? 10 : 9"
+            class="empty-state">
+            No leave applications found.
+          </td>
+        </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

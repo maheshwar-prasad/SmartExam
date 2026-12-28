@@ -1,0 +1,498 @@
+<div class="page-container">
+
+  <!-- ===================== PAGE HEADER ===================== -->
+  <div class="page-header">
+
+    <div class="page-heading">
+
+      <div class="breadcrumb">
+        <span>Institution</span>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">Programs</span>
+      </div>
+
+      <h1 class="page-title">
+        Programs
+      </h1>
+
+      <p class="page-subtitle">
+        Manage academic programs and their details
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-primary add-button"
+      (click)="addProgram()"
+    >
+      <span class="button-icon">+</span>
+      Add Program
+    </button>
+
+  </div>
+
+
+  <!-- ===================== SEARCH AND FILTERS ===================== -->
+  <section class="filter-card">
+
+    <!-- Search -->
+    <div class="search-wrapper">
+
+      <span class="search-icon">
+        🔍
+      </span>
+
+      <input
+        type="text"
+        class="form-control search-input"
+        placeholder="Search programs..."
+        [(ngModel)]="searchText"
+        (ngModelChange)="onSearchChange()"
+        aria-label="Search programs"
+      />
+
+    </div>
+
+
+    <!-- Program Type Filter -->
+    <select
+      class="form-control filter-select"
+      [(ngModel)]="selectedType"
+      (ngModelChange)="onTypeChange()"
+      aria-label="Filter by program type"
+    >
+
+      <option value="">
+        All Types
+      </option>
+
+      @for (type of programTypes; track type.value) {
+      <option [value]="type.value">
+        {{ type.label }}
+      </option>
+      }
+
+    </select>
+
+
+    <!-- Status Filter -->
+    <select
+      class="form-control filter-select"
+      [(ngModel)]="selectedStatus"
+      (ngModelChange)="onStatusChange()"
+      aria-label="Filter by program status"
+    >
+
+      <option value="">
+        All Status
+      </option>
+
+      <option value="ACTIVE">
+        Active
+      </option>
+
+      <option value="INACTIVE">
+        Inactive
+      </option>
+
+    </select>
+
+
+    <!-- Refresh -->
+    <button
+      type="button"
+      class="btn-refresh"
+      (click)="clearFilters()"
+      title="Clear search and filters"
+    >
+      <span class="refresh-icon">↻</span>
+      <span>Refresh</span>
+    </button>
+
+  </section>
+
+
+  <!-- ===================== ERROR MESSAGE ===================== -->
+  @if (errorMessage) {
+  <div
+    class="error-banner"
+    role="alert"
+  >
+    {{ errorMessage }}
+  </div>
+  }
+
+
+  <!-- ===================== TABLE CARD ===================== -->
+  <section class="table-card">
+
+    <div class="table-wrapper">
+
+      <table class="data-table">
+
+        <!-- ===================== TABLE HEADER ===================== -->
+        <thead>
+
+        <tr>
+
+          <th class="checkbox-column">
+            <input
+              type="checkbox"
+              aria-label="Select all programs"
+            />
+          </th>
+
+
+          <!-- Sortable Program Name -->
+          <th
+            class="sortable"
+            scope="col"
+            (click)="changeSort('name')"
+            title="Sort by program name"
+          >
+
+              <span>
+                PROGRAM NAME
+              </span>
+
+            @if (sortBy === 'name') {
+            <span class="sort-icon">
+                  {{ direction === 'asc' ? '↑' : '↓' }}
+                </span>
+            } @else {
+            <span class="sort-icon inactive-sort">
+                  ↕
+                </span>
+            }
+
+          </th>
+
+
+          <!-- Code -->
+          <th scope="col">
+            CODE
+          </th>
+
+
+          <!-- Type -->
+          <th scope="col">
+            TYPE
+          </th>
+
+
+          <!-- Duration -->
+          <th scope="col">
+            DURATION
+          </th>
+
+
+          <!-- Status -->
+          <th scope="col">
+            STATUS
+          </th>
+
+
+          <!-- Actions -->
+          <th
+            scope="col"
+            class="actions-column"
+          >
+            ACTIONS
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <!-- ===================== TABLE BODY ===================== -->
+        <tbody>
+
+        <!-- Loading -->
+        @if (loading) {
+
+        <tr>
+
+          <td
+            colspan="7"
+            class="loading-cell"
+          >
+            <div class="loading-content">
+              <span class="loading-spinner"></span>
+              <span>Loading programs...</span>
+            </div>
+          </td>
+
+        </tr>
+
+        }
+
+
+        <!-- Empty -->
+        @if (!loading && programs.length === 0) {
+        <tr>
+          <td colspan="7" class="empty-cell">
+
+            <div class="empty-state">
+
+              <div class="empty-icon">
+                🎓
+              </div>
+
+              <h3>No programs found</h3>
+
+              <p>
+                Try changing your search or filter criteria.
+              </p>
+
+              <button
+                type="button"
+                class="btn-clear-filters"
+                (click)="clearFilters()"
+              >
+                <span>↻</span>
+                Clear Filters
+              </button>
+
+            </div>
+
+          </td>
+        </tr>
+        }
+
+
+        <!-- Program Rows -->
+        @if (!loading && programs.length > 0) {
+
+        @for (program of programs; track program.id) {
+
+        <tr>
+
+          <!-- Row Checkbox -->
+          <td class="checkbox-column">
+
+            <input
+              type="checkbox"
+              [attr.aria-label]="'Select ' + program.name"
+            />
+
+          </td>
+
+
+          <!-- Program Name -->
+          <td>
+
+            <div class="program-info">
+
+              <div class="program-avatar">
+                {{ program.name.charAt(0).toUpperCase() }}
+              </div>
+
+              <div class="program-details">
+
+                <div class="program-name">
+                  {{ program.name }}
+                </div>
+
+                @if (program.description) {
+
+                <div class="program-description">
+                  {{ program.description }}
+                </div>
+
+                }
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- Program Code -->
+          <td>
+
+                  <span class="code-text">
+                    {{ program.code }}
+                  </span>
+
+          </td>
+
+
+          <!-- Program Type -->
+          <td>
+
+                  <span class="type-text">
+                    {{ getProgramTypeLabel(program.programType) }}
+                  </span>
+
+          </td>
+
+
+          <!-- Duration -->
+          <td>
+
+                  <span class="duration-text">
+                    {{ getDurationLabel(program) }}
+                  </span>
+
+          </td>
+
+
+          <!-- Status -->
+          <td>
+
+            @if (program.active) {
+
+            <span class="status-badge active">
+                      <span class="status-dot"></span>
+                      Active
+                    </span>
+
+            } @else {
+
+            <span class="status-badge inactive">
+                      <span class="status-dot"></span>
+                      Inactive
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- Actions -->
+          <td>
+
+            <div class="action-buttons">
+
+              <!-- View -->
+              <button
+                type="button"
+                class="icon-button view"
+                title="View Program"
+                aria-label="View program"
+                (click)="viewProgram(program)"
+              >
+                👁
+              </button>
+
+
+              <!-- Edit -->
+              <button
+                type="button"
+                class="icon-button edit"
+                title="Edit Program"
+                aria-label="Edit program"
+                (click)="editProgram(program)"
+              >
+                ✎
+              </button>
+
+
+              <!-- Delete -->
+              <button
+                type="button"
+                class="icon-button delete"
+                title="Delete Program"
+                aria-label="Delete program"
+                (click)="deleteProgram(program)"
+              >
+                🗑
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- ===================== TABLE FOOTER ===================== -->
+    <div class="table-footer">
+
+      <!-- Record Count -->
+      <div class="record-count">
+
+        Showing
+
+        <strong>
+          {{ getStartRecord() }}
+        </strong>
+
+        to
+
+        <strong>
+          {{ getEndRecord() }}
+        </strong>
+
+        of
+
+        <strong>
+          {{ totalElements }}
+        </strong>
+
+        programs
+
+      </div>
+
+
+      <!-- Pagination -->
+      <div class="pagination">
+
+        <!-- Previous -->
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="currentPage === 0 || loading"
+          (click)="goToPreviousPage()"
+          aria-label="Previous page"
+        >
+          ←
+        </button>
+
+
+        <!-- Current Page -->
+        <span class="current-page">
+          {{ currentPage + 1 }}
+        </span>
+
+
+        <span class="page-total">
+          of {{ totalPages || 1 }}
+        </span>
+
+
+        <!-- Next -->
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="
+            loading ||
+            totalPages === 0 ||
+            currentPage >= totalPages - 1
+          "
+          (click)="goToNextPage()"
+          aria-label="Next page"
+        >
+          →
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>

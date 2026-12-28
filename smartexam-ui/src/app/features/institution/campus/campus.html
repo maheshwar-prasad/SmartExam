@@ -1,0 +1,263 @@
+
+<div class="page-container">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+
+    <span>Institution</span>
+
+    <span>›</span>
+
+    <span>Campuses</span>
+
+  </div>
+
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div>
+
+      <h1>Campuses</h1>
+
+      <p>Manage your institution campuses</p>
+
+    </div>
+
+    <button
+      class="primary-btn"
+      type="button"
+      (click)="createCampus()">
+
+      + Add Campus
+
+    </button>
+
+  </div>
+
+
+  <!-- Error Message -->
+  <div
+    *ngIf="errorMessage"
+    class="error-message">
+
+    {{ errorMessage }}
+
+  </div>
+
+
+  <!-- Search -->
+  <div class="filter-card">
+
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Search campus by name or code..."
+      [formControl]="searchControl" />
+
+  </div>
+
+
+  <!-- Loading -->
+  <div
+    *ngIf="loading"
+    class="loading">
+
+    Loading campuses...
+
+  </div>
+
+
+  <!-- Campus Table -->
+  <div
+    class="table-card"
+    *ngIf="!loading">
+
+    <table>
+
+      <thead>
+
+      <tr>
+
+        <th>Campus Name</th>
+
+        <th>Code</th>
+
+        <th>City</th>
+
+        <th>Contact</th>
+
+        <th>Status</th>
+
+        <th>Actions</th>
+
+      </tr>
+
+      </thead>
+
+
+      <tbody>
+
+      <tr
+        *ngFor="
+            let campus of filteredCampuses;
+            trackBy: trackByCampusId
+          ">
+
+        <!-- Campus Name -->
+        <td>
+
+          <strong>
+            {{ campus.name }}
+          </strong>
+
+        </td>
+
+
+        <!-- Campus Code -->
+        <td>
+
+          {{ campus.code }}
+
+        </td>
+
+
+        <!-- City -->
+        <td>
+
+          {{ campus.city || '-' }}
+
+        </td>
+
+
+        <!-- Contact -->
+        <td>
+
+          {{ campus.contactNumber || '-' }}
+
+        </td>
+
+
+        <!-- Status -->
+        <td>
+
+            <span
+              class="status-badge"
+              [class.active]="campus.active"
+              [class.inactive]="!campus.active">
+
+              {{ campus.active ? 'Active' : 'Inactive' }}
+
+            </span>
+
+        </td>
+
+
+        <!-- Actions -->
+        <td class="actions">
+
+          <!-- Edit Button -->
+          <button
+            type="button"
+            class="action-btn edit-btn"
+            (click)="editCampus(campus.id)">
+
+            Edit
+
+          </button>
+
+          <!-- Activate / Deactivate Button -->
+          <button
+            type="button"
+            class="action-btn deactivate-btn"
+            *ngIf="campus.active"
+            (click)="deactivateCampus(campus.id)">
+
+            Deactivate
+
+          </button>
+
+          <button
+            type="button"
+            class="action-btn activate-btn"
+            *ngIf="!campus.active"
+            (click)="activateCampus(campus.id)">
+
+            Activate
+
+          </button>
+
+          <!-- Delete Button -->
+          <button
+            type="button"
+            class="action-btn delete-btn"
+            (click)="deleteCampus(campus.id)">
+
+            Delete
+
+          </button>
+
+      </tr>
+
+
+      <!-- Empty State -->
+      <tr
+        *ngIf="filteredCampuses.length === 0">
+
+        <td
+          colspan="6"
+          class="empty-state">
+
+          No campuses found.
+
+        </td>
+
+      </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <!-- Pagination -->
+  <div
+    class="pagination"
+    *ngIf="
+      !loading &&
+      totalPages > 1
+    ">
+
+    <button
+      type="button"
+      class="secondary-btn"
+      [disabled]="currentPage === 0"
+      (click)="previousPage()">
+
+      Previous
+
+    </button>
+
+
+    <span>
+
+      Page {{ currentPage + 1 }}
+      of {{ totalPages }}
+
+    </span>
+
+
+    <button
+      type="button"
+      class="secondary-btn"
+      [disabled]="currentPage >= totalPages - 1"
+      (click)="nextPage()">
+
+      Next
+
+    </button>
+
+  </div>
+
+</div>

@@ -1,0 +1,476 @@
+```html
+<div class="conflict-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2>Timetable Conflicts</h2>
+      <p>
+        Monitor and identify scheduling conflicts across
+        teachers, classes and rooms.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-refresh"
+      (click)="refresh()"
+      [disabled]="loading">
+
+      <span class="material-symbols-outlined">refresh</span>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Error -->
+  <div
+    class="alert alert-danger"
+    *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+
+    <div class="summary-card total">
+      <div class="summary-icon">
+        <span class="material-symbols-outlined">warning</span>
+      </div>
+      <div>
+        <h3>{{ summary.totalConflicts }}</h3>
+        <p>Total Conflicts</p>
+      </div>
+    </div>
+
+    <div class="summary-card teacher">
+      <div class="summary-icon">
+        <span class="material-symbols-outlined">person</span>
+      </div>
+      <div>
+        <h3>{{ summary.teacherConflicts }}</h3>
+        <p>Teacher Conflicts</p>
+      </div>
+    </div>
+
+    <div class="summary-card class">
+      <div class="summary-icon">
+        <span class="material-symbols-outlined">school</span>
+      </div>
+      <div>
+        <h3>{{ summary.classSectionConflicts }}</h3>
+        <p>Class / Section Conflicts</p>
+      </div>
+    </div>
+
+    <div class="summary-card room">
+      <div class="summary-icon">
+        <span class="material-symbols-outlined">meeting_room</span>
+      </div>
+      <div>
+        <h3>{{ summary.roomConflicts }}</h3>
+        <p>Room Conflicts</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-card">
+
+    <div class="filter-header">
+      <h3>Filter Conflicts</h3>
+
+      <button
+        type="button"
+        class="btn-clear"
+        (click)="clearFilters()">
+        Clear Filters
+      </button>
+    </div>
+
+    <div class="filter-grid">
+
+      <div class="form-group">
+        <label>Academic Session</label>
+
+        <select
+          class="form-select"
+          [(ngModel)]="selectedAcademicSessionId"
+          (change)="onSessionChange()"
+          [disabled]="loadingSessions">
+
+          <option [ngValue]="null">
+            All Academic Sessions
+          </option>
+
+          <option
+            *ngFor="let session of academicSessions"
+            [ngValue]="session.id">
+
+            {{ session.name }}
+            {{ session.currentSession ? '(Current)' : '' }}
+          </option>
+
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Conflict Type</label>
+
+        <select
+          class="form-select"
+          [(ngModel)]="selectedConflictType"
+          (change)="applyFilters()">
+
+          <option
+            *ngFor="let type of conflictTypes"
+            [value]="type.value">
+            {{ type.label }}
+          </option>
+
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Search</label>
+
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search teacher, subject, class..."
+          [(ngModel)]="searchText"
+          (input)="applyFilters()">
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner-border text-primary"></div>
+    <p>Loading timetable conflicts...</p>
+  </div>
+
+  <!-- Conflict Results -->
+  <div class="table-card" *ngIf="!loading">
+
+    <div class="table-header">
+      <div>
+        <h3>Detected Conflicts</h3>
+        <p>{{ filteredConflicts.length }} conflict(s) found</p>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div
+      class="empty-state"
+      *ngIf="filteredConflicts.length === 0">
+
+      <span class="material-symbols-outlined">
+        verified
+      </span>
+
+      <h3>No Timetable Conflicts Found</h3>
+
+      <p>
+        Your timetable has no detected overlapping
+        teacher, class or room assignments.
+      </p>
+
+    </div>
+
+    <!-- Conflict Table -->
+    <div
+      class="table-responsive"
+      *ngIf="filteredConflicts.length > 0">
+
+      <table class="conflict-table">
+
+        <thead>
+        <tr>
+          <th>#</th>
+          <th>Conflict Type</th>
+          <th>Day</th>
+          <th>Overlapping Time</th>
+          <th>First Assignment</th>
+          <th>Second Assignment</th>
+          <th>Explanation</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr
+          *ngFor="
+              let conflict of filteredConflicts;
+              let i = index;
+              trackBy: trackByConflict
+            ">
+
+          <td>{{ i + 1 }}</td>
+
+          <td>
+              <span
+                class="conflict-badge"
+                [ngClass]="conflict.conflictType.toLowerCase()">
+                {{ getConflictLabel(conflict.conflictType) }}
+              </span>
+          </td>
+
+          <td>{{ conflict.dayOfWeek }}</td>
+
+          <td class="time-cell">
+            {{ formatTime(conflict.conflictStartTime) }}
+            -
+            {{ formatTime(conflict.conflictEndTime) }}
+          </td>
+
+          <td>
+            <div class="assignment-info">
+              <strong>{{ conflict.firstSubjectName }}</strong>
+              <span>{{ conflict.firstTeacherName }}</span>
+              <span>
+                  {{ conflict.firstClassName }}
+                  - {{ conflict.firstSectionName }}
+                </span>
+              <small>
+                Room: {{ conflict.firstRoomNumber || '-' }}
+              </small>
+            </div>
+          </td>
+
+          <td>
+            <div class="assignment-info">
+              <strong>{{ conflict.secondSubjectName }}</strong>
+              <span>{{ conflict.secondTeacherName }}</span>
+              <span>
+                  {{ conflict.secondClassName }}
+                  - {{ conflict.secondSectionName }}
+                </span>
+              <small>
+                Room: {{ conflict.secondRoomNumber || '-' }}
+              </small>
+            </div>
+          </td>
+
+          <td class="description-cell">
+            {{ conflict.description }}
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="btn-view-details"
+              (click)="openDetails(conflict)">
+                <span class="material-symbols-outlined">
+                  visibility
+                </span>
+              Details
+            </button>
+          </td>
+
+        </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- Conflict Details Modal -->
+  <div
+    class="modal-backdrop-custom"
+    *ngIf="selectedConflict"
+    (click)="closeDetails()">
+
+    <div
+      class="conflict-modal"
+      (click)="$event.stopPropagation()">
+
+      <!-- Modal Header -->
+      <div class="modal-header-custom">
+        <div>
+          <h3>Conflict Details</h3>
+          <p>
+            Review both timetable assignments and resolve the conflict.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="btn-close-modal"
+          aria-label="Close"
+          (click)="closeDetails()">
+          &times;
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body-custom">
+
+        <div class="detail-conflict-type">
+          <span
+            class="conflict-badge"
+            [ngClass]="selectedConflict.conflictType.toLowerCase()">
+            {{ getConflictLabel(selectedConflict.conflictType) }}
+          </span>
+        </div>
+
+        <!-- Conflict Time -->
+        <div class="conflict-time-panel">
+
+          <div>
+            <label>Day</label>
+            <strong>{{ selectedConflict.dayOfWeek }}</strong>
+          </div>
+
+          <div>
+            <label>Overlapping Time</label>
+            <strong>
+              {{ formatTime(selectedConflict.conflictStartTime) }}
+              -
+              {{ formatTime(selectedConflict.conflictEndTime) }}
+            </strong>
+          </div>
+
+        </div>
+
+        <!-- Assignment Comparison -->
+        <div class="assignment-comparison">
+
+          <!-- First Assignment -->
+          <div class="assignment-detail-card">
+
+            <h4>First Assignment</h4>
+
+            <p>
+              <label>Teacher</label>
+              <strong>
+                {{ selectedConflict.firstTeacherName }}
+              </strong>
+            </p>
+
+            <p>
+              <label>Subject</label>
+              <strong>
+                {{ selectedConflict.firstSubjectName }}
+              </strong>
+            </p>
+
+            <p>
+              <label>Class / Section</label>
+              <strong>
+                {{ selectedConflict.firstClassName }}
+                - {{ selectedConflict.firstSectionName }}
+              </strong>
+            </p>
+
+            <p>
+              <label>Room</label>
+              <strong>
+                {{ selectedConflict.firstRoomNumber || '-' }}
+              </strong>
+            </p>
+
+            <p>
+              <label>Timetable ID</label>
+              <strong>
+                {{ selectedConflict.firstTimetableId }}
+              </strong>
+            </p>
+
+            <button
+              type="button"
+              class="btn-edit-timetable"
+              [disabled]="!selectedConflict.firstTimetableId"
+              (click)="editFirstTimetable()">
+
+              <span class="material-symbols-outlined">edit</span>
+              Edit First Timetable
+
+            </button>
+
+          </div>
+
+          <!-- Second Assignment -->
+          <div class="assignment-detail-card">
+
+            <h4>Second Assignment</h4>
+
+            <p>
+              <label>Teacher</label>
+              <strong>
+                {{ selectedConflict.secondTeacherName }}
+              </strong>
+            </p>
+
+            <p>
+              <label>Subject</label>
+              <strong>
+                {{ selectedConflict.secondSubjectName }}
+              </strong>
+            </p>
+
+            <p>
+              <label>Class / Section</label>
+              <strong>
+                {{ selectedConflict.secondClassName }}
+                - {{ selectedConflict.secondSectionName }}
+              </strong>
+            </p>
+
+            <p>
+              <label>Room</label>
+              <strong>
+                {{ selectedConflict.secondRoomNumber || '-' }}
+              </strong>
+            </p>
+
+            <p>
+              <label>Timetable ID</label>
+              <strong>
+                {{ selectedConflict.secondTimetableId }}
+              </strong>
+            </p>
+
+            <button
+              type="button"
+              class="btn-edit-timetable"
+              [disabled]="!selectedConflict.secondTimetableId"
+              (click)="editSecondTimetable()">
+
+              <span class="material-symbols-outlined">edit</span>
+              Edit Second Timetable
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- Explanation -->
+        <div class="conflict-explanation">
+          <strong>Conflict Explanation</strong>
+          <p>{{ selectedConflict.description }}</p>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer-custom">
+
+        <button
+          type="button"
+          class="btn-modal-close"
+          (click)="closeDetails()">
+          Close
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+```

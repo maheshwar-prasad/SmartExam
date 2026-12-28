@@ -1,0 +1,489 @@
+<div class="student-page">
+
+  <!-- =========================================================
+       PAGE HEADER
+       ========================================================= -->
+  <div class="page-header">
+
+    <div>
+      <h1>Students</h1>
+      <p>Manage students and their academic information</p>
+    </div>
+
+    <button
+      type="button"
+      class="add-button"
+      routerLink="/students/admission">
+      + Add Student
+    </button>
+
+  </div>
+
+
+  <!-- =========================================================
+       FILTERS
+       ========================================================= -->
+  <div class="filter-card">
+
+    <!-- Search -->
+    <div class="search-box">
+
+      <span>🔍</span>
+
+      <input
+        type="text"
+        placeholder="Search students..."
+        [(ngModel)]="searchText">
+
+    </div>
+
+
+    <!-- Status Filter -->
+    <select
+      class="status-filter"
+      [(ngModel)]="statusFilter">
+
+      <option value="ALL">
+        All Status
+      </option>
+
+      <option value="ACTIVE">
+        Active
+      </option>
+
+      <option value="INACTIVE">
+        Inactive
+      </option>
+
+    </select>
+
+
+    <!-- Class Filter -->
+    <select
+      class="status-filter"
+      [(ngModel)]="classFilter">
+
+      <option value="ALL">
+        All Classes
+      </option>
+
+      <option value="Class 08">
+        Class 08
+      </option>
+
+      <option value="Class 09">
+        Class 09
+      </option>
+
+      <option value="Class 10">
+        Class 10
+      </option>
+
+      <option value="Class 11">
+        Class 11
+      </option>
+
+      <option value="Class 12">
+        Class 12
+      </option>
+
+    </select>
+
+
+    <!-- Refresh -->
+    <button
+      type="button"
+      class="refresh-button"
+      (click)="loadStudents()">
+
+      ↻ Refresh
+
+    </button>
+
+  </div>
+
+
+  <!-- =========================================================
+       TABLE CARD
+       ========================================================= -->
+  <div class="table-card">
+
+    <!-- =======================================================
+         LOADING
+         ======================================================= -->
+    @if (loading) {
+
+    <div class="loading-container">
+
+      <div class="spinner"></div>
+
+      <span>
+          Loading students...
+        </span>
+
+    </div>
+
+    }
+
+
+    <!-- =======================================================
+         DATA
+         ======================================================= -->
+    @else {
+
+    <!-- =====================================================
+         TABLE
+         ===================================================== -->
+    @if (filteredStudents.length > 0) {
+
+    <table>
+
+      <thead>
+
+      <tr>
+
+        <!-- Select All -->
+        <th class="checkbox-column">
+          <input
+            type="checkbox"
+            aria-label="Select all students">
+        </th>
+
+
+        <!-- Student -->
+        <th>
+          Student
+        </th>
+
+
+        <!-- Admission -->
+        <th>
+          Admission No
+        </th>
+
+
+        <!-- Class -->
+        <th>
+          Class
+        </th>
+
+
+        <!-- Mobile -->
+        <th>
+          Mobile
+        </th>
+
+
+        <!-- Status -->
+        <th>
+          Status
+        </th>
+
+
+        <!-- Actions -->
+        <th class="actions-column">
+          Actions
+        </th>
+
+      </tr>
+
+      </thead>
+
+
+      <tbody>
+
+      @for (student of filteredStudents; track student.id) {
+
+      <tr>
+
+        <!-- =================================================
+             SELECT
+             ================================================= -->
+        <td class="checkbox-column">
+
+          <input
+            type="checkbox"
+            [attr.aria-label]="'Select ' + student.firstName + ' ' + student.lastName">
+
+        </td>
+
+
+        <!-- =================================================
+             STUDENT
+             ================================================= -->
+        <td>
+
+          <div class="student-info">
+
+            <div class="avatar">
+
+              {{ student.firstName.charAt(0).toUpperCase() }}
+
+            </div>
+
+
+            <div>
+
+              <div class="student-name">
+
+                {{ student.firstName }}
+                {{ student.lastName }}
+
+              </div>
+
+
+              <div class="student-email">
+
+                {{ student.email }}
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </td>
+
+
+        <!-- =================================================
+             ADMISSION NUMBER
+             ================================================= -->
+        <td>
+
+          {{ student.admissionNo }}
+
+        </td>
+
+
+        <!-- =================================================
+             CLASS
+             ================================================= -->
+        <td>
+
+          {{ student.className || '-' }}
+
+          @if (student.sectionName) {
+
+          <span class="section-name">
+                      - {{ student.sectionName }}
+                    </span>
+
+          }
+
+        </td>
+
+
+        <!-- =================================================
+             MOBILE
+             ================================================= -->
+        <td>
+
+          {{ student.mobile || '-' }}
+
+        </td>
+
+
+        <!-- =================================================
+             STATUS
+             ================================================= -->
+        <td>
+
+                  <span
+                    class="status"
+                    [class.active]="student.active"
+                    [class.inactive]="!student.active">
+
+                    <span class="status-dot"></span>
+
+                    {{ student.active ? 'Active' : 'Inactive' }}
+
+                  </span>
+
+        </td>
+
+
+        <!-- =================================================
+             ACTIONS
+             ================================================= -->
+        <td class="actions-column">
+
+          <div class="actions">
+
+            <!-- View -->
+            <button
+              type="button"
+              class="action-button view"
+              title="View Student"
+              [attr.aria-label]="'View ' + student.firstName + ' ' + student.lastName"
+              (click)="viewStudent(student)">
+
+              <mat-icon>visibility</mat-icon>
+
+            </button>
+
+
+            <!-- Edit -->
+            <button
+              type="button"
+              class="action-button edit"
+              title="Edit Student"
+              [attr.aria-label]="'Edit ' + student.firstName + ' ' + student.lastName"
+              (click)="editStudent(student)">
+
+              <mat-icon>edit</mat-icon>
+
+            </button>
+
+
+            <!-- Delete -->
+            <!-- Activate / Deactivate -->
+            @if (student.active) {
+
+            <button
+              type="button"
+              class="action-button delete"
+              title="Delete Student"
+              (click)="deleteStudent(student)">
+
+              <mat-icon>delete</mat-icon>
+
+            </button>
+            <!-- Activate / Deactivate -->
+            } @else {
+
+            <button
+              type="button"
+              class="action-button activate"
+              title="Activate Student"
+              (click)="activateStudent(student)">
+
+              <mat-icon>restore</mat-icon>
+
+            </button>
+
+            }
+
+
+          </div>
+
+        </td>
+
+      </tr>
+
+      }
+
+      </tbody>
+
+    </table>
+
+    }
+
+
+    <!-- =======================================================
+         EMPTY STATE
+         ======================================================= -->
+    @if (filteredStudents.length === 0) {
+
+    <div class="empty-state">
+
+      <div class="empty-icon-wrapper">
+        <mat-icon>group_off</mat-icon>
+      </div>
+
+      <h3>No students found</h3>
+
+      <p>
+        No students match your current search or filter criteria.
+      </p>
+
+      <button
+        type="button"
+        class="clear-filter-button"
+        (click)="clearFilters()">
+
+        Clear Filters
+
+      </button>
+
+    </div>
+
+    }
+
+
+    <!-- =======================================================
+         PAGINATION
+         ======================================================= -->
+    <div class="pagination">
+
+      <!-- Pagination Information -->
+      <div class="pagination-info">
+
+        Showing
+
+        <strong>
+          {{ filteredStudents.length }}
+        </strong>
+
+        of
+
+        <strong>
+          {{ totalElements }}
+        </strong>
+
+        students
+
+      </div>
+
+
+      <!-- Pagination Controls -->
+      <div class="pagination-controls">
+
+        <!-- Previous -->
+        <button
+          type="button"
+          class="page-btn"
+          (click)="previousPage()"
+          [disabled]="currentPage === 0"
+          aria-label="Previous page">
+
+          ←
+
+        </button>
+
+
+        <!-- Current Page -->
+        <span class="page-number">
+
+            {{ currentPage + 1 }}
+
+          </span>
+
+
+        <span class="page-text">
+
+            of {{ totalPages }}
+
+          </span>
+
+
+        <!-- Next -->
+        <button
+          type="button"
+          class="page-btn"
+          (click)="nextPage()"
+          [disabled]="currentPage >= totalPages - 1"
+          aria-label="Next page">
+
+          →
+
+        </button>
+
+      </div>
+
+    </div>
+
+    }
+
+  </div>
+
+</div>

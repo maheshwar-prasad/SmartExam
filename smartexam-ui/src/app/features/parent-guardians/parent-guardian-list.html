@@ -1,0 +1,496 @@
+<div class="page-container">
+
+  <!-- =====================================================
+       Header
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+      <h1>Parents & Guardians</h1>
+
+      <p>
+        Manage parent and guardian information
+        across your organization.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="addParentGuardian()">
+
+      <span class="button-icon">+</span>
+
+      Add Parent / Guardian
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       Error
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="error-banner">
+
+    <span>⚠</span>
+
+    <span>{{ errorMessage }}</span>
+
+    <button
+      type="button"
+      (click)="errorMessage = ''">
+
+      ×
+
+    </button>
+
+  </div>
+  }
+
+
+  <!-- =====================================================
+       Search / Filter
+       ===================================================== -->
+
+  <div class="filter-card">
+
+    <div class="search-box">
+
+      <span class="search-icon">
+        🔍
+      </span>
+
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+        placeholder="Search by name, mobile, email, occupation or city..."
+      />
+
+      @if (searchTerm) {
+
+      <button
+        type="button"
+        class="clear-search"
+        (click)="clearSearch()">
+
+        ×
+
+      </button>
+      }
+
+    </div>
+
+    <div class="record-count">
+
+      {{ totalElements }}
+
+      {{ totalElements === 1
+      ? 'Parent / Guardian'
+      : 'Parents / Guardians'
+      }}
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       Table
+       ===================================================== -->
+
+  <div class="table-card">
+
+    @if (loading) {
+
+    <div class="loading-container">
+
+      <div class="spinner"></div>
+
+      <span>
+          Loading parents and guardians...
+        </span>
+
+    </div>
+
+    } @else if (filteredParentGuardians.length === 0) {
+
+    <div class="empty-state">
+
+      <div class="empty-icon">
+        👥
+      </div>
+
+      <h3>
+        No parents or guardians found
+      </h3>
+
+      @if (searchTerm) {
+
+      <p>
+        Try changing your search criteria.
+      </p>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="clearSearch()">
+
+        Clear Search
+
+      </button>
+
+      } @else {
+
+      <p>
+        Start by adding a parent or guardian.
+      </p>
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="addParentGuardian()">
+
+        Add Parent / Guardian
+
+      </button>
+      }
+
+    </div>
+
+    } @else {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>
+            Parent / Guardian
+          </th>
+
+          <th>
+            Mobile
+          </th>
+
+          <th>
+            Email
+          </th>
+
+          <th>
+            Occupation
+          </th>
+
+          <th>
+            Location
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        @for (
+        parent of filteredParentGuardians;
+        track trackById($index, parent)
+        ) {
+
+        <tr>
+
+          <!-- Parent -->
+          <td>
+
+            <div class="person-cell">
+
+              <div class="avatar">
+
+                {{
+                (
+                parent.firstName?.charAt(0) ?? ''
+                ) +
+                (
+                parent.lastName?.charAt(0) ?? ''
+                )
+                }}
+
+              </div>
+
+              <div class="person-info">
+
+                <div class="person-name">
+
+                  {{
+                  parent.fullName ||
+                  (
+                  parent.firstName +
+                  ' ' +
+                  (parent.lastName || '')
+                  )
+                  }}
+
+                </div>
+
+                <div class="person-id">
+
+                  ID #{{ parent.id }}
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- Mobile -->
+          <td>
+
+            @if (parent.mobile) {
+
+            <span class="contact-value">
+                      {{ parent.mobile }}
+                    </span>
+
+            } @else {
+
+            <span class="muted">
+                      —
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- Email -->
+          <td>
+
+            @if (parent.email) {
+
+            <span class="contact-value email">
+                      {{ parent.email }}
+                    </span>
+
+            } @else {
+
+            <span class="muted">
+                      —
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- Occupation -->
+          <td>
+
+            @if (parent.occupation) {
+
+            {{ parent.occupation }}
+
+            } @else {
+
+            <span class="muted">
+                      —
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- Location -->
+          <td>
+
+            @if (parent.city || parent.state) {
+
+            {{
+            parent.city || ''
+            }}
+
+            @if (parent.city && parent.state) {
+            ,
+            }
+
+            {{
+            parent.state || ''
+            }}
+
+            } @else {
+
+            <span class="muted">
+                      —
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- Status -->
+          <td>
+
+                  <span
+                    class="status-badge"
+                    [class.active]="parent.active"
+                    [class.inactive]="!parent.active">
+
+                    <span class="status-dot"></span>
+
+                    {{
+                      parent.active
+                        ? 'Active'
+                        : 'Inactive'
+                    }}
+
+                  </span>
+
+          </td>
+
+
+          <!-- Actions -->
+          <td>
+
+            <div class="actions">
+
+              <button
+                type="button"
+                class="action-button view"
+                title="View"
+                (click)="viewParentGuardian(parent.id)">
+
+                View
+
+              </button>
+
+              <button
+                type="button"
+                class="action-button edit"
+                title="Edit"
+                (click)="editParentGuardian(parent.id)">
+
+                Edit
+
+              </button>
+
+              <button
+                type="button"
+                class="action-button status"
+                [title]="
+                        parent.active
+                          ? 'Deactivate'
+                          : 'Activate'
+                      "
+                (click)="toggleStatus(parent)">
+
+                {{
+                parent.active
+                ? 'Deactivate'
+                : 'Activate'
+                }}
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- =================================================
+         Pagination
+         ================================================= -->
+
+    <div class="pagination">
+
+      <div class="pagination-info">
+
+        Showing
+
+        <strong>
+          {{ getStartRecord() }}
+        </strong>
+
+        -
+
+        <strong>
+          {{ getEndRecord() }}
+        </strong>
+
+        of
+
+        <strong>
+          {{ totalElements }}
+        </strong>
+
+      </div>
+
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="page === 0"
+          (click)="previousPage()">
+
+          Previous
+
+        </button>
+
+        <span class="page-number">
+
+            Page {{ page + 1 }}
+
+            @if (totalPages > 0) {
+              of {{ totalPages }}
+            }
+
+          </span>
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="page >= totalPages - 1"
+          (click)="nextPage()">
+
+          Next
+
+        </button>
+
+      </div>
+
+    </div>
+
+    }
+
+  </div>
+
+</div>

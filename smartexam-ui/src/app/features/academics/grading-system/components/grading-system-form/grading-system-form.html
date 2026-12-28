@@ -1,0 +1,225 @@
+<div class="page-container">
+  <div class="breadcrumb">
+    <span (click)="cancel()">Academics</span>
+    <mat-icon>chevron_right</mat-icon>
+    <span (click)="cancel()">Grading System</span>
+    <mat-icon>chevron_right</mat-icon>
+    <strong>{{ isEditMode ? 'Edit' : 'Create' }}</strong>
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h1>{{ isEditMode ? 'Edit Grading System' : 'Create Grading System' }}</h1>
+      <p>Configure the grading scale and percentage ranges.</p>
+    </div>
+
+    <button type="button" class="btn-secondary" (click)="cancel()">
+      <mat-icon>arrow_back</mat-icon>
+      Back to List
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">Loading grading system...</div>
+
+  <ng-container *ngIf="!loading">
+    <div *ngIf="errorMessage" class="error-message">
+      <mat-icon>error_outline</mat-icon>
+      {{ errorMessage }}
+    </div>
+
+    <form (ngSubmit)="save()" #gradingForm="ngForm">
+      <div class="form-card">
+        <div class="card-heading">
+          <mat-icon>grading</mat-icon>
+          <div>
+            <h2>Grading System Details</h2>
+            <p>Provide a name, unique code and description.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="name">Name <span>*</span></label>
+            <input
+              id="name"
+              name="name"
+              [(ngModel)]="form.name"
+              maxlength="200"
+              placeholder="e.g. Standard Grading System"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="code">Code <span>*</span></label>
+            <input
+              id="code"
+              name="code"
+              [(ngModel)]="form.code"
+              maxlength="100"
+              placeholder="e.g. GRADING-STD"
+              required>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="description">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              [(ngModel)]="form.description"
+              rows="3"
+              maxlength="1000"
+              placeholder="Describe this grading scale"></textarea>
+          </div>
+
+          <div class="form-group status-group">
+            <label>Status</label>
+            <label class="toggle-label">
+              <input
+                type="checkbox"
+                name="active"
+                [(ngModel)]="form.active">
+              <span>{{ form.active ? 'Active' : 'Inactive' }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card grade-card">
+        <div class="grades-header">
+          <div class="card-heading">
+            <mat-icon>table_chart</mat-icon>
+            <div>
+              <h2>Grade Bands</h2>
+              <p>Define percentage ranges and passing criteria.</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn-primary"
+            (click)="addGrade()">
+            <mat-icon>add</mat-icon>
+            Add Grade
+          </button>
+        </div>
+
+        <div class="grade-table-wrapper">
+          <table>
+            <thead>
+            <tr>
+              <th>Grade *</th>
+              <th>Minimum % *</th>
+              <th>Maximum % *</th>
+              <th>Grade Points</th>
+              <th>Remarks</th>
+              <th>Passing</th>
+              <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr *ngFor="let grade of form.grades; let i = index">
+              <td>
+                <input
+                  [name]="'grade_' + i"
+                  [(ngModel)]="grade.grade"
+                  placeholder="A+"
+                  maxlength="20"
+                  required>
+              </td>
+
+              <td>
+                <input
+                  type="number"
+                  [name]="'min_' + i"
+                  [(ngModel)]="grade.minimumPercentage"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  required>
+              </td>
+
+              <td>
+                <input
+                  type="number"
+                  [name]="'max_' + i"
+                  [(ngModel)]="grade.maximumPercentage"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  required>
+              </td>
+
+              <td>
+                <input
+                  type="number"
+                  [name]="'points_' + i"
+                  [(ngModel)]="grade.gradePoint"
+                  min="0"
+                  step="0.01">
+              </td>
+
+              <td>
+                <input
+                  [name]="'remarks_' + i"
+                  [(ngModel)]="grade.remarks"
+                  maxlength="300"
+                  placeholder="Excellent">
+              </td>
+
+              <td class="passing-cell">
+                <input
+                  type="checkbox"
+                  [name]="'passing_' + i"
+                  [(ngModel)]="grade.passing">
+              </td>
+
+              <td>
+                <button
+                  type="button"
+                  class="delete-btn"
+                  title="Remove grade"
+                  (click)="removeGrade(i)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            </tr>
+
+            <tr *ngIf="form.grades.length === 0">
+              <td colspan="7" class="empty-row">
+                No grade bands added. Click Add Grade.
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="hint">
+          Percentage ranges must not overlap. For example, F: 0–49.99 and
+          C: 50–59.99.
+        </p>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="cancel()">
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="saving || loading">
+          <mat-icon>{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+          {{
+          saving
+          ? 'Saving...'
+          : (isEditMode ? 'Update Grading System' : 'Create Grading System')
+          }}
+        </button>
+      </div>
+    </form>
+  </ng-container>
+</div>

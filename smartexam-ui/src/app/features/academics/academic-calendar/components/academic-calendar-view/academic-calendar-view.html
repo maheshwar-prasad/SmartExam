@@ -1,0 +1,223 @@
+
+<div class="calendar-view-page">
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <mat-icon class="spin">sync</mat-icon>
+    <p>Loading academic calendar event...</p>
+  </div>
+
+  <!-- Error -->
+  <div class="error-state" *ngIf="!loading && errorMessage">
+    <div class="error-icon">
+      <mat-icon>error_outline</mat-icon>
+    </div>
+
+    <h2>Unable to load event</h2>
+    <p>{{ errorMessage }}</p>
+
+    <button class="secondary-btn" type="button" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Calendar
+    </button>
+  </div>
+
+  <!-- Event Details -->
+  <ng-container *ngIf="!loading && event">
+
+    <div class="page-header">
+
+      <div>
+        <div class="breadcrumb">
+          <button type="button" (click)="goBack()">Academics</button>
+          <mat-icon>chevron_right</mat-icon>
+          <button type="button" (click)="goBack()">Academic Calendar</button>
+          <mat-icon>chevron_right</mat-icon>
+          <span>Event Details</span>
+        </div>
+
+        <h1>Event Details</h1>
+        <p>View complete information about this academic calendar event.</p>
+      </div>
+
+      <div class="header-actions">
+        <button class="secondary-btn" type="button" (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon>
+          Back
+        </button>
+
+        <button class="primary-btn" type="button" (click)="editEvent()">
+          <mat-icon>edit</mat-icon>
+          Edit Event
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Event Summary -->
+    <div class="event-banner">
+
+      <div class="banner-icon">
+        <mat-icon>event_note</mat-icon>
+      </div>
+
+      <div class="banner-content">
+        <div class="banner-meta">
+          <span class="type-badge" [ngClass]="eventTypeClass">
+            {{ eventTypeLabel }}
+          </span>
+
+          <span class="status-badge"
+                [class.status-active]="event.active"
+                [class.status-inactive]="!event.active">
+            <span class="status-dot"></span>
+            {{ event.active ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+
+        <h2>{{ event.title }}</h2>
+
+        <p>
+          {{ event.academicSessionName || 'Academic Session' }}
+        </p>
+      </div>
+
+      <div class="event-id">
+        <span>Event ID</span>
+        <strong>#{{ event.id }}</strong>
+      </div>
+
+    </div>
+
+    <!-- Details -->
+    <div class="details-card">
+
+      <div class="section-heading">
+        <div class="section-icon">
+          <mat-icon>info</mat-icon>
+        </div>
+
+        <div>
+          <h3>Event Information</h3>
+          <p>General information about the scheduled event.</p>
+        </div>
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <span class="detail-label">Event Title</span>
+          <strong>{{ event.title }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Event Type</span>
+          <strong>{{ eventTypeLabel }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Academic Session</span>
+          <strong>{{ event.academicSessionName || '—' }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Organization ID</span>
+          <strong>{{ event.organizationId }}</strong>
+        </div>
+
+      </div>
+
+      <div class="description-section">
+        <span class="detail-label">Description</span>
+        <p>{{ event.description || 'No description provided.' }}</p>
+      </div>
+
+    </div>
+
+    <!-- Schedule -->
+    <div class="details-card">
+
+      <div class="section-heading">
+        <div class="section-icon schedule-icon">
+          <mat-icon>calendar_month</mat-icon>
+        </div>
+
+        <div>
+          <h3>Event Schedule</h3>
+          <p>Scheduled dates and event duration.</p>
+        </div>
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <span class="detail-label">Start Date</span>
+          <strong>{{ formatDate(event.startDate) }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">End Date</span>
+          <strong>{{ formatDate(event.endDate) }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">All Day Event</span>
+          <strong>
+            {{ event.allDay ? 'Yes' : 'No' }}
+          </strong>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Location</span>
+          <strong>{{ event.location || 'Not specified' }}</strong>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Audit Information -->
+    <div class="details-card">
+
+      <div class="section-heading">
+        <div class="section-icon audit-icon">
+          <mat-icon>history</mat-icon>
+        </div>
+
+        <div>
+          <h3>Record Information</h3>
+          <p>Creation and last update information.</p>
+        </div>
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <span class="detail-label">Created At</span>
+          <strong>{{ formatDateTime(event.createdAt) }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Last Updated</span>
+          <strong>{{ formatDateTime(event.updatedAt) }}</strong>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="bottom-actions">
+      <button class="secondary-btn" type="button" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Calendar
+      </button>
+
+      <button class="primary-btn" type="button" (click)="editEvent()">
+        <mat-icon>edit</mat-icon>
+        Edit Event
+      </button>
+    </div>
+
+  </ng-container>
+
+</div>

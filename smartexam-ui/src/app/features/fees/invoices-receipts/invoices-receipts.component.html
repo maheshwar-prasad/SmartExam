@@ -1,0 +1,150 @@
+<section class="invoice-page">
+  <header class="page-header">
+    <div>
+      <h2>Invoices / Receipts</h2>
+      <p>View, search and print receipts for collected student fee payments.</p>
+    </div>
+    <button type="button" class="light-btn" (click)="loadRecords()" [disabled]="loading">
+      {{ loading ? 'Refreshing...' : '↻ Refresh' }}
+    </button>
+  </header>
+
+  <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+  <section class="list-panel">
+    <div class="filters">
+      <label class="search-field">Search
+        <input type="text" [(ngModel)]="search"
+          placeholder="Receipt number, student name or roll number"
+          (keyup.enter)="applySearch()">
+      </label>
+      <div class="filter-actions">
+        <button type="button" class="primary-btn" (click)="applySearch()" [disabled]="loading">Search</button>
+        <button type="button" class="light-btn" (click)="resetSearch()" [disabled]="loading">Reset</button>
+      </div>
+    </div>
+
+    <div class="table-heading">
+      <div>
+        <h3>Collected Fee Receipts</h3>
+        <p>{{ totalElements }} receipts found</p>
+      </div>
+      <label class="page-size">Rows
+        <select [(ngModel)]="size" (ngModelChange)="page = 0; loadRecords()">
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+          <option [ngValue]="100">100</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">Loading receipts...</div>
+    <div class="table-wrap" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th>Receipt Number</th>
+            <th>Student</th>
+            <th>Roll No.</th>
+            <th>Payment Date</th>
+            <th>Payment Method</th>
+            <th class="numeric">Amount</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of records; trackBy: trackByPaymentId">
+            <td><strong>{{ row.receiptNumber }}</strong></td>
+            <td>{{ row.studentName }}</td>
+            <td>{{ row.rollNo || '—' }}</td>
+            <td>{{ row.paidAt | date:'dd MMM yyyy, h:mm a' }}</td>
+            <td><span class="method">{{ row.paymentMethod }}</span></td>
+            <td class="numeric amount">{{ row.amount | currency:'INR':'symbol':'1.2-2':'en-IN' }}</td>
+            <td><button type="button" class="small-btn" (click)="viewReceipt(row)">View / Print</button></td>
+          </tr>
+          <tr *ngIf="!records.length">
+            <td colspan="7" class="empty-state">No invoices or receipts found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="pagination" *ngIf="totalElements > 0">
+      <span>Showing {{ startRecord }}–{{ endRecord }} of {{ totalElements }}</span>
+      <div>
+        <button type="button" class="light-btn" (click)="previousPage()" [disabled]="page === 0">Previous</button>
+        <span>Page {{ page + 1 }} of {{ totalPages }}</span>
+        <button type="button" class="light-btn" (click)="nextPage()" [disabled]="page + 1 >= totalPages">Next</button>
+      </div>
+    </footer>
+  </section>
+</section>
+
+<div class="receipt-overlay" *ngIf="selectedReceipt">
+  <section class="receipt-dialog">
+    <header class="receipt-toolbar no-print">
+      <strong>Receipt Preview</strong>
+      <div>
+        <button type="button" class="primary-btn" (click)="printReceipt()">Print Receipt</button>
+        <button type="button" class="light-btn" (click)="closeReceipt()">Close</button>
+      </div>
+    </header>
+
+    <article class="receipt-paper" id="print-receipt">
+      <div class="receipt-brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <h2>MEDHA</h2>
+          <p>Learn · Practice · Succeed</p>
+        </div>
+        <div class="receipt-label">FEE PAYMENT RECEIPT</div>
+      </div>
+
+      <div class="receipt-meta">
+        <div><span>Receipt Number</span><strong>{{ selectedReceipt.receiptNumber }}</strong></div>
+        <div><span>Payment Date</span><strong>{{ selectedReceipt.paidAt | date:'dd MMM yyyy, h:mm a' }}</strong></div>
+      </div>
+
+      <div class="student-meta">
+        <div><span>Student Name</span><strong>{{ selectedReceipt.studentName }}</strong></div>
+        <div><span>Roll Number</span><strong>{{ selectedReceipt.rollNo || '—' }}</strong></div>
+      </div>
+
+      <h3 class="items-title">Payment Details</h3>
+      <table class="receipt-table">
+        <thead>
+          <tr><th>Fee Description</th><th>Billing Period</th><th class="numeric">Amount</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of selectedReceipt.items">
+            <td>{{ item.feeStructureName }}</td>
+            <td>{{ item.billingPeriod }}</td>
+            <td class="numeric">{{ item.amount | currency:'INR':'symbol':'1.2-2':'en-IN' }}</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr><th colspan="2">Total Paid</th><th class="numeric">{{ selectedReceipt.amount | currency:'INR':'symbol':'1.2-2':'en-IN' }}</th></tr>
+        </tfoot>
+      </table>
+
+      <div class="payment-info">
+        <div><span>Payment Method</span><strong>{{ selectedReceipt.paymentMethod }}</strong></div>
+        <div><span>Transaction Reference</span><strong>{{ selectedReceipt.transactionReference || '—' }}</strong></div>
+        <div class="remarks" *ngIf="selectedReceipt.remarks"><span>Remarks</span><strong>{{ selectedReceipt.remarks }}</strong></div>
+      </div>
+
+      <div class="amount-words">
+        <span>Receipt Amount</span>
+        <strong>{{ selectedReceipt.amount | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong>
+      </div>
+
+      <footer class="receipt-footer">
+        <p>This is a computer-generated fee payment receipt.</p>
+        <span>Thank you.</span>
+      </footer>
+    </article>
+  </section>
+</div>
+
+<div class="receipt-loading" *ngIf="receiptLoading">Loading receipt details...</div>

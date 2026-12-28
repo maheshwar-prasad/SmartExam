@@ -1,0 +1,697 @@
+<div class="teacher-form-page">
+
+  <!-- ========================================================= -->
+  <!-- HEADER -->
+  <!-- ========================================================= -->
+
+  <div class="page-header">
+
+    <div>
+      <h2>{{ pageTitle }}</h2>
+
+      <p class="page-subtitle">
+        {{ isEditMode
+        ? 'Update teacher information'
+        : 'Create a new teacher'
+        }}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="cancel()"
+    >
+      Back
+    </button>
+
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- LOADING -->
+  <!-- ========================================================= -->
+
+  <div
+    class="loading-container"
+    *ngIf="loading"
+  >
+    <span>Loading teacher...</span>
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- ERROR -->
+  <!-- ========================================================= -->
+
+  <div
+    class="alert alert-error"
+    *ngIf="errorMessage"
+  >
+    {{ errorMessage }}
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- SUCCESS -->
+  <!-- ========================================================= -->
+
+  <div
+    class="alert alert-success"
+    *ngIf="successMessage"
+  >
+    {{ successMessage }}
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- FORM -->
+  <!-- ========================================================= -->
+
+  <form
+    *ngIf="!loading"
+    [formGroup]="teacherForm"
+    (ngSubmit)="submit()"
+    novalidate
+  >
+
+    <!-- ======================================================= -->
+    <!-- BASIC INFORMATION -->
+    <!-- ======================================================= -->
+
+    <section class="form-section">
+
+      <div class="section-header">
+        <h3>Basic Information</h3>
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- =================================================== -->
+        <!-- EMPLOYEE CODE -->
+        <!-- =================================================== -->
+
+        <div class="form-group">
+
+          <label for="employeeCode">
+            Employee Code
+          </label>
+
+          <input
+            id="employeeCode"
+            type="text"
+            formControlName="employeeCode"
+            readonly
+            class="readonly-field"
+            placeholder="Generated automatically"
+          />
+
+          <small class="field-help">
+            Employee code is generated automatically.
+          </small>
+
+        </div>
+
+
+        <!-- =================================================== -->
+        <!-- FIRST NAME -->
+        <!-- =================================================== -->
+
+        <div class="form-group">
+
+          <label for="firstName">
+            First Name
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="firstName"
+            type="text"
+            formControlName="firstName"
+            placeholder="Enter first name"
+            [class.invalid]="isInvalid('firstName')"
+          />
+
+          <div
+            class="field-error"
+            *ngIf="isInvalid('firstName')"
+          >
+            {{ getErrorMessage('firstName') }}
+          </div>
+
+        </div>
+
+
+        <!-- =================================================== -->
+        <!-- LAST NAME -->
+        <!-- =================================================== -->
+
+        <div class="form-group">
+
+          <label for="lastName">
+            Last Name
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="lastName"
+            type="text"
+            formControlName="lastName"
+            placeholder="Enter last name"
+            [class.invalid]="isInvalid('lastName')"
+          />
+
+          <div
+            class="field-error"
+            *ngIf="isInvalid('lastName')"
+          >
+            {{ getErrorMessage('lastName') }}
+          </div>
+
+        </div>
+
+
+        <!-- =================================================== -->
+        <!-- GENDER -->
+        <!-- =================================================== -->
+
+        <div class="form-group">
+
+          <label for="gender">
+            Gender
+            <span class="required">*</span>
+          </label>
+
+          <select
+            id="gender"
+            formControlName="gender"
+            [class.invalid]="isInvalid('gender')"
+          >
+
+            <option value="">
+              Select gender
+            </option>
+
+            <option
+              *ngFor="let gender of genders"
+              [value]="gender"
+            >
+              {{ gender }}
+            </option>
+
+          </select>
+
+          <div
+            class="field-error"
+            *ngIf="isInvalid('gender')"
+          >
+            {{ getErrorMessage('gender') }}
+          </div>
+
+        </div>
+
+
+        <!-- =================================================== -->
+        <!-- DATE OF BIRTH -->
+        <!-- =================================================== -->
+
+        <div class="form-group">
+
+          <label for="dateOfBirth">
+            Date of Birth
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="dateOfBirth"
+            type="date"
+            formControlName="dateOfBirth"
+            [class.invalid]="isInvalid('dateOfBirth')"
+          />
+
+          <div
+            class="field-error"
+            *ngIf="isInvalid('dateOfBirth')"
+          >
+            {{ getErrorMessage('dateOfBirth') }}
+          </div>
+
+        </div>
+
+
+        <!-- =================================================== -->
+        <!-- JOINING DATE -->
+        <!-- =================================================== -->
+
+        <div class="form-group">
+
+          <label for="joiningDate">
+            Joining Date
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="joiningDate"
+            type="date"
+            formControlName="joiningDate"
+            [class.invalid]="isInvalid('joiningDate')"
+          />
+
+          <div
+            class="field-error"
+            *ngIf="isInvalid('joiningDate')"
+          >
+            {{ getErrorMessage('joiningDate') }}
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ========================================================= -->
+    <!-- PROFESSIONAL INFORMATION -->
+    <!-- ========================================================= -->
+
+    <section class="form-section">
+
+      <div class="section-header">
+        <h3>Professional Information</h3>
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- =================================================== -->
+        <!-- QUALIFICATION -->
+        <!-- =================================================== -->
+
+        <div class="form-group">
+
+          <label for="qualification">
+            Qualification
+          </label>
+
+          <input
+            id="qualification"
+            type="text"
+            formControlName="qualification"
+            placeholder="e.g. M.Tech, MBA, PhD"
+            [class.invalid]="isInvalid('qualification')"
+          />
+
+          <div
+            class="field-error"
+            *ngIf="isInvalid('qualification')"
+          >
+            {{ getErrorMessage('qualification') }}
+          </div>
+
+        </div>
+
+
+        <!-- =================================================== -->
+        <!-- EXPERIENCE -->
+        <!-- =================================================== -->
+
+        <div class="form-group">
+
+          <label for="experienceYears">
+            Experience (Years)
+          </label>
+
+          <input
+            id="experienceYears"
+            type="number"
+            min="0"
+            formControlName="experienceYears"
+            placeholder="Enter experience"
+            [class.invalid]="isInvalid('experienceYears')"
+          />
+
+          <div
+            class="field-error"
+            *ngIf="isInvalid('experienceYears')"
+          >
+            {{ getErrorMessage('experienceYears') }}
+          </div>
+
+        </div>
+
+
+        <!-- =================================================== -->
+        <!-- SPECIALIZATION -->
+        <!-- =================================================== -->
+
+        <div class="form-group">
+
+          <label for="specialization">
+            Specialization
+          </label>
+
+          <input
+            id="specialization"
+            type="text"
+            formControlName="specialization"
+            placeholder="Enter specialization"
+            [class.invalid]="isInvalid('specialization')"
+          />
+
+          <div
+            class="field-error"
+            *ngIf="isInvalid('specialization')"
+          >
+            {{ getErrorMessage('specialization') }}
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ========================================================= -->
+    <!-- CONTACT INFORMATION -->
+    <!-- ========================================================= -->
+
+    <section class="form-section">
+
+      <div class="section-header">
+        <h3>Contact Information</h3>
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- =================================================== -->
+        <!-- EMAIL -->
+        <!-- =================================================== -->
+
+        <div class="form-group">
+
+          <label for="email">
+            Email
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="teacher@example.com"
+            [class.invalid]="isInvalid('email')"
+          />
+
+          <div
+            class="field-error"
+            *ngIf="isInvalid('email')"
+          >
+            {{ getErrorMessage('email') }}
+          </div>
+
+        </div>
+
+
+        <!-- =================================================== -->
+        <!-- MOBILE -->
+        <!-- =================================================== -->
+
+        <div class="form-group">
+
+          <label for="mobile">
+            Mobile
+          </label>
+
+          <input
+            id="mobile"
+            type="tel"
+            maxlength="10"
+            formControlName="mobile"
+            placeholder="10 digit mobile number"
+            [class.invalid]="isInvalid('mobile')"
+          />
+
+          <div
+            class="field-error"
+            *ngIf="isInvalid('mobile')"
+          >
+            {{ getErrorMessage('mobile') }}
+          </div>
+
+        </div>
+
+
+        <!-- =================================================== -->
+        <!-- ADDRESS -->
+        <!-- =================================================== -->
+
+        <div class="form-group full-width">
+
+          <label for="address">
+            Address
+          </label>
+
+          <textarea
+            id="address"
+            rows="3"
+            formControlName="address"
+            placeholder="Enter address"
+            [class.invalid]="isInvalid('address')"
+          ></textarea>
+
+          <div
+            class="field-error"
+            *ngIf="isInvalid('address')"
+          >
+            {{ getErrorMessage('address') }}
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ========================================================= -->
+    <!-- TEACHER PHOTO -->
+    <!-- ========================================================= -->
+
+    <section class="form-section">
+
+      <div class="section-header">
+        <h3>Teacher Photo</h3>
+      </div>
+
+
+      <div class="photo-upload-section">
+
+
+        <!-- =================================================== -->
+        <!-- EXISTING PHOTO -->
+        <!-- =================================================== -->
+
+        <div
+          class="current-photo"
+          *ngIf="
+            !photoPreviewUrl &&
+            teacherForm.get('photoUrl')?.value
+          "
+        >
+
+          <img
+            [src]="teacherForm.get('photoUrl')?.value"
+            alt="Current teacher photo"
+          />
+
+          <div class="photo-actions">
+
+            <button
+              type="button"
+              class="btn btn-danger"
+              [disabled]="photoDeleting"
+              (click)="deletePhoto()"
+            >
+              {{
+              photoDeleting
+              ? 'Deleting...'
+              : 'Delete Photo'
+              }}
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- =================================================== -->
+        <!-- NEW PHOTO PREVIEW -->
+        <!-- =================================================== -->
+
+        <div
+          class="photo-preview"
+          *ngIf="photoPreviewUrl"
+        >
+
+          <img
+            [src]="photoPreviewUrl"
+            alt="Selected teacher photo"
+          />
+
+          <div class="photo-actions">
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="
+                selectedPhoto = null;
+                photoPreviewUrl = null
+              "
+            >
+              Remove Selection
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- =================================================== -->
+        <!-- FILE INPUT -->
+        <!-- =================================================== -->
+
+        <div class="form-group photo-file-input">
+
+          <label for="teacherPhoto">
+            {{
+            photoPreviewUrl
+            ? 'Change Photo'
+            : 'Upload Photo'
+            }}
+          </label>
+
+          <input
+            id="teacherPhoto"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            (change)="onPhotoSelected($event)"
+          />
+
+          <small class="field-help">
+            JPG, PNG or WEBP. Maximum 2MB.
+          </small>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ========================================================= -->
+    <!-- USER / STATUS -->
+    <!-- ========================================================= -->
+
+    <section class="form-section">
+
+      <div class="section-header">
+        <h3>Account Information</h3>
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- =================================================== -->
+        <!-- USER ID -->
+        <!-- =================================================== -->
+
+        <div class="form-group">
+
+          <label for="userId">
+            User ID
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="userId"
+            type="number"
+            formControlName="userId"
+            placeholder="Enter user ID"
+            [class.invalid]="isInvalid('userId')"
+          />
+
+          <div
+            class="field-error"
+            *ngIf="isInvalid('userId')"
+          >
+            {{ getErrorMessage('userId') }}
+          </div>
+
+        </div>
+
+
+        <!-- =================================================== -->
+        <!-- ACTIVE -->
+        <!-- =================================================== -->
+
+        <div
+          class="form-group checkbox-group"
+          *ngIf="isEditMode"
+        >
+
+          <label>
+
+            <input
+              type="checkbox"
+              formControlName="active"
+            />
+
+            Active
+
+          </label>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ========================================================= -->
+    <!-- ACTIONS -->
+    <!-- ========================================================= -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="submitting"
+        (click)="cancel()"
+      >
+        Cancel
+      </button>
+
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="submitting || photoUploading"
+      >
+
+        {{ submitButtonText }}
+
+      </button>
+
+    </div>
+
+  </form>
+
+</div>

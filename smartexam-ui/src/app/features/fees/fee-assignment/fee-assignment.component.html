@@ -1,0 +1,128 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h2>Student Fee Assignment</h2>
+      <p>Assign configured fee structures to enrolled students.</p>
+    </div>
+    <span class="loading-note" *ngIf="loadingLookups">Loading dropdown data...</span>
+  </header>
+
+  <div class="panel">
+    <h3>Find eligible students</h3>
+    <div class="filters">
+      <label>
+        Academic Session
+        <select [(ngModel)]="academicSessionId" (ngModelChange)="onSessionChange()"
+                [disabled]="loadingLookups">
+          <option [ngValue]="null">Select academic session</option>
+          <option *ngFor="let item of academicSessions" [ngValue]="item.id">
+            {{ item.name }}
+          </option>
+        </select>
+      </label>
+
+      <label>
+        Class
+        <select [(ngModel)]="classRoomId" (ngModelChange)="onClassChange()"
+                [disabled]="!academicSessionId || loadingLookups">
+          <option [ngValue]="null">Select class</option>
+          <option *ngFor="let item of classRooms" [ngValue]="item.id">
+            {{ item.name }}
+          </option>
+        </select>
+      </label>
+
+      <label>
+        Section
+        <select [(ngModel)]="sectionId" (ngModelChange)="onSectionChange()"
+                [disabled]="!classRoomId || loadingLookups">
+          <option [ngValue]="null">All sections</option>
+          <option *ngFor="let item of sections" [ngValue]="item.id">
+            {{ item.name }}
+          </option>
+        </select>
+      </label>
+
+      <button type="button" class="primary" (click)="loadStudents()"
+              [disabled]="loading || loadingLookups || !academicSessionId || !classRoomId">
+        {{ loading ? 'Loading...' : 'Load Students' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <h3>Eligible students</h3>
+        <p>{{ students.length }} student(s) found · {{ selectedEnrollmentIds.size }} selected</p>
+      </div>
+      <div class="assign-controls">
+        <select [(ngModel)]="feeStructureId" [disabled]="!structures.length">
+          <option [ngValue]="null">Select matching fee structure</option>
+          <option *ngFor="let item of structures" [ngValue]="item.id">
+            {{ item.name }} — ₹{{ item.amount | number:'1.2-2' }}
+          </option>
+        </select>
+        <button class="primary" type="button" (click)="assign()"
+                [disabled]="saving || !students.length || !selectedEnrollmentIds.size">
+          {{ saving ? 'Assigning...' : 'Assign to selected' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="message error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    <div class="message success" *ngIf="successMessage">{{ successMessage }}</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" [checked]="students.length > 0 && selectedEnrollmentIds.size === students.length"
+                       (change)="toggleAll($any($event.target).checked)"></th>
+            <th>Student</th>
+            <th>Roll No.</th>
+            <th>Enrollment ID</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let student of students; trackBy: trackById">
+            <td><input type="checkbox" [checked]="isSelected(student.enrollmentId)"
+                       (change)="toggleStudent(student.enrollmentId, $any($event.target).checked)"></td>
+            <td>{{ student.firstName }} {{ student.lastName }}</td>
+            <td>{{ student.rollNo }}</td>
+            <td>{{ student.enrollmentId }}</td>
+          </tr>
+          <tr *ngIf="!students.length">
+            <td colspan="4" class="empty">Select an academic session and class, then load students.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Recent assignments</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th><th>Roll No.</th><th>Fee Structure</th>
+            <th>Category</th><th>Session</th><th>Amount</th><th>Assigned On</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of assignments; trackBy: trackById">
+            <td>{{ item.studentName }}</td>
+            <td>{{ item.rollNo }}</td>
+            <td>{{ item.feeStructureName }}</td>
+            <td>{{ item.feeCategoryName }}</td>
+            <td>{{ item.academicSessionName }}</td>
+            <td>₹{{ item.assignedAmount | number:'1.2-2' }}</td>
+            <td>{{ item.assignedOn | date:'mediumDate' }}</td>
+          </tr>
+          <tr *ngIf="!assignments.length"><td colspan="7" class="empty">No fee assignments created yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

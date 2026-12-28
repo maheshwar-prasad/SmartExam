@@ -1,0 +1,463 @@
+<div class="student-view-page">
+
+  <!-- ===================================================== -->
+  <!-- Loading -->
+  <!-- ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <span>Loading student...</span>
+  </div>
+
+  }
+
+  <!-- ===================================================== -->
+  <!-- Error -->
+  <!-- ===================================================== -->
+
+  @else if (errorMessage) {
+
+  <div class="error-state">
+
+    <div class="error-icon">
+      !
+    </div>
+
+    <h3>Unable to load student</h3>
+
+    <p>
+      {{ errorMessage }}
+    </p>
+
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="backToStudents()">
+
+      ← Back to Students
+
+    </button>
+
+  </div>
+
+  }
+
+  <!-- ===================================================== -->
+  <!-- Student Details -->
+  <!-- ===================================================== -->
+
+  @else if (student) {
+
+  <!-- Page Header -->
+
+  <div class="page-header">
+
+    <div class="page-title">
+
+      <h1>
+        {{ student.firstName }}
+        {{ student.lastName }}
+      </h1>
+
+      <p>
+        Student Details
+      </p>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="backToStudents()">
+
+        ← Back
+
+      </button>
+
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="editStudent()">
+
+        ✎ Edit Student
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =================================================== -->
+  <!-- Student Profile -->
+  <!-- =================================================== -->
+
+  <div class="student-card">
+
+    <div class="student-profile">
+
+      <!-- Student Photo -->
+
+      <div class="avatar">
+
+        @if (student.photoUrl) {
+
+        <img
+          [src]="student.photoUrl"
+          [alt]="student.firstName + ' ' + student.lastName"
+          class="student-photo">
+
+        }
+
+        @else {
+
+        <span class="avatar-letter">
+              {{ student.firstName?.charAt(0)?.toUpperCase() || '?' }}
+            </span>
+
+        }
+
+      </div>
+
+
+      <!-- Basic Information -->
+
+      <div class="profile-info">
+
+        <h2>
+          {{ student.firstName }}
+          {{ student.lastName }}
+        </h2>
+
+        <p>
+          {{ student.email || 'No email available' }}
+        </p>
+
+        <div class="profile-meta">
+
+            <span>
+              {{ student.studentCode }}
+            </span>
+
+          <span>
+              •
+            </span>
+
+          <span>
+              {{ student.active ? 'Active' : 'Inactive' }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- Academic Information -->
+    <!-- ================================================= -->
+
+    <div class="section-title">
+      Academic Information
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+
+        <label>Student Code</label>
+
+        <span>
+            {{ student.studentCode || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Admission No</label>
+
+        <span>
+            {{ student.admissionNo || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Roll No</label>
+
+        <span>
+            {{ student.rollNo || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Admission Date</label>
+
+        <span>
+            {{ student.admissionDate || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Class</label>
+
+        <span>
+            {{ student.className || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Section</label>
+
+        <span>
+            {{ student.sectionName || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Organization</label>
+
+        <span>
+            {{ student.organizationName || '-' }}
+          </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- Personal Information -->
+    <!-- ================================================= -->
+
+    <div class="section-title">
+      Personal Information
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+
+        <label>First Name</label>
+
+        <span>
+            {{ student.firstName || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Last Name</label>
+
+        <span>
+            {{ student.lastName || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Date of Birth</label>
+
+        <span>
+            {{ student.dateOfBirth || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Gender</label>
+
+        <span>
+            {{ student.gender || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Blood Group</label>
+
+        <span>
+            {{ student.bloodGroup || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Mobile</label>
+
+        <span>
+            {{ student.mobile || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Email</label>
+
+        <span>
+            {{ student.email || '-' }}
+          </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- Family Information -->
+    <!-- ================================================= -->
+
+    <div class="section-title">
+      Family Information
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+
+        <label>Father Name</label>
+
+        <span>
+            {{ student.fatherName || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Mother Name</label>
+
+        <span>
+            {{ student.motherName || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Guardian Name</label>
+
+        <span>
+            {{ student.guardianName || '-' }}
+          </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- Contact Information -->
+    <!-- ================================================= -->
+
+    <div class="section-title">
+      Contact Information
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+
+        <label>Mobile</label>
+
+        <span>
+            {{ student.mobile || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+        <label>Email</label>
+
+        <span>
+            {{ student.email || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item full-width">
+
+        <label>Address</label>
+
+        <span>
+            {{ student.address || '-' }}
+          </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- Status -->
+    <!-- ================================================= -->
+
+    <div class="section-title">
+      Status
+    </div>
+
+
+    <div class="status-row">
+
+        <span
+          class="status"
+          [class.active]="student.active"
+          [class.inactive]="!student.active">
+
+          <span class="status-dot"></span>
+
+          {{ student.active ? 'Active' : 'Inactive' }}
+
+        </span>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

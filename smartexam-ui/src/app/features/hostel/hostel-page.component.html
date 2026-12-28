@@ -1,0 +1,426 @@
+<!--
+<div class="hostel-page">
+  <header class="page-header">
+    <div>
+      <h2>{{ title }}</h2>
+      <p>Manage hostel accommodation, student residence and related services.</p>
+    </div>
+    <div class="header-actions" *ngIf="section !== 'reports'">
+      <button class="button secondary" type="button" (click)="exportCsv()">Export CSV</button>
+      <button class="button primary" type="button" (click)="newRecord()">
+        + Add {{ title }}
+      </button>
+    </div>
+  </header>
+
+  <div class="alert error" *ngIf="error">{{ error }}</div>
+  <div class="alert success" *ngIf="success">{{ success }}</div>
+  <div class="loading" *ngIf="loading">Loading {{ title.toLowerCase() }}...</div>
+
+  <section class="report-grid" *ngIf="section === 'reports' && report">
+    <article><span>Hostels</span><strong>{{ report.hostels }}</strong></article>
+    <article><span>Buildings</span><strong>{{ report.buildings }}</strong></article>
+    <article><span>Rooms</span><strong>{{ report.rooms }}</strong></article>
+    <article><span>Total Beds</span><strong>{{ report.beds }}</strong></article>
+    <article><span>Occupied Beds</span><strong>{{ report.occupiedBeds }}</strong></article>
+    <article><span>Available Beds</span><strong>{{ report.availableBeds }}</strong></article>
+    <article><span>Active Allocations</span><strong>{{ report.activeAllocations }}</strong></article>
+    <article><span>Outstanding Fees</span><strong>{{ report.outstandingFees | currency:'INR' }}</strong></article>
+    <article><span>Overdue Fee Records</span><strong>{{ report.overdueFees }}</strong></article>
+  </section>
+
+  <section class="panel form-panel" *ngIf="section !== 'reports'">
+    <h3>{{ editId ? 'Update' : 'Create' }} {{ title }}</h3>
+    <form (ngSubmit)="save()">
+      <div class="form-grid">
+        <label *ngFor="let field of fieldsFor">
+          <span>{{ field.label }} <b *ngIf="field.required">*</b></span>
+          <ng-container *ngIf="isSelectField(field); else regularInput">
+            <select
+              [(ngModel)]="form[field.key]"
+              [name]="field.key"
+              [required]="!!field.required"
+              [disabled]="lookupLoading"
+              (ngModelChange)="onLookupChange(field.key)">
+              <option [ngValue]="null">-- Select {{ field.label }} --</option>
+              <option
+                *ngFor="let option of optionsFor(field)"
+                [ngValue]="isReferenceField(field.key) ? option.id : option.label">
+                {{ option.label }}
+              </option>
+            </select>
+            <small class="field-hint" *ngIf="field.key === 'studentId' && !students.length">
+              No student records loaded. Verify the student-list API.
+            </small>
+          </ng-container>
+          <ng-template #regularInput>
+            <input
+              [type]="field.type || 'text'"
+              [(ngModel)]="form[field.key]"
+              [name]="field.key"
+              [required]="!!field.required"
+              [readonly]="section === 'allocation' && !!editId">
+          </ng-template>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="button primary" type="submit" [disabled]="saving">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+        <button class="button secondary" type="button" (click)="newRecord()">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel table-panel" *ngIf="section !== 'reports'">
+    <div class="table-header">
+      <h3>{{ title }} List</h3>
+      <span>{{ rows.length }} total records</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th *ngFor="let item of (rows[0] | keyvalue)">{{ item.key }}</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of paginatedRows">
+            <td *ngFor="let item of (row | keyvalue)">{{ value(row, item.key) }}</td>
+            <td class="actions">
+              <button class="button tiny secondary"
+                *ngIf="section !== 'attendance' && section !== 'fees' && section !== 'allocation'"
+                type="button" (click)="edit(row)">Edit</button>
+              <button class="button tiny danger"
+                *ngIf="section !== 'attendance' && section !== 'fees' && section !== 'allocation'"
+                type="button" (click)="deactivate(row)">Deactivate</button>
+              <button class="button tiny primary"
+                *ngIf="section === 'allocation' && row['status'] === 'ACTIVE'"
+                type="button" (click)="checkout(row)">Check Out</button>
+              <ng-container *ngIf="section === 'fees'">
+                <button class="button tiny secondary"
+                  type="button"
+                  (click)="viewFee(row)">View</button>
+
+                <button class="button tiny secondary"
+                  *ngIf="Number(row['amountPaid'] || 0) > 0"
+                  type="button"
+                  (click)="printFeeReceipt(row)">Receipt</button>
+
+                <button class="button tiny primary"
+                  *ngIf="Number(row['amountPaid'] || 0) < Number(row['amountDue'] || 0)"
+                  type="button"
+                  (click)="payFee(row)">Record Payment</button>
+              </ng-container>
+            </td>
+          </tr>
+          <tr *ngIf="!rows.length">
+            <td colspan="20" class="empty">No records found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="hostel-pagination" *ngIf="rows.length > 0">
+      <div class="pagination-summary">
+        Showing <strong>{{ pageStart }}</strong>–<strong>{{ pageEnd }}</strong>
+        of <strong>{{ rows.length }}</strong> records
+      </div>
+      <div class="pagination-controls">
+        <label class="page-size-control">
+          Rows per page
+          <select [ngModel]="pageSize" [ngModelOptions]="{standalone: true}"
+                  (ngModelChange)="onPageSizeChange($event)">
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="20">20</option>
+            <option [ngValue]="50">50</option>
+          </select>
+        </label>
+        <button type="button" class="page-button"
+                [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">Previous</button>
+        <button type="button" class="page-button"
+                *ngFor="let page of pageNumbers"
+                [class.active]="page === currentPage"
+                [attr.aria-current]="page === currentPage ? 'page' : null"
+                (click)="goToPage(page)">{{ page }}</button>
+        <button type="button" class="page-button"
+                [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="help-text" *ngIf="section === 'allocation'">
+    Create the hostel, building, room and bed records first. Allocate only an available bed.
+    A student can have only one active hostel allocation in this release.
+  </p>
+  <p class="help-text" *ngIf="section === 'attendance'">
+    Mark attendance against an active hostel allocation. Supported statuses include PRESENT,
+    ABSENT, LATE and LEAVE. Use the allocation ID from the allocation list.
+  </p>
+  <p class="help-text" *ngIf="section === 'fees'">
+    Create one fee record per allocation and fee month. Partial payments are supported;
+    duplicate fee months are rejected by the database.
+  </p>
+</div>
+-->
+<div class="hostel-page">
+  <header class="page-header">
+    <div>
+      <h2>{{ title }}</h2>
+      <p>Manage hostel accommodation, student residence and related services.</p>
+    </div>
+    <div class="header-actions" *ngIf="section !== 'reports'">
+      <button class="button secondary" type="button" (click)="exportCsv()">Export CSV</button>
+      <button class="button primary" type="button" (click)="newRecord()">
+        + Add {{ title }}
+      </button>
+    </div>
+  </header>
+
+  <div class="alert error" *ngIf="error">{{ error }}</div>
+  <div class="alert success" *ngIf="success">{{ success }}</div>
+  <div class="loading" *ngIf="loading">Loading {{ title.toLowerCase() }}...</div>
+
+  <section class="report-grid" *ngIf="section === 'reports' && report">
+    <article><span>Hostels</span><strong>{{ report.hostels }}</strong></article>
+    <article><span>Buildings</span><strong>{{ report.buildings }}</strong></article>
+    <article><span>Rooms</span><strong>{{ report.rooms }}</strong></article>
+    <article><span>Total Beds</span><strong>{{ report.beds }}</strong></article>
+    <article><span>Occupied Beds</span><strong>{{ report.occupiedBeds }}</strong></article>
+    <article><span>Available Beds</span><strong>{{ report.availableBeds }}</strong></article>
+    <article><span>Active Allocations</span><strong>{{ report.activeAllocations }}</strong></article>
+    <article><span>Outstanding Fees</span><strong>{{ report.outstandingFees | currency:'INR' }}</strong></article>
+    <article><span>Overdue Fee Records</span><strong>{{ report.overdueFees }}</strong></article>
+  </section>
+
+  <section class="panel form-panel" *ngIf="section !== 'reports'">
+    <h3>{{ editId ? 'Update' : 'Create' }} {{ title }}</h3>
+    <form (ngSubmit)="save()">
+      <div class="form-grid">
+        <label *ngFor="let field of fieldsFor">
+          <span>{{ field.label }} <b *ngIf="field.required">*</b></span>
+          <ng-container *ngIf="isSelectField(field); else regularInput">
+            <select
+              [(ngModel)]="form[field.key]"
+              [name]="field.key"
+              [required]="!!field.required"
+              [disabled]="lookupLoading"
+              (ngModelChange)="onLookupChange(field.key)">
+              <option [ngValue]="null">-- Select {{ field.label }} --</option>
+              <option
+                *ngFor="let option of optionsFor(field)"
+                [ngValue]="isReferenceField(field.key) ? option.id : option.label">
+                {{ option.label }}
+              </option>
+            </select>
+            <small class="field-hint" *ngIf="field.key === 'studentId' && !students.length">
+              No student records loaded. Verify the student-list API.
+            </small>
+          </ng-container>
+          <ng-template #regularInput>
+            <input
+              [type]="field.type || 'text'"
+              [(ngModel)]="form[field.key]"
+              [name]="field.key"
+              [required]="!!field.required"
+              [readonly]="section === 'allocation' && !!editId">
+          </ng-template>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="button primary" type="submit" [disabled]="saving">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+        <button class="button secondary" type="button" (click)="newRecord()">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel table-panel" *ngIf="section !== 'reports'">
+    <div class="table-header">
+      <h3>{{ title }} List</h3>
+      <span>{{ rows.length }} total records</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+        <tr>
+          <th *ngFor="let item of (rows[0] | keyvalue)">{{ item.key }}</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let row of paginatedRows">
+          <td *ngFor="let item of (row | keyvalue)">{{ value(row, item.key) }}</td>
+          <td class="actions">
+            <!-- Hostel attendance: allow editing and deleting individual records -->
+            <ng-container *ngIf="section === 'attendance'; else standardActions">
+              <button
+                class="button tiny secondary"
+                type="button"
+                (click)="edit(row)">
+                Edit
+              </button>
+              <button
+                class="button tiny danger"
+                type="button"
+                (click)="deleteAttendance(row)">
+                Delete
+              </button>
+            </ng-container>
+
+            <!-- Preserve existing actions for all other Hostel sections -->
+            <ng-template #standardActions>
+              <button class="button tiny secondary"
+                      *ngIf="section !== 'fees' && section !== 'allocation'"
+                      type="button" (click)="edit(row)">Edit</button>
+
+              <button class="button tiny danger"
+                      *ngIf="section !== 'fees' && section !== 'allocation'"
+                      type="button" (click)="deactivate(row)">Deactivate</button>
+
+              <button class="button tiny primary"
+                      *ngIf="section === 'allocation' && row['status'] === 'ACTIVE'"
+                      type="button" (click)="checkout(row)">Check Out</button>
+
+              <ng-container *ngIf="section === 'fees'">
+                <button class="button tiny secondary"
+                        type="button" (click)="viewFee(row)">View</button>
+                <button class="button tiny secondary"
+                        type="button" (click)="openPaymentHistory(row)">Payment History</button>
+                <button class="button tiny secondary"
+                        *ngIf="Number(row['amountPaid']) > 0"
+                        type="button" (click)="printFeeReceipt(row)">Summary Receipt</button>
+                <button class="button tiny primary"
+                        *ngIf="feeBalance(row) > 0"
+                        type="button" (click)="payFee(row)">Record Payment</button>
+              </ng-container>
+            </ng-template>
+          </td>
+        </tr>
+        <tr *ngIf="!rows.length">
+          <td colspan="20" class="empty">No records found.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="help-text" *ngIf="section === 'allocation'">
+    Create the hostel, building, room and bed records first. Allocate only an available bed.
+    A student can have only one active hostel allocation in this release.
+  </p>
+  <p class="help-text" *ngIf="section === 'attendance'">
+    Mark attendance against an active hostel allocation. Supported statuses include PRESENT,
+    ABSENT, LATE and LEAVE. Use the allocation ID from the allocation list.
+  </p>
+  <p class="help-text" *ngIf="section === 'fees'">
+    Create one fee record per allocation and fee month. Partial payments are supported;
+    duplicate fee months are rejected by the database.
+  </p>
+
+  <!-- Hostel fee detail view -->
+  <section class="fee-detail-backdrop" *ngIf="selectedFee as fee"
+           role="dialog" aria-modal="true" aria-labelledby="fee-detail-title">
+    <div class="fee-detail-panel">
+      <div class="fee-detail-header">
+        <h3 id="fee-detail-title">Hostel Fee Details</h3>
+        <button type="button" class="button secondary"
+                (click)="closeFeeView()">Close</button>
+      </div>
+
+      <div class="fee-detail-grid">
+        <div><span>Fee ID</span><strong>{{ fee.id }}</strong></div>
+        <div><span>Allocation ID</span><strong>{{ value(fee, 'allocation') }}</strong></div>
+        <div><span>Student ID</span><strong>{{ fee['studentId'] }}</strong></div>
+        <div><span>Fee Month</span><strong>{{ fee['feeMonth'] }}</strong></div>
+        <div><span>Amount Due</span><strong>{{ fee['amountDue'] | currency:'INR' }}</strong></div>
+        <div><span>Amount Paid</span><strong>{{ fee['amountPaid'] | currency:'INR' }}</strong></div>
+        <div><span>Outstanding</span><strong>{{ feeBalance(fee) | currency:'INR' }}</strong></div>
+        <div><span>Status</span><strong>{{ fee['status'] }}</strong></div>
+        <div><span>Due Date</span><strong>{{ fee['dueDate'] || '—' }}</strong></div>
+        <div><span>Paid On</span><strong>{{ fee['paidOn'] || '—' }}</strong></div>
+        <div><span>Payment Mode</span><strong>{{ fee['paymentMode'] || '—' }}</strong></div>
+        <div><span>Transaction Reference</span><strong>{{ fee['transactionReference'] || '—' }}</strong></div>
+      </div>
+
+      <p class="fee-detail-note">
+        This is the current fee and cumulative payment summary. Individual transaction history
+        is not available in the current backend data model.
+      </p>
+
+      <div class="form-actions">
+        <button class="button primary" type="button"
+                *ngIf="Number(fee['amountPaid'] || 0) > 0"
+                (click)="printFeeReceipt(fee)">Print Receipt</button>
+        <button class="button secondary" type="button"
+                (click)="closeFeeView()">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Transaction-wise hostel fee payment history -->
+  <section class="fee-detail-backdrop" *ngIf="paymentHistoryFee as fee"
+           role="dialog" aria-modal="true" aria-labelledby="payment-history-title">
+    <div class="fee-detail-panel">
+      <div class="fee-detail-header">
+        <h3 id="payment-history-title">Payment History - Fee #{{ fee.id }}</h3>
+        <button type="button" class="button secondary"
+                (click)="closePaymentHistory()">Close</button>
+      </div>
+
+      <div class="fee-detail-grid">
+        <div><span>Student ID</span><strong>{{ fee['studentId'] }}</strong></div>
+        <div><span>Fee Month</span><strong>{{ fee['feeMonth'] }}</strong></div>
+        <div><span>Amount Due</span><strong>{{ fee['amountDue'] | currency:'INR' }}</strong></div>
+        <div><span>Total Paid</span><strong>{{ fee['amountPaid'] | currency:'INR' }}</strong></div>
+        <div><span>Outstanding</span><strong>{{ feeBalance(fee) | currency:'INR' }}</strong></div>
+      </div>
+
+      <p *ngIf="paymentHistoryLoading">Loading payment transactions...</p>
+
+      <div class="table-scroll" *ngIf="!paymentHistoryLoading">
+        <table>
+          <thead>
+            <tr>
+              <th>Payment ID</th>
+              <th>Paid On</th>
+              <th>Amount</th>
+              <th>Mode</th>
+              <th>Transaction Reference</th>
+              <th>Receipt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let payment of paymentHistory">
+              <td>{{ payment.id }}</td>
+              <td>{{ payment['paidOn'] || '—' }}</td>
+              <td>{{ payment['amount'] | currency:'INR' }}</td>
+              <td>{{ payment['paymentMode'] || '—' }}</td>
+              <td>{{ payment['transactionReference'] || '—' }}</td>
+              <td>
+                <button class="button tiny secondary" type="button"
+                        (click)="printPaymentReceipt(payment, fee)">
+                  Print
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="!paymentHistory.length">
+              <td colspan="6" class="empty">
+                No individual payment transactions found. Payments recorded before
+                payment-history activation cannot be reconstructed.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="form-actions">
+        <button class="button secondary" type="button"
+                (click)="closePaymentHistory()">Close</button>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,448 @@
+<div class="page-container">
+
+  @if (loading) {
+
+  <div class="loading-state">
+    <mat-icon>hourglass_empty</mat-icon>
+    <span>Loading document...</span>
+  </div>
+
+  } @else if (document) {
+
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        <span>Staff</span>
+        <mat-icon>chevron_right</mat-icon>
+        <span>Documents</span>
+        <mat-icon>chevron_right</mat-icon>
+        <span>View</span>
+      </div>
+
+      <h1>Staff Document</h1>
+
+      <p>
+        View and manage staff document details.
+      </p>
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="back()">
+
+        <mat-icon>arrow_back</mat-icon>
+        Back
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="edit()">
+
+        <mat-icon>edit</mat-icon>
+        Edit
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Teacher Information -->
+
+  <div class="card">
+
+    <div class="card-header">
+      <div>
+        <h2>Teacher Information</h2>
+        <p>Staff member associated with this document.</p>
+      </div>
+    </div>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <span class="label">Teacher</span>
+        <span class="value">
+            {{ document.teacherName || '-' }}
+          </span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Employee Code</span>
+        <span class="value">
+            {{ document.teacherEmployeeCode || '-' }}
+          </span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Organization</span>
+        <span class="value">
+            {{ document.organizationName || '-' }}
+          </span>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Document Information -->
+
+  <div class="card">
+
+    <div class="card-header">
+      <div>
+        <h2>Document Information</h2>
+        <p>Basic document details.</p>
+      </div>
+    </div>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <span class="label">Document Type</span>
+        <span class="value">
+            {{ document.documentTypeName || '-' }}
+          </span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Document Code</span>
+        <span class="value">
+            {{ document.documentTypeCode || '-' }}
+          </span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Document Name</span>
+        <span class="value">
+            {{ document.documentName || '-' }}
+          </span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Document Number</span>
+        <span class="value">
+            {{ document.documentNumber || '-' }}
+          </span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Issue Date</span>
+        <span class="value">
+            {{ document.issueDate || '-' }}
+          </span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Expiry Date</span>
+        <span class="value">
+            {{ document.expiryDate || '-' }}
+          </span>
+      </div>
+
+      <div class="detail-item full-width">
+        <span class="label">Description</span>
+        <span class="value">
+            {{ document.description || '-' }}
+          </span>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- File Management -->
+
+  <div class="card">
+
+    <div class="card-header">
+
+      <div>
+        <h2>Document File</h2>
+        <p>
+          Upload, download or replace the document file.
+        </p>
+      </div>
+
+    </div>
+
+    @if (document.fileName) {
+
+    <div class="file-details">
+
+      <div class="file-icon">
+        <mat-icon>
+          {{ document.fileType === 'application/pdf'
+          ? 'picture_as_pdf'
+          : 'image' }}
+        </mat-icon>
+      </div>
+
+      <div class="file-info">
+
+        <div class="file-name">
+          {{ document.fileName }}
+        </div>
+
+        <div class="file-meta">
+
+              <span>
+                {{ document.fileType || 'Unknown type' }}
+              </span>
+
+          <span>•</span>
+
+          <span>
+                {{ getFileSize() }}
+              </span>
+
+        </div>
+
+      </div>
+
+      <div class="file-actions">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="downloading"
+          (click)="downloadFile()">
+
+          <mat-icon>download</mat-icon>
+
+          @if (downloading) {
+          Downloading...
+          } @else {
+          Download
+          }
+
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-danger"
+          [disabled]="deletingFile"
+          (click)="deleteFile()">
+
+          <mat-icon>delete</mat-icon>
+
+          @if (deletingFile) {
+          Deleting...
+          } @else {
+          Delete
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+
+    } @else {
+
+    <div class="no-file">
+
+      <mat-icon>upload_file</mat-icon>
+
+      <h3>No file uploaded</h3>
+
+      <p>
+        Upload a PDF, JPG, JPEG or PNG file.
+      </p>
+
+    </div>
+
+    }
+
+    <div class="upload-section">
+
+      <label
+        for="documentFileInput"
+        class="file-label">
+
+        <mat-icon>
+          {{ document.fileName ? 'sync' : 'attach_file' }}
+        </mat-icon>
+
+        {{ document.fileName ? 'Replace File' : 'Choose File' }}
+      </label>
+
+      <input
+        id="documentFileInput"
+        type="file"
+        accept=".pdf,.jpg,.jpeg,.png"
+        (change)="onFileSelected($event)" />
+
+      @if (selectedFile) {
+
+      <div class="selected-file">
+
+        <div>
+          <strong>
+            {{ selectedFile.name }}
+          </strong>
+
+          <span>
+          {{ (selectedFile.size / 1024 / 1024).toFixed(2) }} MB
+        </span>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="uploading"
+          (click)="uploadFile()">
+
+          <mat-icon>cloud_upload</mat-icon>
+
+          @if (uploading) {
+          Uploading...
+          } @else if (document.fileName) {
+          Replace File
+          } @else {
+          Upload File
+          }
+
+        </button>
+
+      </div>
+
+      }
+
+      <small>
+        Supported formats: PDF, JPG, JPEG, PNG.
+        Maximum size: 5 MB.
+      </small>
+
+    </div>
+
+  </div>
+
+  <!-- Verification -->
+
+  <div class="card">
+
+    <div class="card-header">
+
+      <div>
+        <h2>Verification</h2>
+        <p>Document verification status.</p>
+      </div>
+
+      <span
+        class="status-badge"
+        [class.pending]="document.verificationStatus === 'PENDING'"
+        [class.verified]="document.verificationStatus === 'VERIFIED'"
+        [class.rejected]="document.verificationStatus === 'REJECTED'">
+
+          {{ document.verificationStatus }}
+
+        </span>
+
+    </div>
+
+    @if (document.verificationComments) {
+
+    <div class="comments">
+          <span class="label">
+            Comments
+          </span>
+
+      <span class="value">
+            {{ document.verificationComments }}
+          </span>
+    </div>
+
+    }
+
+    <div class="action-row">
+
+      @if (document.verificationStatus !== 'VERIFIED') {
+
+      <button
+        type="button"
+        class="btn btn-success"
+        (click)="verify()">
+
+        <mat-icon>verified</mat-icon>
+        Verify
+      </button>
+
+      }
+
+      @if (document.verificationStatus !== 'REJECTED') {
+
+      <button
+        type="button"
+        class="btn btn-danger"
+        (click)="reject()">
+
+        <mat-icon>cancel</mat-icon>
+        Reject
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+  <!-- Status -->
+
+  <div class="card">
+
+    <div class="card-header">
+
+      <div>
+        <h2>Document Status</h2>
+        <p>Manage the active status of this document.</p>
+      </div>
+
+      <span
+        class="status-badge"
+        [class.active]="document.active"
+        [class.inactive]="!document.active">
+
+          {{ document.active ? 'ACTIVE' : 'INACTIVE' }}
+
+        </span>
+
+    </div>
+
+    <div class="action-row">
+
+      @if (document.active) {
+
+      <button
+        type="button"
+        class="btn btn-warning"
+        (click)="deactivate()">
+
+        <mat-icon>block</mat-icon>
+        Deactivate
+      </button>
+
+      } @else {
+
+      <button
+        type="button"
+        class="btn btn-success"
+        (click)="activate()">
+
+        <mat-icon>check_circle</mat-icon>
+        Activate
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

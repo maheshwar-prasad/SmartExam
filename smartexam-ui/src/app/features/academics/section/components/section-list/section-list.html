@@ -1,0 +1,539 @@
+<div class="page-container">
+
+  <!-- ============================================================
+       HEADER
+       ============================================================ -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Academics</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>Sections</span>
+
+      </div>
+
+      <h1>
+        Sections
+      </h1>
+
+      <p>
+        Manage class sections for your academic sessions.
+      </p>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="createSection()">
+
+      <mat-icon>
+        add
+      </mat-icon>
+
+      Add Section
+
+    </button>
+
+  </div>
+
+
+  <!-- ============================================================
+       ERROR
+       ============================================================ -->
+
+  @if (errorMessage) {
+
+  <div class="alert-error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- ============================================================
+       FILTER
+       ============================================================ -->
+
+  <div class="filter-card">
+
+    <!-- SEARCH -->
+
+    <div class="search-box">
+
+      <mat-icon>
+        search
+      </mat-icon>
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        (ngModelChange)="applyFilters()"
+        placeholder="Search section, code, class or academic session..."
+        autocomplete="off"
+      />
+
+    </div>
+
+
+    <!-- STATUS -->
+
+    <div class="status-filter">
+
+      <label for="statusFilter">
+        Status
+      </label>
+
+      <select
+        id="statusFilter"
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="applyFilters()">
+
+        <option value="ALL">
+          All
+        </option>
+
+        <option value="ACTIVE">
+          Active
+        </option>
+
+        <option value="INACTIVE">
+          Inactive
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- REFRESH -->
+
+    <button
+      type="button"
+      class="refresh-btn"
+      title="Refresh"
+      (click)="refresh()">
+
+      <mat-icon>
+        refresh
+      </mat-icon>
+
+    </button>
+
+  </div>
+
+
+  <!-- ============================================================
+       LOADING
+       ============================================================ -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <p>
+      Loading sections...
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- ============================================================
+       TABLE
+       ============================================================ -->
+
+  @if (!loading) {
+
+  <div class="table-card">
+
+    @if (displayedSections.length > 0) {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>
+            Academic Session
+          </th>
+
+          <th>
+            Class
+          </th>
+
+          <th>
+            Section
+          </th>
+
+          <th>
+            Code
+          </th>
+
+          <th>
+            Capacity
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        section of displayedSections;
+        track section.id
+        ) {
+
+        <tr>
+
+          <!-- ACADEMIC SESSION -->
+
+          <td>
+
+                    <span class="primary-text">
+
+                      {{ section.academicSessionName || '-' }}
+
+                    </span>
+
+          </td>
+
+
+          <!-- CLASS -->
+
+          <td>
+
+                    <span class="primary-text">
+
+                      {{ section.classRoomName || '-' }}
+
+                    </span>
+
+          </td>
+
+
+          <!-- SECTION -->
+
+          <td>
+
+                    <span class="primary-text">
+
+                      {{ section.name }}
+
+                    </span>
+
+          </td>
+
+
+          <!-- CODE -->
+
+          <td>
+
+            @if (section.code) {
+
+            <span class="code">
+
+                        {{ section.code }}
+
+                      </span>
+
+            } @else {
+
+            <span>
+                        -
+                      </span>
+
+            }
+
+          </td>
+
+
+          <!-- CAPACITY -->
+
+          <td>
+
+            {{ section.capacity ?? '-' }}
+
+          </td>
+
+
+          <!-- STATUS -->
+
+          <td>
+
+            @if (section.active) {
+
+            <span class="status active">
+                        Active
+                      </span>
+
+            } @else {
+
+            <span class="status inactive">
+                        Inactive
+                      </span>
+
+            }
+
+          </td>
+
+
+          <!-- ACTIONS -->
+
+          <td class="actions-column">
+
+            <div class="actions">
+
+
+              <!-- VIEW -->
+
+              <button
+                type="button"
+                class="icon-button"
+                title="View"
+                (click)="viewSection(section)">
+
+                <mat-icon>
+                  visibility
+                </mat-icon>
+
+              </button>
+
+
+              <!-- EDIT -->
+
+              <button
+                type="button"
+                class="icon-button"
+                title="Edit"
+                (click)="editSection(section)">
+
+                <mat-icon>
+                  edit
+                </mat-icon>
+
+              </button>
+
+
+              <!-- ACTIVATE / DEACTIVATE -->
+
+              @if (section.active) {
+
+              <button
+                type="button"
+                class="icon-button warning"
+                title="Deactivate"
+                (click)="toggleStatus(section)">
+
+                <mat-icon>
+                  toggle_off
+                </mat-icon>
+
+              </button>
+
+              } @else {
+
+              <button
+                type="button"
+                class="icon-button success"
+                title="Activate"
+                (click)="toggleStatus(section)">
+
+                <mat-icon>
+                  toggle_on
+                </mat-icon>
+
+              </button>
+
+              }
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- ======================================================
+         PAGINATION
+         ====================================================== -->
+
+    <div class="pagination-container">
+
+      <div class="pagination-info">
+
+        Showing
+        {{ displayedStartIndex }}
+        -
+        {{ displayedEndIndex }}
+        of
+        {{ filteredSections.length }}
+        sections
+
+      </div>
+
+
+      <div class="pagination-controls">
+
+
+        <!-- PREVIOUS -->
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="currentPage === 1"
+          (click)="previousPage()"
+          title="Previous page">
+
+          <mat-icon>
+            chevron_left
+          </mat-icon>
+
+        </button>
+
+
+        <!-- PAGE NUMBERS -->
+
+        @for (
+        page of pageNumbers;
+        track page
+        ) {
+
+        <button
+          type="button"
+          class="pagination-number"
+          [class.active]="page === currentPage"
+          (click)="goToPage(page)">
+
+          {{ page }}
+
+        </button>
+
+        }
+
+
+        <!-- NEXT -->
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="currentPage === totalPages"
+          (click)="nextPage()"
+          title="Next page">
+
+          <mat-icon>
+            chevron_right
+          </mat-icon>
+
+        </button>
+
+      </div>
+
+    </div>
+
+    } @else {
+
+    <!-- ======================================================
+         EMPTY STATE
+         ====================================================== -->
+
+    <div class="empty-state">
+
+      <mat-icon>
+        view_list
+      </mat-icon>
+
+      <h3>
+        No sections found
+      </h3>
+
+      @if (searchText || statusFilter !== 'ALL') {
+
+      <p>
+        No sections match your current filters.
+      </p>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="refresh()">
+
+        <mat-icon>
+          refresh
+        </mat-icon>
+
+        Clear Filters
+
+      </button>
+
+      } @else {
+
+      <p>
+        No sections have been created yet.
+      </p>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="createSection()">
+
+        <mat-icon>
+          add
+        </mat-icon>
+
+        Add Section
+
+      </button>
+
+      }
+
+    </div>
+
+    }
+
+  </div>
+
+  }
+
+</div>

@@ -1,0 +1,390 @@
+<div class="page-container">
+
+  <!-- HEADER -->
+
+  <div class="page-header">
+
+    <div class="header-left">
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="cancel()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+      </button>
+
+      <div>
+
+        <div class="breadcrumb">
+
+          <span>Academics</span>
+
+          <mat-icon>
+            chevron_right
+          </mat-icon>
+
+          <span>Curriculums</span>
+
+          <mat-icon>
+            chevron_right
+          </mat-icon>
+
+          <span>
+            {{ editing ? 'Edit' : 'Create' }}
+          </span>
+
+        </div>
+
+        <h1>
+          {{ editing
+          ? 'Edit Curriculum'
+          : 'Create Curriculum'
+          }}
+        </h1>
+
+        <p>
+          {{
+          editing
+          ? 'Update curriculum information.'
+          : 'Create a new academic curriculum.'
+          }}
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ERROR -->
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+
+    <mat-icon>
+      error
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- SUCCESS -->
+
+  @if (successMessage) {
+
+  <div class="alert success">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    <span>
+        {{ successMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- LOADING -->
+
+  @if (loading) {
+
+  <div class="loading-card">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <span>
+        Loading curriculum...
+      </span>
+
+  </div>
+
+  }
+
+
+  @if (!loading) {
+
+  <div class="card">
+
+    <div class="card-header">
+
+      <div>
+
+        <h2>
+          Curriculum Information
+        </h2>
+
+        <p>
+          Enter the basic curriculum details.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <form
+      class="form"
+      (ngSubmit)="save()">
+
+
+      <!-- SESSION -->
+
+      <div class="form-group">
+
+        <label for="academicSessionId">
+
+          Academic Session
+
+          <span class="required">
+              *
+            </span>
+
+        </label>
+
+        <select
+          id="academicSessionId"
+          name="academicSessionId"
+          [(ngModel)]="form.academicSessionId"
+          required>
+
+          <option
+            [ngValue]="0">
+
+            Select Academic Session
+
+          </option>
+
+          @for (
+          session of academicSessions;
+          track session.id
+          ) {
+
+          <option
+            [ngValue]="session.id">
+
+            {{ session.name }}
+
+          </option>
+
+          }
+
+        </select>
+
+      </div>
+
+
+      <!-- CLASS -->
+
+      <div class="form-group">
+
+        <label for="classRoomId">
+
+          Class
+
+          <span class="required">
+              *
+            </span>
+
+        </label>
+
+        <select
+          id="classRoomId"
+          name="classRoomId"
+          [(ngModel)]="form.classRoomId"
+          required>
+
+          <option
+            [ngValue]="0">
+
+            Select Class
+
+          </option>
+
+          @for (
+          classRoom of classRooms;
+          track classRoom.id
+          ) {
+
+          <option
+            [ngValue]="classRoom.id">
+
+            {{ classRoom.name }}
+
+            @if (classRoom.code) {
+            ({{ classRoom.code }})
+            }
+
+          </option>
+
+          }
+
+        </select>
+
+      </div>
+
+
+      <!-- NAME -->
+
+      <div class="form-group">
+
+        <label for="name">
+
+          Curriculum Name
+
+          <span class="required">
+              *
+            </span>
+
+        </label>
+
+        <input
+          id="name"
+          name="name"
+          type="text"
+          maxlength="150"
+          [(ngModel)]="form.name"
+          placeholder="Enter curriculum name"
+          required />
+
+      </div>
+
+
+      <!-- CODE -->
+
+      <div class="form-group">
+
+        <label for="code">
+
+          Curriculum Code
+
+          <span class="required">
+              *
+            </span>
+
+        </label>
+
+        <input
+          id="code"
+          name="code"
+          type="text"
+          maxlength="50"
+          [(ngModel)]="form.code"
+          placeholder="Enter curriculum code"
+          required />
+
+      </div>
+
+
+      <!-- DESCRIPTION -->
+
+      <div class="form-group full-width">
+
+        <label for="description">
+          Description
+        </label>
+
+        <textarea
+          id="description"
+          name="description"
+          rows="4"
+          maxlength="500"
+          [(ngModel)]="form.description"
+          placeholder="Enter curriculum description">
+          </textarea>
+
+      </div>
+
+
+      <!-- ACTIVE -->
+
+      <div class="form-group">
+
+        <label class="checkbox-label">
+
+          <input
+            type="checkbox"
+            name="active"
+            [(ngModel)]="form.active" />
+
+          <span>
+              Active
+            </span>
+
+        </label>
+
+      </div>
+
+
+      <!-- ACTIONS -->
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="btn-secondary"
+          [disabled]="saving"
+          (click)="cancel()">
+
+          <mat-icon>
+            close
+          </mat-icon>
+
+          Cancel
+
+        </button>
+
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="saving">
+
+          @if (saving) {
+
+          <mat-icon class="loading-icon">
+            sync
+          </mat-icon>
+
+          Saving...
+
+          } @else {
+
+          <mat-icon>
+            save
+          </mat-icon>
+
+          {{ editing
+          ? 'Update Curriculum'
+          : 'Create Curriculum'
+          }}
+
+          }
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  }
+
+</div>

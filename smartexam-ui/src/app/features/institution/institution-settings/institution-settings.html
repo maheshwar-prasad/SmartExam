@@ -1,0 +1,47 @@
+<div class="page-container">
+
+  <div class="page-header">
+
+    <div>
+      <h1>Institution Settings</h1>
+
+      <p>
+        Manage your institute information, logo and status.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Loading -->
+  <div
+    class="loading-container"
+    *ngIf="loading">
+
+    <div class="spinner"></div>
+
+    <p>Loading institution settings...</p>
+
+  </div>
+
+  <!-- Edit Page -->
+  <app-institution-setting-form
+    *ngIf="!loading && isEditing"
+    [institutionSettings]="institutionSettings"
+    [loading]="loading"
+    [saving]="saving"
+    (save)="onSave($event)"
+    (cancel)="onCancel()">
+  </app-institution-setting-form>
+
+  <!-- View Page -->
+  <app-institution-setting-view
+    *ngIf="!loading && !isEditing && institutionSettings"
+    [settings]="institutionSettings"
+    [isSaving]="saving"
+    (edit)="onEdit()"
+    (activate)="onActivate()"
+    (deactivate)="onDeactivate()"
+    (deleteInstitution)="onDelete()">
+  </app-institution-setting-view>
+
+</div>

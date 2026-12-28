@@ -1,0 +1,390 @@
+<div class="form-page">
+
+  <div class="page-header">
+
+    <div>
+      <h1>
+        {{ isEditMode ? 'Edit Institution Settings' : 'Create Institution Settings' }}
+      </h1>
+
+      <p>
+        Manage institute information, logo and status.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="onCancel()">
+
+      ← Back
+
+    </button>
+
+  </div>
+
+  <form
+    class="institution-form"
+    [formGroup]="form"
+    (ngSubmit)="submit()">
+
+    <!-- Institution Information -->
+
+    <section class="form-section">
+
+      <div class="section-title">
+        <h2>Institution Information</h2>
+        <p>Basic information about your institute.</p>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-field">
+
+          <label for="institutionName">
+            Institution Name <span>*</span>
+          </label>
+
+          <input
+            id="institutionName"
+            type="text"
+            formControlName="institutionName"
+            placeholder="Enter institution name" />
+
+          <small
+            class="error"
+            *ngIf="
+              form.controls.institutionName.touched &&
+              form.controls.institutionName.invalid
+            ">
+
+            Institution name is required.
+
+          </small>
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="institutionCode">
+            Institution Code <span>*</span>
+          </label>
+
+          <input
+            id="institutionCode"
+            type="text"
+            formControlName="institutionCode"
+            placeholder="Example: DIT001" />
+
+          <small
+            class="error"
+            *ngIf="
+              form.controls.institutionCode.touched &&
+              form.controls.institutionCode.invalid
+            ">
+
+            Institution code is required.
+
+          </small>
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="email">
+            Email <span>*</span>
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="admin@institute.com" />
+
+          <small
+            class="error"
+            *ngIf="
+              form.controls.email.touched &&
+              form.controls.email.invalid
+            ">
+
+            Please enter a valid email.
+
+          </small>
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="phone">
+            Phone <span>*</span>
+          </label>
+
+          <input
+            id="phone"
+            type="text"
+            maxlength="10"
+            formControlName="phone"
+            placeholder="9876543210" />
+
+          <small
+            class="error"
+            *ngIf="
+              form.controls.phone.touched &&
+              form.controls.phone.invalid
+            ">
+
+            Enter a valid 10-digit phone number.
+
+          </small>
+
+        </div>
+
+        <div class="form-field full-width">
+
+          <label for="website">
+            Website
+          </label>
+
+          <input
+            id="website"
+            type="text"
+            formControlName="website"
+            placeholder="https://dit.com" />
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Address Information -->
+
+    <section class="form-section">
+
+      <div class="section-title">
+        <h2>Address Information</h2>
+        <p>Location details of your institute.</p>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-field full-width">
+
+          <label for="address">
+            Address <span>*</span>
+          </label>
+
+          <textarea
+            id="address"
+            rows="3"
+            formControlName="address"
+            placeholder="Enter complete address">
+          </textarea>
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="city">
+            City <span>*</span>
+          </label>
+
+          <input
+            id="city"
+            type="text"
+            formControlName="city"
+            placeholder="Dehradun" />
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="state">
+            State <span>*</span>
+          </label>
+
+          <input
+            id="state"
+            type="text"
+            formControlName="state"
+            placeholder="Uttaranchal" />
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="country">
+            Country <span>*</span>
+          </label>
+
+          <input
+            id="country"
+            type="text"
+            formControlName="country"
+            placeholder="India" />
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="postalCode">
+            Postal Code <span>*</span>
+          </label>
+
+          <input
+            id="postalCode"
+            type="text"
+            maxlength="6"
+            formControlName="postalCode"
+            placeholder="110001" />
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Logo Information -->
+
+    <section class="form-section">
+
+      <div class="section-title">
+        <h2>Institution Logo</h2>
+        <p>Upload or replace your institute logo.</p>
+      </div>
+
+      <div class="logo-upload-container">
+
+        <div class="logo-preview">
+
+          <img
+            *ngIf="logoPreviewUrl"
+            [src]="logoPreviewUrl"
+            alt="Institution logo preview" />
+
+          <div
+            class="logo-placeholder"
+            *ngIf="!logoPreviewUrl">
+
+            <span>🏫</span>
+            <p>No logo selected</p>
+
+          </div>
+
+        </div>
+
+        <div class="logo-actions">
+
+          <label
+            for="logoInput"
+            class="btn btn-primary">
+
+            {{ logoSelected ? 'Choose Another Logo' : 'Upload Logo' }}
+
+          </label>
+
+          <input
+            #logoInput
+            id="logoInput"
+            type="file"
+            accept="image/png,image/jpeg,image/jpg,image/webp"
+            hidden
+            (change)="onLogoSelected($event)" />
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            *ngIf="logoSelected"
+            (click)="resetLogo()">
+
+            Reset Logo
+
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-danger-outline"
+            *ngIf="logoPreviewUrl"
+            (click)="removeLogo()">
+
+            Remove Logo
+
+          </button>
+
+          <p class="help-text">
+            Supported formats: JPG, JPEG, PNG and WEBP.
+            Maximum size: 2 MB.
+          </p>
+
+          <p
+            class="selected-file"
+            *ngIf="selectedLogoFile">
+
+            Selected file:
+            <strong>{{ selectedLogoFile.name }}</strong>
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Status -->
+
+    <section class="form-section">
+
+      <div class="section-title">
+        <h2>Institute Status</h2>
+        <p>Activate or deactivate this institute.</p>
+      </div>
+
+      <label class="switch-row">
+
+        <input
+          type="checkbox"
+          formControlName="active" />
+
+        <span>
+          Active Institution
+        </span>
+
+      </label>
+
+    </section>
+
+    <!-- Form Actions -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="onCancel()">
+
+        Cancel
+
+      </button>
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="saving">
+
+        <span *ngIf="!saving">
+          {{ isEditMode ? 'Update Institution' : 'Create Institution' }}
+        </span>
+
+        <span *ngIf="saving">
+          Saving...
+        </span>
+
+      </button>
+
+    </div>
+
+  </form>
+
+</div>

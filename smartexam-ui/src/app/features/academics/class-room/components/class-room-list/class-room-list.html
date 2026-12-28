@@ -1,0 +1,439 @@
+<div class="page-container">
+
+  <!-- =====================================================
+       HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        Academics
+        <mat-icon>chevron_right</mat-icon>
+        Classes
+      </div>
+
+      <h1>Classes</h1>
+
+      <p>
+        Manage academic classes for your organization.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="createClassRoom()"
+    >
+      <mat-icon>add</mat-icon>
+      Add Class
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+
+    <mat-icon>error_outline</mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       TOOLBAR
+       ===================================================== -->
+
+  <div class="toolbar">
+
+    <div class="search-box">
+
+      <mat-icon>search</mat-icon>
+
+      <input
+        type="text"
+        placeholder="Search by class, code or session..."
+        [(ngModel)]="searchText"
+        (ngModelChange)="applyFilters()"
+      />
+
+    </div>
+
+
+    <select
+      [(ngModel)]="statusFilter"
+      (ngModelChange)="applyFilters()"
+      class="status-filter"
+    >
+
+      <option value="ALL">
+        All Status
+      </option>
+
+      <option value="ACTIVE">
+        Active
+      </option>
+
+      <option value="INACTIVE">
+        Inactive
+      </option>
+
+    </select>
+
+
+    <!-- Refresh -->
+    <button
+      type="button"
+      class="refresh-btn"
+      title="Refresh"
+      aria-label="Refresh subjects"
+      (click)="refresh()">
+
+      <mat-icon>
+        refresh
+      </mat-icon>
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-state">
+
+    <mat-icon class="spin">
+      refresh
+    </mat-icon>
+
+    <span>
+        Loading classes...
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       TABLE
+       ===================================================== -->
+
+  @if (!loading && displayedClassRooms.length > 0) {
+
+  <div class="table-card">
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>#</th>
+
+          <th>Class</th>
+
+          <th>Code</th>
+
+          <th>Academic Session</th>
+
+          <th>Capacity</th>
+
+          <th>Status</th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        @for (
+        classRoom of displayedClassRooms;
+        track classRoom.id;
+        let i = $index
+        ) {
+
+        <tr>
+
+          <td>
+            {{
+            ((currentPage - 1) * pageSize)
+            + i + 1
+            }}
+          </td>
+
+          <td>
+
+            <div class="name-cell">
+
+              <div class="class-icon">
+                <mat-icon>
+                  school
+                </mat-icon>
+              </div>
+
+              <div>
+
+                <div class="primary-text">
+                  {{ classRoom.name }}
+                </div>
+
+                @if (classRoom.description) {
+
+                <div class="secondary-text">
+                  {{ classRoom.description }}
+                </div>
+
+                }
+
+              </div>
+
+            </div>
+
+          </td>
+
+          <td>
+                  <span class="code-badge">
+                    {{ classRoom.code }}
+                  </span>
+          </td>
+
+          <td>
+            {{
+            classRoom.academicSessionName
+            || '—'
+            }}
+          </td>
+
+          <td>
+            {{
+            classRoom.capacity ?? '—'
+            }}
+          </td>
+
+          <td>
+
+                  <span
+                    class="status-badge"
+                    [class.active]="classRoom.active"
+                    [class.inactive]="!classRoom.active"
+                  >
+
+                    {{
+                      classRoom.active
+                        ? 'Active'
+                        : 'Inactive'
+                    }}
+
+                  </span>
+
+          </td>
+
+          <td>
+
+            <div class="action-buttons">
+
+              <button
+                type="button"
+                class="icon-button"
+                title="View"
+                (click)="viewClassRoom(classRoom.id)"
+              >
+                <mat-icon>
+                  visibility
+                </mat-icon>
+              </button>
+
+              <button
+                type="button"
+                class="icon-button"
+                title="Edit"
+                (click)="editClassRoom(classRoom.id)"
+              >
+                <mat-icon>
+                  edit
+                </mat-icon>
+              </button>
+
+              <button
+                type="button"
+                class="icon-button"
+                [title]="
+                        classRoom.active
+                          ? 'Deactivate'
+                          : 'Activate'
+                      "
+                (click)="toggleStatus(classRoom)"
+              >
+
+                <mat-icon>
+                  {{
+                  classRoom.active
+                  ? 'toggle_on'
+                  : 'toggle_off'
+                  }}
+                </mat-icon>
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- =================================================
+         PAGINATION
+         ================================================= -->
+
+    <div class="pagination">
+
+      <div class="pagination-info">
+
+        Showing
+        {{
+        filteredClassRooms.length === 0
+        ? 0
+        : ((currentPage - 1) * pageSize) + 1
+        }}
+        -
+        {{ displayedEndIndex }}
+
+        of
+        {{ filteredClassRooms.length }}
+
+      </div>
+
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="currentPage === 1"
+          (click)="previousPage()"
+        >
+          <mat-icon>
+            chevron_left
+          </mat-icon>
+        </button>
+
+
+        @for (
+        page of pageNumbers;
+        track page
+        ) {
+
+        <button
+          type="button"
+          class="page-button"
+          [class.current]="page === currentPage"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+
+        }
+
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="currentPage === totalPages"
+          (click)="nextPage()"
+        >
+          <mat-icon>
+            chevron_right
+          </mat-icon>
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       EMPTY
+       ===================================================== -->
+
+  @if (
+  !loading &&
+  displayedClassRooms.length === 0
+  ) {
+
+  <div class="empty-state">
+
+    <div class="empty-icon">
+
+      <mat-icon>
+        school
+      </mat-icon>
+
+    </div>
+
+    <h2>
+      No classes found
+    </h2>
+
+    <p>
+      {{
+      searchText
+      ? 'Try changing your search criteria.'
+      : 'Create your first class to get started.'
+      }}
+    </p>
+
+    @if (!searchText) {
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="createClassRoom()"
+    >
+      <mat-icon>
+        add
+      </mat-icon>
+      Add Class
+    </button>
+
+    }
+
+  </div>
+
+  }
+
+</div>

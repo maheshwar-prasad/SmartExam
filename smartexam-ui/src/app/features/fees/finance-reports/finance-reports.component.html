@@ -1,0 +1,46 @@
+<section class="finance-page">
+  <header class="page-header">
+    <div><h1>Finance Reports</h1><p>Review collections, refunds and outstanding fee balances.</p></div>
+    <button class="btn btn-outline" type="button" (click)="exportCsv()" [disabled]="!report">Export CSV</button>
+  </header>
+
+  <div class="filter-panel">
+    <label>From date<input type="date" [(ngModel)]="fromDate" /></label>
+    <label>To date<input type="date" [(ngModel)]="toDate" /></label>
+    <div class="filter-actions"><button class="btn btn-primary" (click)="loadReport()" [disabled]="loading">{{ loading ? 'Loading...' : 'Apply' }}</button><button class="btn btn-light" (click)="resetDates()" [disabled]="loading">Reset</button></div>
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  <div class="loading" *ngIf="loading">Loading finance report...</div>
+
+  <ng-container *ngIf="report as r">
+    <div class="report-note">Collection and refund figures use the selected date range. Outstanding dues are the current organization-wide balance.</div>
+    <div class="kpi-grid">
+      <article class="kpi"><span>Gross Collections</span><strong>{{ r.grossCollected | currency:'INR':'symbol':'1.0-2' }}</strong><small>{{ r.paymentCount }} payments</small></article>
+      <article class="kpi"><span>Processed Refunds</span><strong>{{ r.processedRefunds | currency:'INR':'symbol':'1.0-2' }}</strong><small>{{ r.processedRefundCount }} processed</small></article>
+      <article class="kpi primary"><span>Net Collections</span><strong>{{ r.netCollections | currency:'INR':'symbol':'1.0-2' }}</strong><small>Gross collections less processed refunds</small></article>
+      <article class="kpi"><span>Outstanding Dues</span><strong>{{ r.outstandingAmount | currency:'INR':'symbol':'1.0-2' }}</strong><small>Current unpaid balance</small></article>
+    </div>
+
+    <div class="section-grid">
+      <article class="panel"><h2>Current Fee Position</h2>
+        <div class="stat-row"><span>Total billed</span><strong>{{ r.totalBilled | currency:'INR':'symbol':'1.0-2' }}</strong></div>
+        <div class="stat-row"><span>Paid against dues</span><strong>{{ r.paidAgainstDues | currency:'INR':'symbol':'1.0-2' }}</strong></div>
+        <div class="stat-row"><span>Outstanding</span><strong>{{ r.outstandingAmount | currency:'INR':'symbol':'1.0-2' }}</strong></div>
+      </article>
+      <article class="panel"><h2>Collections by Payment Method</h2>
+        <div *ngIf="!r.paymentMethods.length" class="empty">No payments in this date range.</div>
+        <div class="method-row" *ngFor="let item of r.paymentMethods"><div><span>{{ item.method }}</span><strong>{{ item.amount | currency:'INR':'symbol':'1.0-2' }}</strong></div><small>{{ item.transactions }} transactions</small></div>
+      </article>
+    </div>
+
+    <article class="panel trend-panel"><h2>Monthly Collection Trend</h2>
+      <div *ngIf="!r.monthlyTrend.length" class="empty">No collection or refund activity in this date range.</div>
+      <div class="trend-row" *ngFor="let item of r.monthlyTrend">
+        <div class="month-label">{{ item.month }}</div>
+        <div class="bar-track"><div class="bar-fill" [style.width.%]="barWidth(item.grossCollected)"></div></div>
+        <div class="trend-values"><span>Gross {{ item.grossCollected | currency:'INR':'symbol':'1.0-0' }}</span><span>Refund {{ item.processedRefunds | currency:'INR':'symbol':'1.0-0' }}</span><strong>Net {{ item.netCollections | currency:'INR':'symbol':'1.0-0' }}</strong></div>
+      </div>
+    </article>
+  </ng-container>
+</section>

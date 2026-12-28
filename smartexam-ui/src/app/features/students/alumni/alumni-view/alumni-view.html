@@ -1,0 +1,675 @@
+<div class="page">
+
+  <!-- =====================================================
+       PAGE HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div class="page-header-left">
+
+      <div class="breadcrumb">
+        <span>Students</span>
+        <span class="separator">/</span>
+        <span>Alumni</span>
+        <span class="separator">/</span>
+        <strong>Details</strong>
+      </div>
+
+      <h1>Alumni Details</h1>
+
+      <p>
+        View student alumni information and career details.
+      </p>
+
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="button secondary"
+        (click)="backToList()">
+
+        <span class="button-icon">←</span>
+        Back to Alumni
+
+      </button>
+
+      @if (alumni) {
+
+      <button
+        type="button"
+        class="button primary"
+        (click)="edit()">
+
+        <span class="button-icon">✎</span>
+        Edit
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert alert-error">
+
+    <div class="alert-icon">!</div>
+
+    <div class="alert-content">
+
+      <strong>Unable to load alumni</strong>
+
+      <span>
+          {{ errorMessage }}
+        </span>
+
+    </div>
+
+    <button
+      type="button"
+      class="alert-close"
+      (click)="errorMessage = ''">
+
+      ×
+
+    </button>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       SUCCESS
+       ===================================================== -->
+
+  @if (successMessage) {
+
+  <div class="alert alert-success">
+
+    <div class="alert-icon">✓</div>
+
+    <div class="alert-content">
+
+      <strong>Success</strong>
+
+      <span>
+          {{ successMessage }}
+        </span>
+
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-card">
+
+    <div class="spinner"></div>
+
+    <span>
+        Loading alumni information...
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       ALUMNI DETAILS
+       ===================================================== -->
+
+  @if (!loading && alumni) {
+
+  <div class="content">
+
+
+    <!-- =================================================
+         PROFILE HERO
+         ================================================= -->
+
+    <section class="profile-card">
+
+      <div class="profile-main">
+
+        <div class="profile-avatar">
+
+          {{ getInitials() }}
+
+        </div>
+
+
+        <div class="profile-info">
+
+          <div class="profile-name-row">
+
+            <h2>
+              {{ alumni.studentName || 'Alumni' }}
+            </h2>
+
+            @if (isActive()) {
+
+            <span class="status active">
+                  <span class="status-dot"></span>
+                  Active
+                </span>
+
+            } @else {
+
+            <span class="status inactive">
+                  <span class="status-dot"></span>
+                  Inactive
+                </span>
+
+            }
+
+          </div>
+
+
+          <div class="profile-meta">
+
+              <span>
+                <strong>Student Code:</strong>
+                {{ alumni.studentCode || '-' }}
+              </span>
+
+            <span>
+                <strong>Admission No:</strong>
+                {{ alumni.admissionNo || '-' }}
+              </span>
+
+          </div>
+
+
+          <div class="contact-row">
+
+            @if (alumni.mobile) {
+
+            <span>
+                  <span class="contact-icon">☎</span>
+                  {{ alumni.mobile }}
+                </span>
+
+            }
+
+            @if (alumni.email) {
+
+            <span>
+                  <span class="contact-icon">✉</span>
+                  {{ alumni.email }}
+                </span>
+
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="profile-actions">
+
+        @if (isActive()) {
+
+        <button
+          type="button"
+          class="action-button danger"
+          [disabled]="actionLoading"
+          (click)="deactivate()">
+
+          @if (actionLoading) {
+          <span class="small-spinner"></span>
+          } @else {
+          <span>Deactivate</span>
+          }
+
+        </button>
+
+        } @else {
+
+        <button
+          type="button"
+          class="action-button activate"
+          [disabled]="actionLoading"
+          (click)="activate()">
+
+          @if (actionLoading) {
+          <span class="small-spinner"></span>
+          } @else {
+          <span>Activate</span>
+          }
+
+        </button>
+
+        }
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         ACADEMIC INFORMATION
+         ================================================= -->
+
+    <section class="details-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          🎓
+        </div>
+
+        <div>
+
+          <h2>Academic Information</h2>
+
+          <p>
+            Student's final academic information.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Leaving Date
+            </span>
+
+          <span class="detail-value">
+              {{ formatDate(alumni.leavingDate) }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Graduation Year
+            </span>
+
+          <span class="detail-value">
+              {{ alumni.graduationYear || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Last Class
+            </span>
+
+          <span class="detail-value">
+              {{ alumni.lastClassName || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Last Academic Session
+            </span>
+
+          <span class="detail-value">
+              {{ alumni.lastAcademicSession || '-' }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         HIGHER EDUCATION
+         ================================================= -->
+
+    <section class="details-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          📚
+        </div>
+
+        <div>
+
+          <h2>Higher Education</h2>
+
+          <p>
+            Further education details after leaving school.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="details-grid single">
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Higher Education
+            </span>
+
+          <span class="detail-value">
+              {{ alumni.higherEducation || '-' }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         CAREER INFORMATION
+         ================================================= -->
+
+    <section class="details-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          💼
+        </div>
+
+        <div>
+
+          <h2>Career Information</h2>
+
+          <p>
+            Current professional information.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Current Organization
+            </span>
+
+          <span class="detail-value">
+              {{ alumni.currentOrganization || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Current Designation
+            </span>
+
+          <span class="detail-value">
+              {{ alumni.currentDesignation || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Current City
+            </span>
+
+          <span class="detail-value">
+              {{ alumni.currentCity || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Current Country
+            </span>
+
+          <span class="detail-value">
+              {{ alumni.currentCountry || '-' }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         ADDITIONAL INFORMATION
+         ================================================= -->
+
+    <section class="details-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          📝
+        </div>
+
+        <div>
+
+          <h2>Additional Information</h2>
+
+          <p>
+            Other information associated with this alumni.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="details-grid">
+
+        <div class="detail-item full">
+
+            <span class="detail-label">
+              Remarks
+            </span>
+
+          <span class="detail-value remarks">
+              {{ alumni.remarks || 'No remarks available.' }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         RECORD INFORMATION
+         ================================================= -->
+
+    <section class="details-card record-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          ℹ
+        </div>
+
+        <div>
+
+          <h2>Record Information</h2>
+
+          <p>
+            System information for this alumni record.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Alumni ID
+            </span>
+
+          <span class="detail-value">
+              #{{ alumni.id }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Status
+            </span>
+
+          <span class="detail-value">
+
+              @if (alumni.active) {
+                Active
+              } @else {
+                Inactive
+              }
+
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Created At
+            </span>
+
+          <span class="detail-value">
+              {{ formatDate(alumni.createdAt) }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Updated At
+            </span>
+
+          <span class="detail-value">
+              {{ formatDate(alumni.updatedAt) }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         BOTTOM ACTIONS
+         ================================================= -->
+
+    <div class="bottom-actions">
+
+      <button
+        type="button"
+        class="button secondary"
+        (click)="backToList()">
+
+        ← Back to Alumni
+
+      </button>
+
+
+      <div class="bottom-actions-right">
+
+        @if (isActive()) {
+
+        <button
+          type="button"
+          class="button danger-button"
+          [disabled]="actionLoading"
+          (click)="deactivate()">
+
+          Deactivate Alumni
+
+        </button>
+
+        } @else {
+
+        <button
+          type="button"
+          class="button activate-button"
+          [disabled]="actionLoading"
+          (click)="activate()">
+
+          Activate Alumni
+
+        </button>
+
+        }
+
+
+        <button
+          type="button"
+          class="button primary"
+          (click)="edit()">
+
+          ✎ Edit Alumni
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

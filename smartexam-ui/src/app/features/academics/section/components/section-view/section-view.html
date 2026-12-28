@@ -1,0 +1,559 @@
+<div class="page-container">
+
+  <!-- =========================================================
+       HEADER
+       ========================================================= -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Academics</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>Sections</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>View</span>
+
+      </div>
+
+
+      <h1>
+        Section Details
+      </h1>
+
+
+      <p>
+        View detailed information about this section.
+      </p>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="backToList()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+        Back to Sections
+
+      </button>
+
+
+      @if (section) {
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="editSection()">
+
+        <mat-icon>
+          edit
+        </mat-icon>
+
+        Edit Section
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================================
+       ERROR
+       ========================================================= -->
+
+  @if (errorMessage) {
+
+  <div class="alert-error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =========================================================
+       LOADING
+       ========================================================= -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <p>
+      Loading section...
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- =========================================================
+       DETAILS
+       ========================================================= -->
+
+  @if (!loading && section) {
+
+  <div class="details-card">
+
+    <!-- =====================================================
+         SECTION HEADER
+         ===================================================== -->
+
+    <div class="details-header">
+
+      <div class="section-icon">
+
+        <mat-icon>
+          groups
+        </mat-icon>
+
+      </div>
+
+
+      <div class="section-heading">
+
+        <h2>
+          {{ section.name }}
+        </h2>
+
+        <div class="section-code">
+
+          {{ section.code || '-' }}
+
+        </div>
+
+      </div>
+
+
+      <div class="status-wrapper">
+
+        @if (section.active) {
+
+        <span class="status active">
+              Active
+            </span>
+
+        } @else {
+
+        <span class="status inactive">
+              Inactive
+            </span>
+
+        }
+
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         ACADEMIC INFORMATION
+         ===================================================== -->
+
+    <div class="section-block">
+
+      <div class="section-block-title">
+
+        <mat-icon>
+          school
+        </mat-icon>
+
+        <h3>
+          Academic Information
+        </h3>
+
+      </div>
+
+
+      <div class="details-grid">
+
+        <!-- Academic Session -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Academic Session
+            </span>
+
+          <span class="detail-value">
+
+              {{ section.academicSessionName || '-' }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Class -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Class
+            </span>
+
+          <span class="detail-value">
+
+              {{ section.classRoomName || '-' }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Section Name -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Section Name
+            </span>
+
+          <span class="detail-value">
+
+              {{ section.name || '-' }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Section Code -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Section Code
+            </span>
+
+          <span class="detail-value">
+
+              {{ section.code || '-' }}
+
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SECTION INFORMATION
+         ===================================================== -->
+
+    <div class="section-block">
+
+      <div class="section-block-title">
+
+        <mat-icon>
+          info
+        </mat-icon>
+
+        <h3>
+          Section Information
+        </h3>
+
+      </div>
+
+
+      <div class="details-grid">
+
+        <!-- Capacity -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Capacity
+            </span>
+
+          <span class="detail-value">
+
+              @if (
+                section.capacity !== null &&
+                section.capacity !== undefined
+              ) {
+
+                {{ section.capacity }} Students
+
+              } @else {
+
+                -
+
+              }
+
+            </span>
+
+        </div>
+
+
+        <!-- Display Order -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Display Order
+            </span>
+
+          <span class="detail-value">
+
+              {{ section.displayOrder ?? '-' }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Organization -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Organization
+            </span>
+
+          <span class="detail-value">
+
+              {{ section.organizationName || '-' }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Organization ID -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Organization ID
+            </span>
+
+          <span class="detail-value">
+
+              {{ section.organizationId }}
+
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DESCRIPTION
+         ===================================================== -->
+
+    <div class="section-block">
+
+      <div class="section-block-title">
+
+        <mat-icon>
+          description
+        </mat-icon>
+
+        <h3>
+          Description
+        </h3>
+
+      </div>
+
+
+      <div class="description-box">
+
+        @if (section.description) {
+
+        <p>
+          {{ section.description }}
+        </p>
+
+        } @else {
+
+        <p class="empty-description">
+          No description available.
+        </p>
+
+        }
+
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         AUDIT INFORMATION
+         ===================================================== -->
+
+    <div class="section-block">
+
+      <div class="section-block-title">
+
+        <mat-icon>
+          history
+        </mat-icon>
+
+        <h3>
+          Audit Information
+        </h3>
+
+      </div>
+
+
+      <div class="details-grid">
+
+        <!-- Created At -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Created At
+            </span>
+
+          <span class="detail-value">
+
+              {{ formatDate(section.createdAt) }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Updated At -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Updated At
+            </span>
+
+          <span class="detail-value">
+
+              {{ formatDate(section.updatedAt) }}
+
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         FOOTER ACTIONS
+         ===================================================== -->
+
+    <div class="details-footer">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="backToList()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+        Back to Sections
+
+      </button>
+
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="editSection()">
+
+        <mat-icon>
+          edit
+        </mat-icon>
+
+        Edit Section
+
+      </button>
+
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- =========================================================
+       EMPTY / NOT FOUND
+       ========================================================= -->
+
+  @if (
+  !loading &&
+  !section &&
+  !errorMessage
+  ) {
+
+  <div class="empty-state">
+
+    <mat-icon>
+      view_list
+    </mat-icon>
+
+    <h3>
+      Section not found
+    </h3>
+
+    <p>
+      The requested section could not be found.
+    </p>
+
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="backToList()">
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Back to Sections
+
+    </button>
+
+  </div>
+
+  }
+
+</div>

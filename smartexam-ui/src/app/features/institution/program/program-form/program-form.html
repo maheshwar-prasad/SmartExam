@@ -1,0 +1,330 @@
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        <span>Institution</span>
+        <span class="breadcrumb-separator">/</span>
+        <span>Programs</span>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">
+          {{ isEditMode ? 'Edit Program' : 'Create Program' }}
+        </span>
+      </div>
+
+      <h1 class="page-title">
+        {{ isEditMode ? 'Edit Program' : 'Create Program' }}
+      </h1>
+
+      <p class="page-subtitle">
+        {{
+        isEditMode
+        ? 'Update academic program information'
+        : 'Add a new academic program'
+        }}
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Error -->
+  @if (errorMessage) {
+  <div class="error-banner">
+    {{ errorMessage }}
+  </div>
+  }
+
+  <!-- Form Card -->
+  <div class="form-card">
+
+    @if (loading) {
+    <div class="loading-container">
+      Loading program details...
+    </div>
+    } @else {
+
+    <form
+      [formGroup]="programForm"
+      (ngSubmit)="saveProgram()"
+    >
+
+      <!-- Basic Information -->
+      <section class="form-section">
+
+        <h2 class="section-title">
+          Basic Information
+        </h2>
+
+        <div class="form-grid">
+
+          <!-- Program Name -->
+          <div class="form-group">
+
+            <label
+              class="form-label"
+              for="name"
+            >
+              Program Name
+              <span class="required">*</span>
+            </label>
+
+            <input
+              id="name"
+              type="text"
+              class="form-control"
+              formControlName="name"
+              placeholder="Enter program name"
+            />
+
+            @if (hasError('name', 'required')) {
+            <span class="form-error">
+                  Program name is required.
+                </span>
+            }
+
+            @if (hasError('name', 'minlength')) {
+            <span class="form-error">
+                  Program name must contain at least 2 characters.
+                </span>
+            }
+
+          </div>
+
+          <!-- Program Code -->
+          <div class="form-group">
+
+            <label
+              class="form-label"
+              for="code"
+            >
+              Program Code
+              <span class="required">*</span>
+            </label>
+
+            <input
+              id="code"
+              type="text"
+              class="form-control uppercase-input"
+              formControlName="code"
+              placeholder="Example: BTECH"
+            />
+
+            @if (hasError('code', 'required')) {
+            <span class="form-error">
+                  Program code is required.
+                </span>
+            }
+
+          </div>
+
+          <!-- Program Type -->
+          <div class="form-group">
+
+            <label
+              class="form-label"
+              for="programType"
+            >
+              Program Type
+              <span class="required">*</span>
+            </label>
+
+            <select
+              id="programType"
+              class="form-control"
+              formControlName="programType"
+            >
+              @for (type of programTypes; track type.value) {
+              <option [value]="type.value">
+                {{ type.label }}
+              </option>
+              }
+            </select>
+
+            @if (hasError('programType', 'required')) {
+            <span class="form-error">
+                  Program type is required.
+                </span>
+            }
+
+          </div>
+
+          <!-- Department -->
+          <div class="form-group">
+
+            <label
+              class="form-label"
+              for="departmentId"
+            >
+              Department
+            </label>
+
+            <input
+              id="departmentId"
+              type="number"
+              class="form-control"
+              formControlName="departmentId"
+              placeholder="Enter department ID"
+            />
+
+            <span class="field-hint">
+                Department dropdown can be connected later.
+              </span>
+
+          </div>
+
+          <!-- Duration -->
+          <div class="form-group">
+
+            <label
+              class="form-label"
+              for="duration"
+            >
+              Duration
+              <span class="required">*</span>
+            </label>
+
+            <input
+              id="duration"
+              type="number"
+              min="1"
+              class="form-control"
+              formControlName="duration"
+              placeholder="Enter duration"
+            />
+
+            @if (hasError('duration', 'required')) {
+            <span class="form-error">
+                  Duration is required.
+                </span>
+            }
+
+            @if (hasError('duration', 'min')) {
+            <span class="form-error">
+                  Duration must be at least 1.
+                </span>
+            }
+
+          </div>
+
+          <!-- Duration Unit -->
+          <div class="form-group">
+
+            <label
+              class="form-label"
+              for="durationUnit"
+            >
+              Duration Unit
+              <span class="required">*</span>
+            </label>
+
+            <select
+              id="durationUnit"
+              class="form-control"
+              formControlName="durationUnit"
+            >
+              @for (unit of durationUnits; track unit.value) {
+              <option [value]="unit.value">
+                {{ unit.label }}
+              </option>
+              }
+            </select>
+
+            @if (hasError('durationUnit', 'required')) {
+            <span class="form-error">
+                  Duration unit is required.
+                </span>
+            }
+
+          </div>
+
+          <!-- Description -->
+          <div class="form-group full-width">
+
+            <label
+              class="form-label"
+              for="description"
+            >
+              Description
+            </label>
+
+            <textarea
+              id="description"
+              class="form-control description-control"
+              formControlName="description"
+              placeholder="Enter program description"
+              rows="4"
+            ></textarea>
+
+            @if (hasError('description', 'maxlength')) {
+            <span class="form-error">
+                  Description cannot exceed 1000 characters.
+                </span>
+            }
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Status -->
+      @if (isEditMode) {
+      <section class="form-section status-section">
+
+        <h2 class="section-title">
+          Status
+        </h2>
+
+        <label class="toggle-wrapper">
+
+          <input
+            type="checkbox"
+            formControlName="active"
+          />
+
+          <span class="toggle-slider"></span>
+
+          <span class="toggle-label">
+                Active Program
+              </span>
+
+        </label>
+
+      </section>
+      }
+
+      <!-- Actions -->
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="btn-secondary"
+          [disabled]="saving"
+          (click)="goBack()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="saving"
+        >
+          @if (saving) {
+          Saving...
+          } @else {
+          {{ isEditMode ? 'Update Program' : 'Save Program' }}
+          }
+        </button>
+
+      </div>
+
+    </form>
+
+    }
+
+  </div>
+
+</div>

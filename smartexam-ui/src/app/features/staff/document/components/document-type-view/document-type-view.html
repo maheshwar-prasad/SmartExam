@@ -1,0 +1,376 @@
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Staff</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>Documents</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>Document Types</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>View</span>
+
+      </div>
+
+      <h1>
+        Document Type
+      </h1>
+
+      <p>
+        View staff document type details.
+      </p>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="goBack()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+        Back
+
+      </button>
+
+
+      @if (documentType) {
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="editDocumentType()">
+
+        <mat-icon>
+          edit
+        </mat-icon>
+
+        Edit
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- Loading -->
+  @if (loading) {
+
+  <div class="loading-state">
+
+    <mat-icon>
+      hourglass_empty
+    </mat-icon>
+
+    <p>
+      Loading document type...
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- Error -->
+  @else if (errorMessage) {
+
+  <div class="error-message">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- Content -->
+  @else if (documentType) {
+
+  <!-- Summary -->
+  <div class="summary-card">
+
+    <div class="summary-main">
+
+      <div class="document-icon">
+
+        <mat-icon>
+          description
+        </mat-icon>
+
+      </div>
+
+      <div>
+
+        <h2>
+          {{ documentType.name }}
+        </h2>
+
+        <p>
+          {{ documentType.code }}
+        </p>
+
+      </div>
+
+    </div>
+
+
+    @if (documentType.active) {
+
+    <span class="status-badge active">
+          Active
+        </span>
+
+    } @else {
+
+    <span class="status-badge inactive">
+          Inactive
+        </span>
+
+    }
+
+  </div>
+
+
+  <!-- Details -->
+  <div class="content-card">
+
+    <div class="card-header">
+
+      <div class="card-title">
+
+        <mat-icon>
+          description
+        </mat-icon>
+
+        <div>
+
+          <h2>
+            Document Type Information
+          </h2>
+
+          <p>
+            Basic information about this document type.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Document Type Name
+          </span>
+
+        <span class="detail-value">
+            {{ documentType.name }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Code
+          </span>
+
+        <span class="detail-value">
+
+            <span class="code-badge">
+              {{ documentType.code }}
+            </span>
+
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Organization
+          </span>
+
+        <span class="detail-value">
+            {{
+              documentType.organizationName ||
+              '—'
+            }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Organization ID
+          </span>
+
+        <span class="detail-value">
+            {{ documentType.organizationId }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item full-width">
+
+          <span class="detail-label">
+            Description
+          </span>
+
+        <span class="detail-value description">
+
+            {{
+              documentType.description ||
+              'No description provided.'
+            }}
+
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Created At
+          </span>
+
+        <span class="detail-value">
+
+            {{
+              documentType.createdAt
+                ? (
+                    documentType.createdAt
+                    | date:'dd MMM yyyy, hh:mm a'
+                  )
+                : '—'
+            }}
+
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Updated At
+          </span>
+
+        <span class="detail-value">
+
+            {{
+              documentType.updatedAt
+                ? (
+                    documentType.updatedAt
+                    | date:'dd MMM yyyy, hh:mm a'
+                  )
+                : '—'
+            }}
+
+          </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Actions -->
+  <div class="action-card">
+
+    <div>
+
+      <h3>
+        Document Type Actions
+      </h3>
+
+      <p>
+        Manage the active status of this document type.
+      </p>
+
+    </div>
+
+
+    <div class="action-buttons">
+
+      @if (documentType.active) {
+
+      <button
+        type="button"
+        class="deactivate-button"
+        (click)="deactivateDocumentType()">
+
+        <mat-icon>
+          toggle_on
+        </mat-icon>
+
+        Deactivate
+
+      </button>
+
+      } @else {
+
+      <button
+        type="button"
+        class="activate-button"
+        (click)="activateDocumentType()">
+
+        <mat-icon>
+          toggle_off
+        </mat-icon>
+
+        Activate
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

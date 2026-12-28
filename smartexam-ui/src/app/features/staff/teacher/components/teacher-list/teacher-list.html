@@ -1,0 +1,538 @@
+<div class="teacher-page">
+
+  <!-- ========================================================= -->
+  <!-- HEADER -->
+  <!-- ========================================================= -->
+
+  <div class="page-header">
+
+    <div class="header-content">
+
+      <div>
+        <h1>Teachers</h1>
+
+        <p>
+          Manage all teachers of your organization.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="createTeacher()">
+
+        <span class="btn-icon">+</span>
+
+        Add Teacher
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- FILTER BAR -->
+  <!-- ========================================================= -->
+
+  <div class="filter-card">
+
+    <div class="search-wrapper">
+
+      <div class="search-wrapper">
+
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search by employee code, name or email..."
+          [(ngModel)]="searchTerm"
+          (input)="onSearchInput()"
+        />
+
+      </div>
+
+    </div>
+
+
+    <div class="filter-group">
+
+      <label for="statusFilter">
+        Status
+      </label>
+
+      <select
+        id="statusFilter"
+        [(ngModel)]="statusFilter"
+        (change)="onStatusChange()">
+
+        <option value="ALL">
+          All
+        </option>
+
+        <option value="ACTIVE">
+          Active
+        </option>
+
+        <option value="INACTIVE">
+          Inactive
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="btn btn-secondary refresh-btn"
+      (click)="refresh()">
+
+      ↻ Refresh
+
+    </button>
+
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- ERROR -->
+  <!-- ========================================================= -->
+
+  @if (errorMessage) {
+
+  <div class="alert alert-error">
+
+      <span>
+        {{ errorMessage }}
+      </span>
+
+    <button
+      type="button"
+      (click)="loadTeachers()">
+
+      Retry
+
+    </button>
+
+  </div>
+
+  }
+
+
+  <!-- ========================================================= -->
+  <!-- LOADING -->
+  <!-- ========================================================= -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <div class="spinner"></div>
+
+    <span>
+        Loading teachers...
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- ========================================================= -->
+  <!-- TABLE -->
+  <!-- ========================================================= -->
+
+  @if (!loading && teachers.length > 0) {
+
+  <div class="table-card">
+
+
+    <!-- ===================================================== -->
+    <!-- TABLE HEADER -->
+    <!-- ===================================================== -->
+
+    <div class="table-header">
+
+      <div>
+
+        <h2>
+          Teacher Directory
+        </h2>
+
+        <span class="record-count">
+            {{ totalElements }}
+            {{ totalElements === 1 ? 'teacher' : 'teachers' }}
+          </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- TABLE -->
+    <!-- ===================================================== -->
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <!-- ================================================= -->
+        <!-- HEADER -->
+        <!-- ================================================= -->
+
+        <thead>
+
+        <tr>
+
+          <th>
+            Employee Code
+          </th>
+
+          <th>
+            Teacher Name
+          </th>
+
+          <th>
+            Gender
+          </th>
+
+          <th>
+            Qualification
+          </th>
+
+          <th>
+            Email
+          </th>
+
+          <th>
+            Mobile
+          </th>
+
+          <th>
+            Organization
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <!-- ================================================= -->
+        <!-- BODY -->
+        <!-- ================================================= -->
+
+        <tbody>
+
+        @for (teacher of teachers; track teacher.id) {
+
+        <tr>
+
+
+          <!-- ========================================= -->
+          <!-- EMPLOYEE CODE -->
+          <!-- ========================================= -->
+
+          <td>
+
+                  <span class="employee-code">
+                    {{ teacher.employeeCode }}
+                  </span>
+
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- TEACHER NAME -->
+          <!-- ========================================= -->
+
+          <td>
+
+            <div class="teacher-name-cell">
+
+
+              <!-- PHOTO -->
+              <div class="avatar">
+
+                @if (teacher.photoUrl) {
+
+                <img
+                  [src]="getPhotoUrl(teacher.photoUrl)"
+                  [alt]="getFullName(teacher)"
+                />
+
+                } @else {
+
+                <span>
+                          {{
+                            teacher.firstName?.charAt(0)
+                              || '?'
+                          }}
+                        </span>
+
+                }
+
+              </div>
+
+
+              <!-- NAME -->
+              <div class="teacher-name">
+
+                <strong>
+                  {{ getFullName(teacher) }}
+                </strong>
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- GENDER -->
+          <!-- ========================================= -->
+
+          <td>
+            {{ getGenderLabel(teacher.gender) }}
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- QUALIFICATION -->
+          <!-- ========================================= -->
+
+          <td>
+            {{ teacher.qualification || '-' }}
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- EMAIL -->
+          <!-- ========================================= -->
+
+          <td>
+            {{ teacher.email || '-' }}
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- MOBILE -->
+          <!-- ========================================= -->
+
+          <td>
+            {{ teacher.mobile || '-' }}
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- ORGANIZATION -->
+          <!-- ========================================= -->
+
+          <td>
+            {{ teacher.organizationName || '-' }}
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- STATUS -->
+          <!-- ========================================= -->
+
+          <td>
+
+                  <span
+                    class="status-badge"
+                    [class.active]="teacher.active"
+                    [class.inactive]="!teacher.active">
+
+                    {{ getStatusLabel(teacher.active) }}
+
+                  </span>
+
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- ACTIONS -->
+          <!-- ========================================= -->
+
+          <td class="actions-column">
+
+            <div class="actions">
+
+
+              <!-- ===================================== -->
+              <!-- VIEW -->
+              <!-- ===================================== -->
+
+              <button
+                type="button"
+                class="action-btn view"
+                title="View Teacher"
+                aria-label="View Teacher"
+                (click)="viewTeacher(teacher.id)">
+
+                <mat-icon>visibility</mat-icon>
+
+              </button>
+
+
+              <!-- ===================================== -->
+              <!-- EDIT -->
+              <!-- ===================================== -->
+
+              <button
+                type="button"
+                class="action-btn edit"
+                title="Edit Teacher"
+                aria-label="Edit Teacher"
+                (click)="editTeacher(teacher.id)">
+
+<!--                      <span class="material-symbols-outlined">-->
+<!--                        edit-->
+<!--                      </span>-->
+                <mat-icon>edit</mat-icon>
+
+              </button>
+
+
+              <!-- ===================================== -->
+              <!-- ACTIVATE / DEACTIVATE -->
+              <!-- ===================================== -->
+
+              <button
+                type="button"
+                [class]="teacher.active
+                        ? 'action-btn deactivate'
+                        : 'action-btn activate'"
+                [title]="teacher.active
+                        ? 'Deactivate Teacher'
+                        : 'Activate Teacher'"
+                [attr.aria-label]="teacher.active
+                        ? 'Deactivate Teacher'
+                        : 'Activate Teacher'"
+                (click)="toggleStatus(teacher)">
+                <mat-icon>
+
+
+                        {{
+                          teacher.active
+                            ? 'delete'
+                            : 'history'
+                        }}
+
+                  </mat-icon>
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- PAGINATION -->
+    <!-- ===================================================== -->
+
+    <div class="pagination">
+
+
+      <!-- PREVIOUS -->
+
+      <button
+        type="button"
+        class="pagination-btn"
+        [disabled]="currentPage === 0"
+        (click)="previousPage()">
+
+        Previous
+
+      </button>
+
+
+      <!-- PAGE -->
+
+      <span class="page-info">
+
+          Page
+          {{ currentPage + 1 }}
+          of
+          {{ totalPages || 1 }}
+
+        </span>
+
+
+      <!-- NEXT -->
+
+      <button
+        type="button"
+        class="pagination-btn"
+        [disabled]="
+            totalPages === 0 ||
+            currentPage >= totalPages - 1
+          "
+        (click)="nextPage()">
+
+        Next
+
+      </button>
+
+    </div>
+
+  </div>
+
+  }
+
+  <!-- ========================================================= -->
+  <!-- EMPTY STATE -->
+  <!-- ========================================================= -->
+
+  @if (!loading && teachers.length === 0 && !errorMessage) {
+
+  <div class="empty-state">
+
+    <div class="empty-icon">
+      👨‍🏫
+    </div>
+
+    <h2>
+      No teachers found
+    </h2>
+
+    <p>
+      There are no teachers matching your search criteria.
+    </p>
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="createTeacher()">
+
+      Add Teacher
+
+    </button>
+
+  </div>
+
+  }
+
+</div>

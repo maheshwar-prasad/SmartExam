@@ -1,0 +1,117 @@
+
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Attendance Details</h1>
+      <p>View student attendance information.</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="secondary-btn" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Back
+      </button>
+
+      <button
+        class="primary-btn"
+        *ngIf="attendance"
+        (click)="editAttendance()">
+        <mat-icon>edit</mat-icon>
+        Edit Attendance
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="state-card">
+    <mat-icon>refresh</mat-icon>
+    Loading attendance details...
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <section
+    class="details-card"
+    *ngIf="!loading && attendance">
+
+    <div class="details-heading">
+      <div class="student-avatar">
+        {{ (attendance.studentName || 'S').charAt(0).toUpperCase() }}
+      </div>
+
+      <div>
+        <h2>{{ attendance.studentName || 'Student' }}</h2>
+        <p>Student ID: {{ attendance.studentId }}</p>
+      </div>
+
+      <span
+        class="status-badge"
+        [ngClass]="getStatusClass(attendance.status)">
+        <span class="status-dot"></span>
+        {{ attendance.status.replace('_', ' ') }}
+      </span>
+    </div>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <label>Attendance Record ID</label>
+        <strong>{{ attendance.id }}</strong>
+      </div>
+
+      <div class="detail-item">
+        <label>Student ID</label>
+        <strong>{{ attendance.studentId }}</strong>
+      </div>
+
+      <div class="detail-item">
+        <label>Enrollment ID</label>
+        <strong>{{ attendance.studentEnrollmentId ?? '—' }}</strong>
+      </div>
+
+      <div class="detail-item">
+        <label>Attendance Date</label>
+        <strong>
+          {{ attendance.attendanceDate | date:'dd MMM yyyy' }}
+        </strong>
+      </div>
+
+      <div class="detail-item">
+        <label>Class ID</label>
+        <strong>{{ attendance.classRoomId ?? '—' }}</strong>
+      </div>
+
+      <div class="detail-item">
+        <label>Section ID</label>
+        <strong>{{ attendance.sectionId ?? '—' }}</strong>
+      </div>
+
+      <div class="detail-item full-width">
+        <label>Remarks</label>
+        <p>{{ attendance.remarks || 'No remarks provided.' }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Created At</label>
+        <strong>
+          {{ attendance.createdAt
+          ? (attendance.createdAt | date:'dd MMM yyyy, hh:mm a')
+          : '—' }}
+        </strong>
+      </div>
+
+      <div class="detail-item">
+        <label>Last Updated</label>
+        <strong>
+          {{ attendance.updatedAt
+          ? (attendance.updatedAt | date:'dd MMM yyyy, hh:mm a')
+          : '—' }}
+        </strong>
+      </div>
+
+    </div>
+  </section>
+
+</div>

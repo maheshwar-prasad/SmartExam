@@ -1,0 +1,461 @@
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        <span>Staff</span>
+        <mat-icon>chevron_right</mat-icon>
+        <span>Documents</span>
+        <mat-icon>chevron_right</mat-icon>
+        <span>Document Types</span>
+      </div>
+
+      <h1>Document Types</h1>
+
+      <p>
+        Manage staff document types for your organization.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="goToCreate()">
+
+      <mat-icon>add</mat-icon>
+
+      Add Document Type
+
+    </button>
+
+  </div>
+
+
+  <!-- Filters -->
+  <div class="filter-card">
+
+    <div class="filter-group search-group">
+
+      <label for="search">
+        Search
+      </label>
+
+      <div class="search-wrapper">
+
+        <mat-icon>
+          search
+        </mat-icon>
+
+        <input
+          id="search"
+          type="text"
+          [(ngModel)]="searchText"
+          (input)="onSearch()"
+          placeholder="Search by name, code or description"
+        />
+
+      </div>
+
+    </div>
+
+
+    <div class="filter-group">
+
+      <label for="status">
+        Status
+      </label>
+
+      <select
+        id="status"
+        [(ngModel)]="statusFilter"
+        (change)="onStatusChange()">
+
+        <option value="ALL">
+          All
+        </option>
+
+        <option value="ACTIVE">
+          Active
+        </option>
+
+        <option value="INACTIVE">
+          Inactive
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="clear-button"
+      (click)="clearFilters()">
+
+      <mat-icon>
+        filter_alt_off
+      </mat-icon>
+
+      Clear
+
+    </button>
+
+  </div>
+
+
+  <!-- Error -->
+  @if (errorMessage) {
+
+  <div class="error-message">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- Loading -->
+  @if (loading) {
+
+  <div class="loading-state">
+
+    <mat-icon>
+      hourglass_empty
+    </mat-icon>
+
+    <p>
+      Loading document types...
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- Empty -->
+  @else if (filteredDocumentTypes.length === 0) {
+
+  <div class="empty-state">
+
+    <mat-icon>
+      folder_off
+    </mat-icon>
+
+    <h3>
+      No document types found
+    </h3>
+
+    <p>
+      Try changing your search or filter.
+    </p>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="goToCreate()">
+
+      <mat-icon>
+        add
+      </mat-icon>
+
+      Add Document Type
+
+    </button>
+
+  </div>
+
+  }
+
+
+  <!-- Table -->
+  @else {
+
+  <div class="table-card">
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>
+            #
+          </th>
+
+          <th>
+            Name
+          </th>
+
+          <th>
+            Code
+          </th>
+
+          <th>
+            Description
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        documentType of filteredDocumentTypes;
+        track documentType.id;
+        let i = $index
+        ) {
+
+        <tr>
+
+          <td>
+            {{
+            page * pageSize + i + 1
+            }}
+          </td>
+
+          <td>
+
+            <div class="name-cell">
+
+              <div class="document-icon">
+
+                <mat-icon>
+                  description
+                </mat-icon>
+
+              </div>
+
+              <div>
+
+                <strong>
+                  {{ documentType.name }}
+                </strong>
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <td>
+
+                  <span class="code-badge">
+                    {{ documentType.code }}
+                  </span>
+
+          </td>
+
+
+          <td>
+
+                  <span class="description">
+
+                    {{
+                      documentType.description ||
+                      '—'
+                    }}
+
+                  </span>
+
+          </td>
+
+
+          <td>
+
+            @if (documentType.active) {
+
+            <span class="status-badge active">
+                      Active
+                    </span>
+
+            } @else {
+
+            <span class="status-badge inactive">
+                      Inactive
+                    </span>
+
+            }
+
+          </td>
+
+
+          <td class="actions-column">
+
+            <div class="actions">
+
+              <button
+                type="button"
+                class="icon-button view"
+                title="View"
+                (click)="
+                        viewDocumentType(
+                          documentType.id
+                        )
+                      ">
+
+                <mat-icon>
+                  visibility
+                </mat-icon>
+
+              </button>
+
+
+              <button
+                type="button"
+                class="icon-button edit"
+                title="Edit"
+                (click)="
+                        editDocumentType(
+                          documentType.id
+                        )
+                      ">
+
+                <mat-icon>
+                  edit
+                </mat-icon>
+
+              </button>
+
+
+              @if (documentType.active) {
+
+              <button
+                type="button"
+                class="icon-button deactivate"
+                title="Deactivate"
+                (click)="
+                          deactivateDocumentType(
+                            documentType
+                          )
+                        ">
+
+                <mat-icon>
+                  toggle_on
+                </mat-icon>
+
+              </button>
+
+              } @else {
+
+              <button
+                type="button"
+                class="icon-button activate"
+                title="Activate"
+                (click)="
+                          activateDocumentType(
+                            documentType
+                          )
+                        ">
+
+                <mat-icon>
+                  toggle_off
+                </mat-icon>
+
+              </button>
+
+              }
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- Pagination -->
+    <div class="pagination">
+
+      <div class="pagination-info">
+
+        Showing
+        <strong>
+          {{ displayedStartIndex }}
+        </strong>
+        -
+        <strong>
+          {{ displayedEndIndex }}
+        </strong>
+        of
+        <strong>
+          {{ totalElements }}
+        </strong>
+
+      </div>
+
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="!canGoPrevious"
+          (click)="previousPage()">
+
+          <mat-icon>
+            chevron_left
+          </mat-icon>
+
+        </button>
+
+
+        <span class="page-number">
+
+            Page
+            {{ page + 1 }}
+            of
+            {{ totalPages }}
+
+          </span>
+
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="!canGoNext"
+          (click)="nextPage()">
+
+          <mat-icon>
+            chevron_right
+          </mat-icon>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

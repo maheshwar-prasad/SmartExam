@@ -1,0 +1,433 @@
+<div class="page-container">
+
+  <!-- ================= PAGE HEADER ================= -->
+  <div class="page-header">
+    <div>
+      <h1>
+        {{ isEditMode ? 'Edit Student Attendance' : 'Mark Student Attendance' }}
+      </h1>
+      <p>Manage and track student attendance.</p>
+    </div>
+
+    <button
+      type="button"
+      class="secondary-btn"
+      (click)="cancel()">
+
+      <mat-icon>arrow_back</mat-icon>
+      Back to Attendance
+    </button>
+  </div>
+
+  <!-- ================= ERROR MESSAGE ================= -->
+  <div *ngIf="errorMessage" class="error-message">
+    <mat-icon>error_outline</mat-icon>
+    {{ errorMessage }}
+  </div>
+
+  <!-- ================= LOADING ================= -->
+  <section class="form-card" *ngIf="!loading; else loadingTemplate">
+
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+
+      <div class="form-grid">
+
+        <!-- ================= STUDENT SEARCH ================= -->
+        <div class="form-field">
+          <label for="studentSearch">
+            Search Student <span class="required">*</span>
+          </label>
+
+          <input
+            id="studentSearch"
+            type="text"
+            [(ngModel)]="studentSearch"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Search by student name, ID or code"
+            [disabled]="isEditMode || studentsLoading"
+            autocomplete="off">
+
+          <small class="field-hint" *ngIf="studentsLoading">
+            Loading students...
+          </small>
+        </div>
+
+        <!-- ================= SELECT STUDENT ================= -->
+        <div class="form-field">
+          <label for="studentId">
+            Select Student <span class="required">*</span>
+          </label>
+
+          <select
+            id="studentId"
+            formControlName="studentId">
+
+            <option [ngValue]="null">Select a student</option>
+
+            <option
+              *ngFor="let student of filteredStudents"
+              [ngValue]="student.id">
+
+              {{ student.firstName }} {{ student.lastName }}
+              — ID: {{ student.id }}
+
+            </option>
+          </select>
+
+          <small
+            class="field-error"
+            *ngIf="form.controls.studentId.touched &&
+                   form.controls.studentId.invalid">
+
+            Please select a student.
+
+          </small>
+        </div>
+
+        <!-- ================= STUDENT INFORMATION ================= -->
+        <div
+          class="form-field full-width"
+          *ngIf="selectedStudent">
+
+          <div class="selected-student">
+
+            <div>
+              <span>Student Name</span>
+              <strong>
+                {{ selectedStudent.firstName }}
+                {{ selectedStudent.lastName }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Student ID</span>
+              <strong>{{ selectedStudent.id }}</strong>
+            </div>
+
+            <div>
+              <span>Student Code</span>
+              <strong>
+                {{ selectedStudent.studentCode || '—' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Admission Number</span>
+              <strong>
+                {{ selectedStudent.admissionNo || '—' }}
+              </strong>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================= STUDENT ENROLLMENT ================= -->
+        <div class="form-field full-width">
+
+          <label for="studentEnrollmentId">
+            Student Enrollment <span class="required">*</span>
+          </label>
+
+          <select
+            id="studentEnrollmentId"
+            formControlName="studentEnrollmentId"
+            [disabled]="enrollmentsLoading || !selectedStudent">
+
+            <option [ngValue]="null">
+              Select student enrollment
+            </option>
+
+            <option
+              *ngFor="let enrollment of enrollments"
+              [ngValue]="enrollment.id">
+
+              {{ enrollment.classRoomName }}
+              — {{ enrollment.sectionName }}
+              — {{ enrollment.academicSessionName }}
+              — Roll No: {{ enrollment.rollNo || '—' }}
+
+            </option>
+          </select>
+
+          <small class="field-hint" *ngIf="enrollmentsLoading">
+            Loading student enrollments...
+          </small>
+
+          <small
+            class="field-error"
+            *ngIf="!enrollmentsLoading &&
+                   selectedStudent &&
+                   enrollments.length === 0">
+
+            No active enrollment found for this student.
+
+          </small>
+
+          <small
+            class="field-error"
+            *ngIf="form.controls.studentEnrollmentId.touched &&
+                   form.controls.studentEnrollmentId.invalid">
+
+            Please select a valid student enrollment.
+
+          </small>
+
+        </div>
+
+        <!-- ================= ENROLLMENT DETAILS ================= -->
+        <div
+          class="form-field full-width"
+          *ngIf="selectedEnrollment">
+
+          <div class="selected-student">
+
+            <div>
+              <span>Class</span>
+              <strong>
+                {{ selectedEnrollment.classRoomName || '—' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Section</span>
+              <strong>
+                {{ selectedEnrollment.sectionName || '—' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Academic Session</span>
+              <strong>
+                {{ selectedEnrollment.academicSessionName || '—' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Roll Number</span>
+              <strong>
+                {{ selectedEnrollment.rollNo || '—' }}
+              </strong>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================= TEACHER SUBJECT ASSIGNMENT ================= -->
+        <div class="form-field full-width">
+
+          <label for="teacherSubjectAssignmentId">
+            Teacher Subject Assignment <span class="required">*</span>
+          </label>
+
+          <select
+            id="teacherSubjectAssignmentId"
+            formControlName="teacherSubjectAssignmentId"
+            [disabled]="assignmentsLoading || !selectedEnrollment">
+
+            <option [ngValue]="null">
+              Select teacher-subject assignment
+            </option>
+
+            <option
+              *ngFor="let assignment of assignments"
+              [ngValue]="assignment.id">
+
+              {{ assignment.teacherName || 'Teacher' }}
+              — {{ assignment.subjectName || 'Subject' }}
+              — {{ assignment.classRoomName || 'Class' }}
+              — {{ assignment.sectionName || 'Section' }}
+
+            </option>
+          </select>
+
+          <small class="field-hint" *ngIf="assignmentsLoading">
+            Loading teacher-subject assignments...
+          </small>
+
+          <small
+            class="field-error"
+            *ngIf="!assignmentsLoading &&
+                   selectedEnrollment &&
+                   assignments.length === 0">
+
+            No active teacher-subject assignment found for this class and section.
+
+          </small>
+
+          <small
+            class="field-error"
+            *ngIf="form.controls.teacherSubjectAssignmentId.touched &&
+                   form.controls.teacherSubjectAssignmentId.invalid">
+
+            Please select a valid teacher-subject assignment.
+
+          </small>
+
+        </div>
+
+        <!-- ================= ASSIGNMENT DETAILS ================= -->
+        <div
+          class="form-field full-width"
+          *ngIf="selectedAssignment">
+
+          <div class="selected-student">
+
+            <div>
+              <span>Teacher</span>
+              <strong>
+                {{ selectedAssignment.teacherName || '—' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Subject</span>
+              <strong>
+                {{ selectedAssignment.subjectName || '—' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Class</span>
+              <strong>
+                {{ selectedAssignment.classRoomName || '—' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Section</span>
+              <strong>
+                {{ selectedAssignment.sectionName || '—' }}
+              </strong>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================= ATTENDANCE DATE ================= -->
+        <div class="form-field">
+
+          <label for="attendanceDate">
+            Attendance Date <span class="required">*</span>
+          </label>
+
+          <input
+            id="attendanceDate"
+            type="date"
+            formControlName="attendanceDate">
+
+          <small
+            class="field-error"
+            *ngIf="form.controls.attendanceDate.touched &&
+                   form.controls.attendanceDate.invalid">
+
+            Attendance date is required.
+
+          </small>
+
+        </div>
+
+        <!-- ================= ATTENDANCE STATUS ================= -->
+        <div class="form-field">
+
+          <label for="status">
+            Attendance Status <span class="required">*</span>
+          </label>
+
+          <select
+            id="status"
+            formControlName="status">
+
+            <option
+              *ngFor="let status of statuses"
+              [value]="status">
+
+              {{ status.replace('_', ' ') }}
+
+            </option>
+
+          </select>
+
+          <small
+            class="field-error"
+            *ngIf="form.controls.status.touched &&
+                   form.controls.status.invalid">
+
+            Please select an attendance status.
+
+          </small>
+
+        </div>
+
+        <!-- ================= REMARKS ================= -->
+        <div class="form-field full-width">
+
+          <label for="remarks">
+            Remarks
+          </label>
+
+          <textarea
+            id="remarks"
+            formControlName="remarks"
+            rows="4"
+            maxlength="500"
+            placeholder="Enter remarks, if any">
+          </textarea>
+
+          <small class="field-hint">
+            Maximum 500 characters.
+          </small>
+
+        </div>
+
+      </div>
+
+      <!-- ================= FORM ACTIONS ================= -->
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="secondary-btn"
+          [disabled]="saving"
+          (click)="cancel()">
+
+          Cancel
+
+        </button>
+
+        <button
+          type="submit"
+          class="primary-btn"
+          [disabled]="
+            saving ||
+            studentsLoading ||
+            enrollmentsLoading ||
+            assignmentsLoading
+          ">
+
+          <mat-icon>save</mat-icon>
+
+          {{
+          saving
+          ? 'Saving...'
+          : (isEditMode ? 'Update Attendance' : 'Save Attendance')
+          }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <!-- ================= LOADING TEMPLATE ================= -->
+  <ng-template #loadingTemplate>
+
+    <div class="loading-state">
+      <mat-icon>hourglass_empty</mat-icon>
+      Loading attendance details...
+    </div>
+
+  </ng-template>
+
+</div>

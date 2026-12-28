@@ -1,0 +1,225 @@
+<div class="page-container">
+
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        <span>Institution</span>
+        <span>/</span>
+        <span>Programs</span>
+        <span>/</span>
+        <span class="breadcrumb-current">
+          View Program
+        </span>
+      </div>
+
+      <h1 class="page-title">
+        Program Details
+      </h1>
+
+      <p class="page-subtitle">
+        View academic program information
+      </p>
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="goBack()"
+      >
+        ← Back
+      </button>
+
+      @if (program) {
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="editProgram()"
+      >
+        ✎ Edit Program
+      </button>
+      }
+
+    </div>
+
+  </div>
+
+  @if (errorMessage) {
+  <div class="error-banner">
+    {{ errorMessage }}
+  </div>
+  }
+
+  @if (loading) {
+  <div class="details-card loading-card">
+    Loading program details...
+  </div>
+  }
+
+  @if (!loading && program) {
+
+  <div class="details-card">
+
+    <div class="card-header">
+
+      <div class="program-heading">
+
+        <div class="program-avatar">
+          {{ program.name.charAt(0).toUpperCase() }}
+        </div>
+
+        <div>
+          <h2>
+            {{ program.name }}
+          </h2>
+
+          <p>
+            {{ program.code }}
+          </p>
+        </div>
+
+      </div>
+
+      @if (program.active) {
+      <span class="status-badge active">
+            <span class="status-dot"></span>
+            Active
+          </span>
+      } @else {
+      <span class="status-badge inactive">
+            <span class="status-dot"></span>
+            Inactive
+          </span>
+      }
+
+    </div>
+
+    <div class="divider"></div>
+
+    <h3 class="section-title">
+      Basic Information
+    </h3>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+          <span class="detail-label">
+            Program Name
+          </span>
+
+        <span class="detail-value">
+            {{ program.name }}
+          </span>
+      </div>
+
+      <div class="detail-item">
+          <span class="detail-label">
+            Program Code
+          </span>
+
+        <span class="detail-value">
+            {{ program.code }}
+          </span>
+      </div>
+
+      <div class="detail-item">
+          <span class="detail-label">
+            Program Type
+          </span>
+
+        <span class="detail-value">
+            {{ getProgramTypeLabel(program.programType) }}
+          </span>
+      </div>
+
+      <div class="detail-item">
+          <span class="detail-label">
+            Organization ID
+          </span>
+
+        <span class="detail-value">
+            {{ program.organizationId }}
+          </span>
+      </div>
+
+      <div class="detail-item">
+          <span class="detail-label">
+            Department ID
+          </span>
+
+        <span class="detail-value">
+            {{ program.departmentId ?? '-' }}
+          </span>
+      </div>
+
+      <div class="detail-item">
+          <span class="detail-label">
+            Duration
+          </span>
+
+        <span class="detail-value">
+            {{ getDurationLabel() }}
+          </span>
+      </div>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <h3 class="section-title">
+      Description
+    </h3>
+
+    <div class="description-box">
+      {{ program.description || 'No description available.' }}
+    </div>
+
+    <div class="divider"></div>
+
+    <h3 class="section-title">
+      Status
+    </h3>
+
+    <div class="status-section">
+
+      @if (program.active) {
+      <span class="status-badge active">
+            <span class="status-dot"></span>
+            Active Program
+          </span>
+      } @else {
+      <span class="status-badge inactive">
+            <span class="status-dot"></span>
+            Inactive Program
+          </span>
+      }
+
+    </div>
+
+    <div class="card-footer">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="goBack()"
+      >
+        Back to Programs
+      </button>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="editProgram()"
+      >
+        ✎ Edit Program
+      </button>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

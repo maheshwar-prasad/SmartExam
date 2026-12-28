@@ -1,0 +1,178 @@
+<div class="fees-page">
+  <header class="page-header">
+    <div class="heading">
+      <div class="heading-icon"><mat-icon>account_balance_wallet</mat-icon></div>
+      <div>
+        <h1>Fee Structures</h1>
+        <p>Configure session-wise and class-wise fee amounts and collection rules.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" type="button" (click)="refresh()" [disabled]="loading">
+        <mat-icon>refresh</mat-icon> Refresh
+      </button>
+      <button class="btn btn-primary" type="button" (click)="openCreate()">
+        <mat-icon>add</mat-icon> Add Fee Structure
+      </button>
+    </div>
+  </header>
+
+  @if (successMessage) {
+    <div class="alert success"><mat-icon>check_circle</mat-icon><span>{{ successMessage }}</span><button type="button" (click)="successMessage = ''">×</button></div>
+  }
+  @if (errorMessage) {
+    <div class="alert error"><mat-icon>error_outline</mat-icon><span>{{ errorMessage }}</span><button type="button" (click)="errorMessage = ''">×</button></div>
+  }
+
+  <section class="stats">
+    <article class="stat-card"><span class="stat-icon blue"><mat-icon>receipt_long</mat-icon></span><div><small>Total Structures (this page)</small><strong>{{ structures.length }}</strong></div></article>
+    <article class="stat-card"><span class="stat-icon green"><mat-icon>verified</mat-icon></span><div><small>Active (this page)</small><strong>{{ activeCount }}</strong></div></article>
+    <article class="stat-card"><span class="stat-icon amber"><mat-icon>format_list_numbered</mat-icon></span><div><small>Total Records</small><strong>{{ totalElements }}</strong></div></article>
+  </section>
+
+  @if (showForm) {
+    <section class="form-card">
+      <div class="form-heading">
+        <div><h2>{{ editingId ? 'Edit Fee Structure' : 'Create Fee Structure' }}</h2><p>Set the fee amount, billing frequency and collection rules.</p></div>
+        <button type="button" class="icon-button" (click)="cancelForm()"><mat-icon>close</mat-icon></button>
+      </div>
+
+      @if (lookupsLoading) {
+        <div class="loading"><span class="spinner"></span> Loading form options...</div>
+      } @else {
+        <form #structureForm="ngForm" (ngSubmit)="save(structureForm)">
+          <div class="form-grid">
+            <div class="field">
+              <label>Academic Session <em>*</em></label>
+              <select name="academicSessionId" [(ngModel)]="form.academicSessionId" required>
+                <option [ngValue]="0">Select academic session</option>
+                @for (session of sessions; track session.id) { <option [ngValue]="session.id">{{ session.name }}</option> }
+              </select>
+            </div>
+            <div class="field">
+              <label>Fee Category <em>*</em></label>
+              <select name="feeCategoryId" [(ngModel)]="form.feeCategoryId" required>
+                <option [ngValue]="0">Select fee category</option>
+                @for (category of categories; track category.id) { <option [ngValue]="category.id">{{ category.name }}</option> }
+              </select>
+            </div>
+            <div class="field">
+              <label>Class <em>*</em></label>
+              <select name="classRoomId" [(ngModel)]="form.classRoomId" required>
+                <option [ngValue]="0">Select class</option>
+                @for (room of classrooms; track room.id) { <option [ngValue]="room.id">{{ room.name }}</option> }
+              </select>
+            </div>
+            <div class="field">
+              <label>Section ID <small>(optional)</small></label>
+              <input type="number" name="sectionId" [(ngModel)]="form.sectionId" min="1" placeholder="Leave blank for all sections">
+              <small>Leave blank to apply this structure to the entire class.</small>
+            </div>
+            <div class="field full">
+              <label>Fee Structure Name <em>*</em></label>
+              <input name="name" [(ngModel)]="form.name" required maxlength="150" placeholder="e.g. Class 09 Monthly Tuition Fee">
+            </div>
+            <div class="field">
+              <label>Frequency <em>*</em></label>
+              <select name="frequency" [(ngModel)]="form.frequency" required>
+                @for (frequency of frequencies; track frequency.value) { <option [ngValue]="frequency.value">{{ frequency.label }}</option> }
+              </select>
+            </div>
+            <div class="field">
+              <label>Amount (₹) <em>*</em></label>
+              <input type="number" name="amount" [(ngModel)]="form.amount" required min="0.01" step="0.01">
+            </div>
+            <div class="field">
+              <label>Due Day <em>*</em></label>
+              <input type="number" name="dueDay" [(ngModel)]="form.dueDay" required min="1" max="31">
+              <small>Day of the month on which payment is due.</small>
+            </div>
+            <div class="field">
+              <label>Grace Days</label>
+              <input type="number" name="graceDays" [(ngModel)]="form.graceDays" min="0" max="365">
+            </div>
+            <div class="field">
+              <label>Late Fee Type <em>*</em></label>
+              <select name="lateFeeType" [(ngModel)]="form.lateFeeType" required (ngModelChange)="onLateFeeTypeChange()">
+                @for (type of lateFeeTypes; track type.value) { <option [ngValue]="type.value">{{ type.label }}</option> }
+              </select>
+            </div>
+            <div class="field">
+              <label>Late Fee Value</label>
+              <input type="number" name="lateFeeValue" [(ngModel)]="form.lateFeeValue" min="0" step="0.01" [disabled]="form.lateFeeType === 'NONE'">
+              <small>{{ form.lateFeeType === 'PERCENTAGE' ? 'Percentage of the outstanding amount (maximum 100).' : form.lateFeeType === 'FIXED' ? 'Fixed amount in rupees.' : 'No late fee will be charged.' }}</small>
+            </div>
+            <div class="field">
+              <label>Effective From</label>
+              <input type="date" name="effectiveFrom" [(ngModel)]="form.effectiveFrom">
+            </div>
+            <div class="field">
+              <label>Effective To</label>
+              <input type="date" name="effectiveTo" [(ngModel)]="form.effectiveTo">
+            </div>
+            <div class="field full">
+              <label>Description</label>
+              <textarea name="description" [(ngModel)]="form.description" rows="3" maxlength="1000" placeholder="Add details about this fee structure"></textarea>
+            </div>
+          </div>
+          <div class="form-footer">
+            <button class="btn btn-outline" type="button" (click)="cancelForm()">Cancel</button>
+            <button class="btn btn-primary" type="submit" [disabled]="saving || lookupsLoading">
+              <mat-icon>{{ saving ? 'hourglass_top' : 'save' }}</mat-icon>
+              {{ saving ? 'Saving...' : (editingId ? 'Update Structure' : 'Save Structure') }}
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+  }
+
+  <section class="list-card">
+    <div class="list-heading">
+      <div><h2>Configured Fee Structures</h2><p>{{ totalElements }} fee structures configured for this organization</p></div>
+      <div class="filters">
+        <div class="search"><mat-icon>search</mat-icon><input [(ngModel)]="searchText" placeholder="Search name, category or class"></div>
+        <select [(ngModel)]="selectedStatus" aria-label="Filter by status">
+          <option value="ALL">All Status</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option>
+        </select>
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="loading"><span class="spinner"></span> Loading fee structures...</div>
+    } @else if (!filteredStructures.length) {
+      <div class="empty"><mat-icon>inventory_2</mat-icon><h3>No fee structures found</h3><p>Create a fee structure to define class-wise fees.</p><button class="btn btn-primary" type="button" (click)="openCreate()">Add Fee Structure</button></div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fee Structure</th><th>Session</th><th>Class / Section</th><th>Category</th><th>Frequency</th><th>Amount</th><th>Due Day</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            @for (item of filteredStructures; track item.id) {
+              <tr>
+                <td><strong>{{ item.name }}</strong><small class="subtext">{{ item.description || '—' }}</small></td>
+                <td>{{ item.academicSessionName }}</td>
+                <td>{{ item.classRoomName }}<small class="subtext">{{ item.sectionName || 'All sections' }}</small></td>
+                <td>{{ item.feeCategoryName }}</td>
+                <td>{{ item.frequency }}</td>
+                <td class="amount">{{ item.amount | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td>{{ item.dueDay }}</td>
+                <td><span class="status" [class.active]="item.active" [class.inactive]="!item.active">{{ item.active ? 'Active' : 'Inactive' }}</span></td>
+                <td><div class="actions">
+                  <button type="button" class="action edit" title="Edit" (click)="openEdit(item)"><mat-icon>edit</mat-icon></button>
+                  <button type="button" class="action toggle" [title]="item.active ? 'Deactivate' : 'Activate'" (click)="toggleStatus(item)"><mat-icon>{{ item.active ? 'toggle_on' : 'toggle_off' }}</mat-icon></button>
+                </div></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <footer class="pagination">
+      <span>Page {{ totalPages ? currentPage + 1 : 0 }} of {{ totalPages }} · {{ totalElements }} records</span>
+      <div>
+        <button class="btn btn-outline btn-small" type="button" (click)="previousPage()" [disabled]="currentPage === 0 || loading">Previous</button>
+        <button class="btn btn-outline btn-small" type="button" (click)="nextPage()" [disabled]="currentPage + 1 >= totalPages || loading">Next</button>
+      </div>
+    </footer>
+  </section>
+</div>

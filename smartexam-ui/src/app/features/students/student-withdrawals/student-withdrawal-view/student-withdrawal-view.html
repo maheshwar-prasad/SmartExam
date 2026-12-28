@@ -1,0 +1,802 @@
+<div class="page">
+
+  <!-- =====================================================
+       PAGE HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div class="page-header-left">
+
+      <div class="breadcrumb">
+
+        <button
+          type="button"
+          class="breadcrumb-link"
+          (click)="backToList()">
+
+          Students
+
+        </button>
+
+        <span class="separator">/</span>
+
+        <button
+          type="button"
+          class="breadcrumb-link"
+          (click)="backToList()">
+
+          Withdrawn Students
+
+        </button>
+
+        <span class="separator">/</span>
+
+        <strong>
+          Details
+        </strong>
+
+      </div>
+
+      <h1>
+        Withdrawal Details
+      </h1>
+
+      <p>
+        View the complete withdrawal information for this student.
+      </p>
+
+    </div>
+
+
+    <!-- Header actions -->
+
+    @if (withdrawal) {
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="button secondary"
+        (click)="backToList()">
+
+        ← Back
+
+      </button>
+
+      <button
+        type="button"
+        class="button primary"
+        (click)="edit()">
+
+        ✎ Edit
+
+      </button>
+
+    </div>
+
+    }
+
+  </div>
+
+
+  <!-- =====================================================
+       ALERTS
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert alert-error">
+
+    <div class="alert-icon">
+      !
+    </div>
+
+    <div class="alert-content">
+
+      <strong>
+        Unable to load withdrawal
+      </strong>
+
+      <span>
+          {{ errorMessage }}
+        </span>
+
+    </div>
+
+    <button
+      type="button"
+      class="alert-close"
+      (click)="errorMessage = ''">
+
+      ×
+
+    </button>
+
+  </div>
+
+  }
+
+
+  @if (successMessage) {
+
+  <div class="alert alert-success">
+
+    <div class="alert-icon">
+      ✓
+    </div>
+
+    <div class="alert-content">
+
+      <strong>
+        Success
+      </strong>
+
+      <span>
+          {{ successMessage }}
+        </span>
+
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-card">
+
+    <div class="spinner"></div>
+
+    <span>
+        Loading withdrawal details...
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       CONTENT
+       ===================================================== -->
+
+  @if (!loading && withdrawal) {
+
+  <div class="content">
+
+
+    <!-- =================================================
+         STUDENT SUMMARY
+         ================================================= -->
+
+    <section class="profile-card">
+
+      <div class="profile-main">
+
+        <div class="profile-avatar">
+
+          {{ getInitials(
+          withdrawal.studentName
+          ) }}
+
+        </div>
+
+
+        <div class="profile-info">
+
+          <div class="profile-name-row">
+
+            <h2>
+              {{
+              withdrawal.studentName ||
+              'Unknown Student'
+              }}
+            </h2>
+
+
+            @if (withdrawal.active) {
+
+            <span class="status active">
+
+                  <span class="status-dot"></span>
+
+                  Active Withdrawal
+
+                </span>
+
+            } @else {
+
+            <span class="status inactive">
+
+                  <span class="status-dot"></span>
+
+                  Inactive Withdrawal
+
+                </span>
+
+            }
+
+          </div>
+
+
+          <div class="profile-meta">
+
+              <span>
+
+                <strong>
+                  Student Code:
+                </strong>
+
+                {{
+                  withdrawal.studentCode ||
+                  '-'
+                }}
+
+              </span>
+
+            <span>
+
+                <strong>
+                  Admission No:
+                </strong>
+
+                {{
+                  withdrawal.admissionNo ||
+                  '-'
+                }}
+
+              </span>
+
+          </div>
+
+
+          <div class="contact-row">
+
+            @if (withdrawal.mobile) {
+
+            <span>
+
+                  <span class="contact-icon">
+                    ☎
+                  </span>
+
+                  {{ withdrawal.mobile }}
+
+                </span>
+
+            }
+
+            @if (withdrawal.email) {
+
+            <span>
+
+                  <span class="contact-icon">
+                    ✉
+                  </span>
+
+                  {{ withdrawal.email }}
+
+                </span>
+
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- Status actions -->
+
+      <div class="profile-actions">
+
+        @if (withdrawal.active) {
+
+        <button
+          type="button"
+          class="action-button danger"
+          [disabled]="actionLoading"
+          (click)="deactivate()">
+
+          @if (actionLoading) {
+
+          <span class="small-spinner"></span>
+
+          }
+
+          Deactivate
+
+        </button>
+
+        } @else {
+
+        <button
+          type="button"
+          class="action-button activate"
+          [disabled]="actionLoading"
+          (click)="activate()">
+
+          @if (actionLoading) {
+
+          <span class="small-spinner dark"></span>
+
+          }
+
+          Activate
+
+        </button>
+
+        }
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         WITHDRAWAL INFORMATION
+         ================================================= -->
+
+    <section class="details-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          📋
+        </div>
+
+        <div>
+
+          <h2>
+            Withdrawal Information
+          </h2>
+
+          <p>
+            Details recorded when the student was withdrawn.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="details-grid">
+
+
+        <!-- Withdrawal Date -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Withdrawal Date
+            </span>
+
+          <span class="detail-value">
+
+              {{
+                formatDate(
+                  withdrawal.withdrawalDate
+                )
+              }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Status -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Withdrawal Status
+            </span>
+
+          <span class="detail-value">
+
+              @if (withdrawal.active) {
+
+                <span class="status active">
+
+                  <span class="status-dot"></span>
+
+                  Active
+
+                </span>
+
+              } @else {
+
+                <span class="status inactive">
+
+                  <span class="status-dot"></span>
+
+                  Inactive
+
+                </span>
+
+              }
+
+            </span>
+
+        </div>
+
+
+        <!-- Reason -->
+
+        <div class="detail-item full">
+
+            <span class="detail-label">
+              Withdrawal Reason
+            </span>
+
+          <span class="detail-value">
+
+              {{
+                withdrawal.reason ||
+                '-'
+              }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Last Class -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Last Class
+            </span>
+
+          <span class="detail-value">
+
+              {{
+                withdrawal.lastClassName ||
+                '-'
+              }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Last Academic Session -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Last Academic Session
+            </span>
+
+          <span class="detail-value">
+
+              {{
+                withdrawal.lastAcademicSession ||
+                '-'
+              }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Remarks -->
+
+        <div class="detail-item full">
+
+            <span class="detail-label">
+              Remarks
+            </span>
+
+          <span class="detail-value remarks">
+
+              {{
+                withdrawal.remarks ||
+                'No additional remarks.'
+              }}
+
+            </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         STUDENT INFORMATION
+         ================================================= -->
+
+    <section class="details-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          🎓
+        </div>
+
+        <div>
+
+          <h2>
+            Student Information
+          </h2>
+
+          <p>
+            Basic student information associated with this
+            withdrawal record.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="details-grid">
+
+
+        <!-- Student Code -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Student Code
+            </span>
+
+          <span class="detail-value">
+
+              {{
+                withdrawal.studentCode ||
+                '-'
+              }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Admission No -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Admission Number
+            </span>
+
+          <span class="detail-value">
+
+              {{
+                withdrawal.admissionNo ||
+                '-'
+              }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Mobile -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Mobile
+            </span>
+
+          <span class="detail-value">
+
+              {{
+                withdrawal.mobile ||
+                '-'
+              }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Email -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Email
+            </span>
+
+          <span class="detail-value">
+
+              {{
+                withdrawal.email ||
+                '-'
+              }}
+
+            </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         RECORD INFORMATION
+         ================================================= -->
+
+    <section class="details-card record-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          ℹ
+        </div>
+
+        <div>
+
+          <h2>
+            Record Information
+          </h2>
+
+          <p>
+            System information for this withdrawal record.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="details-grid">
+
+
+        <!-- Record ID -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Withdrawal ID
+            </span>
+
+          <span class="detail-value">
+
+              #{{ withdrawal.id }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Student ID -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Student ID
+            </span>
+
+          <span class="detail-value">
+
+              #{{ withdrawal.studentId }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Created -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Created At
+            </span>
+
+          <span class="detail-value">
+
+              {{
+                withdrawal.createdAt
+                  ? formatDate(withdrawal.createdAt)
+                  : '-'
+              }}
+
+            </span>
+
+        </div>
+
+
+        <!-- Updated -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Last Updated
+            </span>
+
+          <span class="detail-value">
+
+              {{
+                withdrawal.updatedAt
+                  ? formatDate(withdrawal.updatedAt)
+                  : '-'
+              }}
+
+            </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         BOTTOM ACTIONS
+         ================================================= -->
+
+    <div class="bottom-actions">
+
+      <button
+        type="button"
+        class="button secondary"
+        (click)="backToList()">
+
+        ← Back to Withdrawn Students
+
+      </button>
+
+
+      <div class="bottom-actions-right">
+
+        @if (withdrawal.active) {
+
+        <button
+          type="button"
+          class="button danger-button"
+          [disabled]="actionLoading"
+          (click)="deactivate()">
+
+          Deactivate
+
+        </button>
+
+        } @else {
+
+        <button
+          type="button"
+          class="button activate-button"
+          [disabled]="actionLoading"
+          (click)="activate()">
+
+          Activate
+
+        </button>
+
+        }
+
+
+        <button
+          type="button"
+          class="button primary"
+          (click)="edit()">
+
+          ✎ Edit Withdrawal
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

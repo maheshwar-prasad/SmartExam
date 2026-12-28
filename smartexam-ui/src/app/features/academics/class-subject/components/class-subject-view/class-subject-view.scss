@@ -1,0 +1,526 @@
+.page-container {
+  padding: 32px;
+  background: #f6f8fc;
+  min-height: 100%;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  margin-bottom: 10px;
+
+  color: #718096;
+  font-size: 13px;
+  font-weight: 500;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+
+    font-size: 16px;
+    line-height: 16px;
+  }
+}
+
+.page-header h1 {
+  margin: 0;
+
+  color: #1a202c;
+
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.page-header p {
+  margin: 8px 0 0;
+
+  color: #718096;
+
+  font-size: 14px;
+}
+
+
+/* ============================================================
+   HEADER ACTIONS
+   ============================================================ */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+
+.btn-primary,
+.btn-secondary {
+  min-height: 42px;
+
+  padding: 0 18px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+
+    font-size: 18px;
+    line-height: 18px;
+  }
+}
+
+.btn-primary {
+  border: 1px solid #2563eb;
+
+  background: #2563eb;
+  color: #ffffff;
+
+  &:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+  }
+}
+
+.btn-secondary {
+  border: 1px solid #d1d5db;
+
+  background: #ffffff;
+  color: #374151;
+
+  &:hover {
+    background: #f9fafb;
+    border-color: #9ca3af;
+  }
+}
+
+
+/* ============================================================
+   ERROR
+   ============================================================ */
+
+.alert-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: 20px;
+  padding: 14px 16px;
+
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  background: #fef2f2;
+  color: #b91c1c;
+
+  font-size: 14px;
+  line-height: 1.5;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+
+    font-size: 20px;
+    line-height: 20px;
+
+    flex-shrink: 0;
+  }
+}
+
+
+/* ============================================================
+   LOADING
+   ============================================================ */
+
+.loading-container {
+  min-height: 300px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  color: #718096;
+
+  p {
+    margin: 12px 0 0;
+
+    font-size: 14px;
+  }
+}
+
+.loading-icon {
+  width: 32px;
+  height: 32px;
+
+  font-size: 32px;
+
+  animation: spin 1.2s linear infinite;
+}
+
+
+/* ============================================================
+   CONTENT GRID
+   ============================================================ */
+
+.content-grid {
+  display: grid;
+
+  grid-template-columns: 1fr;
+
+  gap: 20px;
+}
+
+
+/* ============================================================
+   DETAIL CARD
+   ============================================================ */
+
+.detail-card {
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+
+  box-shadow:
+    0 2px 8px rgba(15, 23, 42, 0.04);
+
+  overflow: hidden;
+}
+
+
+/* ============================================================
+   CARD HEADER
+   ============================================================ */
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 22px 24px;
+
+  border-bottom: 1px solid #edf2f7;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.title-icon {
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 10px;
+
+  background: #eff6ff;
+  color: #2563eb;
+
+  mat-icon {
+    width: 22px;
+    height: 22px;
+
+    font-size: 22px;
+    line-height: 22px;
+  }
+}
+
+.card-title h2 {
+  margin: 0;
+
+  color: #1a202c;
+
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.card-title p {
+  margin: 4px 0 0;
+
+  color: #718096;
+
+  font-size: 12px;
+}
+
+
+/* ============================================================
+   STATUS BADGE
+   ============================================================ */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 6px 11px;
+
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-badge.active {
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.status-badge.inactive {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+
+/* ============================================================
+   DETAILS GRID
+   ============================================================ */
+
+.details-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 0;
+
+  padding: 4px 24px 10px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+
+  min-height: 82px;
+
+  padding: 18px 16px 18px 0;
+
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.detail-item:nth-child(odd) {
+  margin-right: 16px;
+}
+
+.detail-label {
+  margin-bottom: 7px;
+
+  color: #718096;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.detail-value {
+  color: #1f2937;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  word-break: break-word;
+}
+
+
+/* ============================================================
+   STATUS CONTENT
+   ============================================================ */
+
+.status-content {
+  padding: 24px;
+}
+
+.status-large {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  padding: 18px;
+
+  border-radius: 10px;
+
+  mat-icon {
+    width: 34px;
+    height: 34px;
+
+    font-size: 34px;
+    line-height: 34px;
+
+    flex-shrink: 0;
+  }
+
+  strong {
+    display: block;
+
+    margin-bottom: 4px;
+
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  span {
+    display: block;
+
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.status-large.active {
+  background: #f0fdf4;
+  color: #15803d;
+
+  span {
+    color: #166534;
+  }
+}
+
+.status-large.inactive {
+  background: #fef2f2;
+  color: #b91c1c;
+
+  span {
+    color: #991b1b;
+  }
+}
+
+
+/* ============================================================
+   AUDIT CARD
+   ============================================================ */
+
+.audit-card {
+  margin-bottom: 10px;
+}
+
+
+/* ============================================================
+   ANIMATION
+   ============================================================ */
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 900px) {
+
+  .page-container {
+    padding: 24px;
+  }
+
+  .page-header {
+    flex-direction: column;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .header-actions button {
+    flex: 1;
+  }
+}
+
+
+@media (max-width: 650px) {
+
+  .page-container {
+    padding: 16px;
+  }
+
+  .page-header h1 {
+    font-size: 24px;
+  }
+
+  .header-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-actions button {
+    width: 100%;
+  }
+
+  .card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .status-badge {
+    align-self: flex-start;
+  }
+
+  .details-grid {
+    grid-template-columns: 1fr;
+
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .detail-item {
+    margin-right: 0 !important;
+  }
+
+  .status-content {
+    padding: 20px;
+  }
+}

@@ -1,0 +1,162 @@
+<div class="fees-page">
+  <header class="page-header">
+    <div class="heading">
+      <div class="heading-icon"><mat-icon>category</mat-icon></div>
+      <div>
+        <h1>Fee Categories</h1>
+        <p>Configure fee heads used across school and college fee plans.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" type="button" (click)="refresh()">
+        <mat-icon>refresh</mat-icon> Refresh
+      </button>
+      <button class="btn btn-primary" type="button" (click)="openCreate()">
+        <mat-icon>add</mat-icon> Add Fee Category
+      </button>
+    </div>
+  </header>
+
+  @if (successMessage) {
+    <div class="alert success"><mat-icon>check_circle</mat-icon><span>{{ successMessage }}</span><button type="button" (click)="successMessage = ''">×</button></div>
+  }
+  @if (errorMessage) {
+    <div class="alert error"><mat-icon>error_outline</mat-icon><span>{{ errorMessage }}</span><button type="button" (click)="errorMessage = ''">×</button></div>
+  }
+
+  <section class="stats">
+    <article class="stat-card">
+      <span class="stat-icon blue"><mat-icon>category</mat-icon></span>
+      <div><small>Total Categories (this page)</small><strong>{{ categories.length }}</strong></div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon green"><mat-icon>verified</mat-icon></span>
+      <div><small>Active (this page)</small><strong>{{ activeCategoryCount }}</strong></div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon amber"><mat-icon>format_list_numbered</mat-icon></span>
+      <div><small>Total Records</small><strong>{{ totalElements }}</strong></div>
+    </article>
+  </section>
+
+  @if (showForm) {
+    <section class="form-card">
+      <div class="form-heading">
+        <div>
+          <h2>{{ editingId ? 'Edit Fee Category' : 'Create Fee Category' }}</h2>
+          <p>Define the fee head, billing frequency and financial rules.</p>
+        </div>
+        <button type="button" class="icon-button" (click)="cancelForm()"><mat-icon>close</mat-icon></button>
+      </div>
+
+      <form #categoryForm="ngForm" (ngSubmit)="save(categoryForm)">
+        <div class="form-grid">
+          <div class="field">
+            <label>Category Name <em>*</em></label>
+            <input name="name" [(ngModel)]="form.name" required maxlength="100" placeholder="e.g. Tuition Fee">
+          </div>
+          <div class="field">
+            <label>Category Code <em>*</em></label>
+            <input name="code" [(ngModel)]="form.code" required maxlength="30" placeholder="e.g. TUITION">
+            <small>Unique within your organization. Automatically converted to uppercase.</small>
+          </div>
+          <div class="field">
+            <label>Category Type <em>*</em></label>
+            <select name="categoryType" [(ngModel)]="form.categoryType" required>
+              @for (type of categoryTypes; track type.value) {
+                <option [ngValue]="type.value">{{ type.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label>Collection Frequency <em>*</em></label>
+            <select name="frequency" [(ngModel)]="form.frequency" required>
+              @for (frequency of frequencies; track frequency.value) {
+                <option [ngValue]="frequency.value">{{ frequency.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="field full">
+            <label>Description</label>
+            <textarea name="description" [(ngModel)]="form.description" rows="3" maxlength="500" placeholder="Describe what this fee covers"></textarea>
+          </div>
+        </div>
+
+        <div class="rule-options">
+          <label class="check-card">
+            <input type="checkbox" name="mandatory" [(ngModel)]="form.mandatory">
+            <span><strong>Mandatory Fee</strong><small>Required for applicable students</small></span>
+          </label>
+          <label class="check-card">
+            <input type="checkbox" name="refundable" [(ngModel)]="form.refundable">
+            <span><strong>Refundable</strong><small>Can be refunded under institution policy</small></span>
+          </label>
+          <label class="check-card">
+            <input type="checkbox" name="taxApplicable" [(ngModel)]="form.taxApplicable">
+            <span><strong>Tax Applicable</strong><small>Tax treatment is configured separately</small></span>
+          </label>
+        </div>
+
+        <div class="form-footer">
+          <button class="btn btn-outline" type="button" (click)="cancelForm()">Cancel</button>
+          <button class="btn btn-primary" type="submit" [disabled]="saving">
+            <mat-icon>{{ saving ? 'hourglass_top' : 'save' }}</mat-icon>
+            {{ saving ? 'Saving...' : (editingId ? 'Update Category' : 'Save Category') }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="list-card">
+    <div class="list-heading">
+      <div><h2>Fee Category Catalogue</h2><p>{{ totalElements }} configured fee categories</p></div>
+      <div class="filters">
+        <div class="search"><mat-icon>search</mat-icon><input [(ngModel)]="searchText" placeholder="Search name or code"></div>
+        <select [(ngModel)]="selectedType" aria-label="Filter by category type">
+          <option value="">All Types</option>
+          @for (type of categoryTypes; track type.value) { <option [value]="type.value">{{ type.label }}</option> }
+        </select>
+        <select [(ngModel)]="selectedStatus" aria-label="Filter by status">
+          <option value="ALL">All Status</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option>
+        </select>
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="loading"><span class="spinner"></span> Loading fee categories...</div>
+    } @else if (!filteredCategories.length) {
+      <div class="empty"><mat-icon>inventory_2</mat-icon><h3>No fee categories found</h3><p>Create a fee category to start configuring fee structures.</p><button class="btn btn-primary" type="button" (click)="openCreate()">Add Fee Category</button></div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Code</th><th>Type</th><th>Frequency</th><th>Rules</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            @for (category of filteredCategories; track category.id) {
+              <tr>
+                <td><strong>{{ category.name }}</strong><small class="subtext">{{ category.description || '—' }}</small></td>
+                <td><span class="code">{{ category.code }}</span></td>
+                <td>{{ typeLabel(category.categoryType) }}</td>
+                <td>{{ frequencyLabel(category.frequency) }}</td>
+                <td class="rules">
+                  @if (category.mandatory) { <span class="tag mandatory">Mandatory</span> } @else { <span class="tag optional">Optional</span> }
+                  @if (category.refundable) { <span class="tag refundable">Refundable</span> }
+                  @if (category.taxApplicable) { <span class="tag tax">Tax</span> }
+                </td>
+                <td><span class="status" [class.active]="category.active" [class.inactive]="!category.active">{{ category.active ? 'Active' : 'Inactive' }}</span></td>
+                <td><div class="actions">
+                  <button type="button" class="action edit" title="Edit" (click)="openEdit(category)"><mat-icon>edit</mat-icon></button>
+                  <button type="button" class="action toggle" [title]="category.active ? 'Deactivate' : 'Activate'" (click)="toggleStatus(category)"><mat-icon>{{ category.active ? 'toggle_on' : 'toggle_off' }}</mat-icon></button>
+                </div></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <footer class="pagination">
+      <span>Page {{ totalPages ? currentPage + 1 : 0 }} of {{ totalPages }} · {{ totalElements }} records</span>
+      <div><button class="btn btn-outline btn-small" type="button" (click)="previousPage()" [disabled]="currentPage === 0 || loading">Previous</button><button class="btn btn-outline btn-small" type="button" (click)="nextPage()" [disabled]="currentPage + 1 >= totalPages || loading">Next</button></div>
+    </footer>
+  </section>
+</div>

@@ -1,0 +1,785 @@
+
+/* =========================================
+   TIMETABLE GENERATOR - PAGE
+========================================= */
+
+.timetable-generator {
+  padding: 26px;
+  min-height: 100%;
+  background: #f4f6fb;
+  color: #25334a;
+  font-size: 14px;
+}
+
+/* Header */
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header h2 {
+  margin: 0 0 7px;
+  color: #172b4d;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.page-header p {
+  margin: 0;
+  color: #778399;
+  font-size: 14px;
+}
+
+/* =========================================
+   COMMON CARDS
+========================================= */
+
+.timetable-generator .card {
+  margin-bottom: 22px;
+  overflow: hidden;
+  border: 1px solid #e7ebf2;
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(30, 50, 80, 0.045);
+}
+
+.timetable-generator .card-header {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  background: #ffffff;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.timetable-generator .card-header h5 {
+  margin: 0;
+  color: #243b53;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.timetable-generator .card-body {
+  padding: 22px;
+}
+
+/* =========================================
+   CONFIGURATION PANEL
+========================================= */
+
+.timetable-generator .form-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.timetable-generator .form-select {
+  width: 100%;
+  max-width: 420px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #d8e0eb;
+  border-radius: 8px;
+  color: #344054;
+  background-color: #fff;
+  font-size: 14px;
+}
+
+.timetable-generator .form-select:focus {
+  border-color: #426fe5;
+  box-shadow: 0 0 0 3px rgba(66, 111, 229, 0.12);
+}
+
+/* Buttons */
+
+.timetable-generator .btn {
+  min-height: 42px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.timetable-generator .btn-primary {
+  background: #315fce;
+  border-color: #315fce;
+}
+
+.timetable-generator .btn-primary:hover {
+  background: #244cae;
+  border-color: #244cae;
+  transform: translateY(-1px);
+}
+
+.timetable-generator .btn-outline-secondary {
+  color: #475467;
+  border-color: #d0d5dd;
+}
+
+.timetable-generator .btn-outline-secondary:hover {
+  background: #f2f4f7;
+  color: #344054;
+}
+
+/* =========================================
+   SUMMARY DASHBOARD - FOUR COLUMNS
+========================================= */
+
+.timetable-generator .row.g-3.mb-4 {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px !important;
+  margin: 0 0 22px !important;
+}
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"] {
+  width: auto !important;
+  max-width: none !important;
+  padding: 0 !important;
+}
+
+.summary-card {
+  position: relative;
+  height: 100%;
+  min-height: 145px;
+  padding: 22px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e7ebf2;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(30, 50, 80, 0.035);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.summary-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(30, 50, 80, 0.08);
+}
+
+.summary-card span {
+  display: block;
+  margin-bottom: 12px;
+  color: #718096;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.summary-card h3 {
+  margin: 0 0 7px;
+  color: #243b53;
+  font-size: 30px;
+  font-weight: 750;
+}
+
+.summary-card small {
+  color: #98a2b3;
+  font-size: 12px;
+}
+
+/* =========================================
+   ALERTS
+========================================= */
+
+.timetable-generator .alert {
+  margin-bottom: 16px;
+  padding: 14px 17px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.timetable-generator .alert-warning {
+  color: #855d0b;
+  background: #fff8e6;
+  border-color: #f3e3b6;
+}
+
+.timetable-generator .alert-success {
+  color: #176b3a;
+  background: #eaf8ef;
+  border-color: #c9eed5;
+}
+
+.timetable-generator .alert-danger {
+  color: #b42318;
+  background: #fff0f0;
+  border-color: #f5cccc;
+}
+
+/* =========================================
+   TIMETABLE TABLE
+========================================= */
+
+.timetable-generator .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.timetable-generator .table {
+  width: 100%;
+  margin: 0;
+  border-color: #edf0f5;
+  vertical-align: middle;
+}
+
+.timetable-generator .table thead th {
+  padding: 15px 14px;
+  color: #475467;
+  background: #f5f7fb;
+  border-bottom: 1px solid #e5eaf1;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.timetable-generator .table tbody td {
+  padding: 15px 14px;
+  color: #344054;
+  font-size: 13px;
+  border-bottom: 1px solid #edf0f5;
+  white-space: nowrap;
+}
+
+.timetable-generator .table tbody tr:hover {
+  background: #f7f9ff;
+}
+
+.timetable-generator .table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* =========================================
+   BADGES
+========================================= */
+
+.timetable-generator .badge {
+  padding: 7px 11px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.timetable-generator .bg-primary {
+  color: #315fce !important;
+  background: #eaf0ff !important;
+}
+
+.timetable-generator .bg-success {
+  color: #16834a !important;
+  background: #e6f7ed !important;
+}
+
+.timetable-generator .bg-warning {
+  color: #946200 !important;
+  background: #fff4d6 !important;
+}
+
+/* =========================================
+   PUBLISH SECTION
+========================================= */
+
+.publish-section {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin: 0 0 22px;
+  padding: 18px 20px;
+  background: #ffffff;
+  border: 1px solid #e7ebf2;
+  border-radius: 12px;
+}
+
+.publish-section .btn-success {
+  min-width: 175px;
+  min-height: 46px;
+  padding: 12px 22px;
+  color: #ffffff;
+  background: #16834a;
+  border-color: #16834a;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.publish-section .btn-success:hover {
+  background: #116b3c;
+  border-color: #116b3c;
+  transform: translateY(-1px);
+}
+
+.timetable-generator .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Loading */
+
+.timetable-generator .spinner-border {
+  width: 17px;
+  height: 17px;
+  border-width: 2px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 992px) {
+  .timetable-generator {
+    padding: 20px;
+  }
+
+  .timetable-generator .row.g-3.mb-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 576px) {
+  .timetable-generator {
+    padding: 12px;
+  }
+
+  .page-header h2 {
+    font-size: 21px;
+  }
+
+  .timetable-generator .row.g-3.mb-4 {
+    grid-template-columns: 1fr;
+    gap: 12px !important;
+  }
+
+  .summary-card {
+    min-height: 115px;
+    padding: 17px;
+  }
+
+  .summary-card h3 {
+    font-size: 25px;
+  }
+
+  .timetable-generator .card-header,
+  .timetable-generator .card-body {
+    padding: 15px;
+  }
+
+  .publish-section {
+    padding: 14px;
+  }
+
+  .publish-section .btn-success {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   DISTINCT SUMMARY CARDS
+========================================= */
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"]:nth-child(1) .summary-card {
+  background: linear-gradient(135deg, #eff6ff, #ffffff);
+  border: 1px solid #bfdbfe;
+  border-left: 5px solid #2563eb;
+}
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"]:nth-child(1) span {
+  color: #1d4ed8;
+}
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"]:nth-child(1) h3 {
+  color: #1e40af;
+}
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"]:nth-child(2) .summary-card {
+  background: linear-gradient(135deg, #ecfdf3, #ffffff);
+  border: 1px solid #a7f3d0;
+  border-left: 5px solid #16a34a;
+}
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"]:nth-child(2) span {
+  color: #15803d;
+}
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"]:nth-child(2) h3 {
+  color: #166534 !important;
+}
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"]:nth-child(3) .summary-card {
+  background: linear-gradient(135deg, #fff7ed, #ffffff);
+  border: 1px solid #fed7aa;
+  border-left: 5px solid #ea580c;
+}
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"]:nth-child(3) span {
+  color: #c2410c;
+}
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"]:nth-child(3) h3 {
+  color: #c2410c !important;
+}
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"]:nth-child(4) .summary-card {
+  background: linear-gradient(135deg, #f5f3ff, #ffffff);
+  border: 1px solid #ddd6fe;
+  border-left: 5px solid #7c3aed;
+}
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"]:nth-child(4) span {
+  color: #6d28d9;
+}
+
+.timetable-generator .row.g-3.mb-4 > [class*="col-"]:nth-child(4) h3 {
+  color: #5b21b6;
+  font-size: 25px;
+}
+
+.summary-card {
+  min-height: 145px;
+  padding: 23px;
+  border-radius: 12px;
+  transition: all 0.25s ease;
+}
+
+.summary-card span {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.summary-card h3 {
+  font-size: 34px;
+  font-weight: 800;
+  margin: 12px 0 6px;
+}
+
+.summary-card small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #667085;
+}
+
+/* =========================================
+   GENERATE PREVIEW BUTTON
+========================================= */
+
+.timetable-generator .btn-primary {
+  min-width: 155px;
+  min-height: 44px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  box-shadow: 0 4px 9px rgba(37, 99, 235, 0.20);
+}
+
+.timetable-generator .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   REFRESH SESSIONS BUTTON
+========================================= */
+
+.timetable-generator .btn-outline-secondary {
+  min-height: 44px;
+  padding: 10px 19px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 650;
+  transition: all 0.2s ease;
+}
+
+.timetable-generator .btn-outline-secondary:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #1e293b;
+}
+
+/* =========================================
+   PUBLISH BUTTON
+========================================= */
+
+.publish-section {
+  padding: 17px 22px;
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(30, 50, 80, 0.04);
+}
+
+.publish-section .btn-success {
+  min-width: 190px;
+  min-height: 48px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22);
+  transition: all 0.25s ease;
+}
+
+.publish-section .btn-success:hover:not(:disabled) {
+  background: linear-gradient(135deg, #15803d, #166534);
+  box-shadow: 0 7px 16px rgba(22, 163, 74, 0.28);
+  transform: translateY(-2px);
+}
+
+.publish-section .btn-success:disabled {
+  background: #94a3b8;
+  box-shadow: none;
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE BUTTONS
+========================================= */
+
+@media (max-width: 576px) {
+  .timetable-generator .btn-primary,
+  .timetable-generator .btn-outline-secondary {
+    width: 100%;
+    margin: 5px 0 !important;
+  }
+
+  .publish-section .btn-success {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   COMPACT TIMETABLE CONFIGURATION
+========================================= */
+
+.timetable-generator .configuration-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: visible;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.timetable-generator .configuration-card .card-header {
+  min-height: 48px;
+  padding: 12px 20px;
+  background: #f8fafc;
+}
+
+.timetable-generator .configuration-card .card-body {
+  padding: 18px 20px;
+}
+
+.timetable-generator .configuration-card .card-body > .row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 0;
+}
+
+.timetable-generator .configuration-card .card-body > .row > div {
+  width: auto;
+  max-width: none;
+  padding: 0;
+  margin: 0 !important;
+}
+
+.timetable-generator .configuration-card .card-body > .row > div:first-child {
+  flex: 0 1 360px;
+}
+
+.timetable-generator .configuration-card .card-body > .row > div:last-child {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 10px;
+}
+
+.timetable-generator .configuration-card .form-select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+}
+
+.timetable-generator .configuration-card .btn {
+  min-height: 44px;
+  padding: 10px 20px;
+  margin: 0 !important;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+/* =========================================
+   IMPROVED SUMMARY CARDS
+========================================= */
+
+.timetable-generator .summary-card {
+  min-height: 125px;
+  padding: 19px 21px;
+  border-radius: 11px;
+}
+
+.timetable-generator .summary-card h3 {
+  margin: 9px 0 5px;
+  font-size: 30px;
+}
+
+.timetable-generator .summary-card:hover {
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   PREVIEW SECTION
+========================================= */
+
+.timetable-generator .card:not(.configuration-card) {
+  border-radius: 12px;
+}
+
+.timetable-generator .card:not(.configuration-card) .card-header {
+  min-height: 54px;
+  padding: 15px 20px;
+}
+
+.timetable-generator .card:not(.configuration-card) .card-body {
+  padding: 18px;
+}
+
+.timetable-generator .table thead th {
+  padding: 15px;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.timetable-generator .table tbody td {
+  padding: 15px;
+}
+
+/* =========================================
+   PUBLISH ACTION
+========================================= */
+
+.timetable-generator .publish-section {
+  margin-top: 18px;
+  padding: 15px 20px;
+  border-radius: 11px;
+  background: #ffffff;
+}
+
+.timetable-generator .publish-section .btn-success {
+  min-width: 185px;
+  min-height: 46px;
+  border-radius: 8px;
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 768px) {
+  .timetable-generator .configuration-card .card-body > .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .timetable-generator .configuration-card .card-body > .row > div {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .timetable-generator .configuration-card .card-body > .row > div:last-child {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .timetable-generator .configuration-card .btn {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   TABLE PAGINATION
+========================================= */
+
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 16px 20px;
+  border-top: 1px solid #e8edf3;
+  background: #ffffff;
+}
+
+.pagination-info {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pagination-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid #dce3ed;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+.pagination-btn.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 576px) {
+  .pagination-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pagination-controls {
+    flex-wrap: wrap;
+  }
+}

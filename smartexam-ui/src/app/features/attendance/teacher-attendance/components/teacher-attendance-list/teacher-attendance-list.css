@@ -1,0 +1,1167 @@
+
+/* ================================
+   STAFF ATTENDANCE PAGE
+================================ */
+
+.page-container {
+  padding: 24px;
+  background: #f5f7fc;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+/* Header */
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 700;
+  color: #172b4d;
+  letter-spacing: -0.5px;
+}
+
+.page-header p {
+  margin: 6px 0 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+/* Buttons */
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #2864e8;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.primary-btn:hover {
+  background: #174fc7;
+  transform: translateY(-1px);
+}
+
+/* Cards */
+
+.filter-card,
+.table-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 22px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+/* Filters */
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.form-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #24364b;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  height: 46px;
+  box-sizing: border-box;
+  border: 1px solid #ccd9eb;
+  border-radius: 9px;
+  padding: 0 14px;
+  background: #fff;
+  color: #263b55;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: #2864e8;
+  box-shadow: 0 0 0 3px rgba(40, 100, 232, 0.1);
+}
+
+/* Table Header */
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 12px;
+}
+
+.table-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #24364b;
+}
+
+.record-count {
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Table */
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+}
+
+table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+thead {
+  background: #f4f7fc;
+}
+
+th,
+td {
+  padding: 15px 14px;
+  text-align: left;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 14px;
+}
+
+th {
+  color: #475569;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+td {
+  color: #334155;
+}
+
+tbody tr {
+  transition: background 0.2s ease;
+}
+
+tbody tr:hover {
+  background: #f8faff;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Employee Information */
+
+.employee-name {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.employee-code {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.employee-type {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+/* Attendance Status */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e8eef7;
+  color: #334155;
+}
+
+.status-badge.present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-badge.absent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-badge.half-day {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge.on-leave {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-badge.holiday,
+.status-badge.weekly-off {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* Action Buttons */
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #dce5f2;
+  border-radius: 7px;
+  background: #fff;
+  color: #2864e8;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-buttons button:hover {
+  background: #eff5ff;
+  border-color: #2864e8;
+}
+
+.action-buttons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Messages */
+
+.error-message,
+.success-message {
+  border-radius: 9px;
+  padding: 13px 16px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.error-message {
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.success-message {
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+/* Loading and Empty States */
+
+.loading-state,
+.empty-state {
+  text-align: center;
+  padding: 45px 15px;
+  color: #64748b;
+}
+
+.empty-state mat-icon {
+  font-size: 44px;
+  width: 44px;
+  height: 44px;
+  color: #94a3b8;
+}
+
+.empty-state h3 {
+  margin: 12px 0 5px;
+  color: #334155;
+  font-size: 18px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-container {
+    padding: 14px;
+  }
+
+  .filter-card,
+  .table-card {
+    padding: 16px;
+  }
+
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header h1 {
+    font-size: 23px;
+  }
+
+  .table-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* =====================================
+   STAFF ATTENDANCE TABLE ENHANCEMENTS
+===================================== */
+
+/* Table wrapper */
+.table-responsive {
+  border: 1px solid #e8edf5;
+  border-radius: 12px;
+  overflow-x: auto;
+  background: #ffffff;
+}
+
+/* Table header */
+table thead th {
+  background: #f3f6fc;
+  color: #40516a;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 17px 15px;
+  border-bottom: 1px solid #e5eaf2;
+  white-space: nowrap;
+}
+
+/* Table body */
+table tbody td {
+  padding: 18px 15px;
+  vertical-align: middle;
+  font-size: 14px;
+  color: #475569;
+  border-bottom: 1px solid #edf0f5;
+}
+
+table tbody tr {
+  transition: background 0.2s ease;
+}
+
+table tbody tr:hover {
+  background: #f8faff;
+}
+
+/* Employee name */
+table tbody td:nth-child(3) {
+  font-weight: 650;
+  color: #263b55;
+}
+
+/* Employee type */
+table tbody td:nth-child(4) {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  letter-spacing: 0.3px;
+}
+
+/* Attendance dropdown */
+table tbody select {
+  min-width: 125px;
+  height: 38px;
+  padding: 0 32px 0 12px;
+  border: 1px solid #d7e0ed;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+table tbody select:hover {
+  border-color: #2864e8;
+}
+
+table tbody select:focus {
+  border-color: #2864e8;
+  box-shadow: 0 0 0 3px rgba(40, 100, 232, 0.1);
+}
+
+/* Attendance status badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-badge.present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-badge.absent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-badge.half-day {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge.on-leave {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-badge.holiday,
+.status-badge.weekly-off {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* Mark / Update buttons */
+.action-buttons button,
+table tbody button {
+  min-width: 112px;
+  min-height: 42px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 9px;
+  background: #2864e8;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-buttons button:hover,
+table tbody button:hover {
+  background: #174fc7;
+  box-shadow: 0 4px 10px rgba(40, 100, 232, 0.18);
+  transform: translateY(-1px);
+}
+
+.action-buttons button:disabled,
+table tbody button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Remarks */
+table tbody td:nth-last-child(2) {
+  color: #64748b;
+}
+
+/* Record count */
+.record-count {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .page-container {
+    padding: 14px;
+  }
+
+  .table-card {
+    padding: 16px;
+  }
+
+  table {
+    min-width: 950px;
+  }
+
+  table tbody td {
+    padding: 14px 12px;
+  }
+
+  table tbody button {
+    min-width: 95px;
+  }
+}
+
+/* =====================================
+   STAFF ATTENDANCE SUMMARY
+===================================== */
+
+.attendance-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 21px;
+  background: #ffffff;
+  border: 1px solid #e5eaf2;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.summary-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(15, 23, 42, 0.08);
+}
+
+.summary-icon {
+  width: 49px;
+  height: 49px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.summary-icon mat-icon {
+  font-size: 26px;
+  width: 26px;
+  height: 26px;
+}
+
+.summary-content span {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.summary-content h2 {
+  margin: 5px 0;
+  font-size: 27px;
+  font-weight: 750;
+  color: #1e293b;
+}
+
+.summary-content small {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* Total */
+.total-card .summary-icon {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+/* Present */
+.present-card .summary-icon {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+/* Absent */
+.absent-card .summary-icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Leave */
+.leave-card .summary-icon {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .attendance-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .attendance-summary {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .summary-card {
+    padding: 16px;
+  }
+}
+
+/* Five summary cards */
+.attendance-summary {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* Not Marked card */
+.not-marked-card .summary-icon {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .attendance-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .attendance-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .attendance-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================
+   BULK STAFF ATTENDANCE
+===================================== */
+
+.bulk-attendance-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+.bulk-info h3 {
+  margin: 0 0 6px;
+  color: #24364b;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.bulk-info p {
+  margin: 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+.bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bulk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bulk-btn mat-icon {
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+}
+
+.present-btn {
+  background: #16a34a;
+}
+
+.present-btn:hover {
+  background: #15803d;
+}
+
+.absent-btn {
+  background: #dc2626;
+}
+
+.absent-btn:hover {
+  background: #b91c1c;
+}
+
+.leave-btn {
+  background: #64748b;
+}
+
+.leave-btn:hover {
+  background: #475569;
+}
+
+.bulk-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bulk-loading {
+  width: 100%;
+  color: #2864e8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .bulk-attendance-card {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 17px;
+  }
+
+  .bulk-actions {
+    width: 100%;
+  }
+
+  .bulk-btn {
+    flex: 1 1 140px;
+  }
+}
+
+/* Selection column */
+.select-column {
+  width: 42px;
+  text-align: center;
+}
+
+.select-column input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #2864e8;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+/* Selected employee row */
+.selected-row {
+  background: #f0f5ff !important;
+}
+
+/* Selection information */
+.selection-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.selection-info mat-icon {
+  color: #2864e8;
+}
+
+.clear-selection-btn {
+  border: none;
+  background: transparent;
+  color: #2864e8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.clear-selection-btn:hover {
+  text-decoration: underline;
+}
+
+.clear-selection-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Disabled bulk buttons */
+.bulk-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ===================================
+   STAFF CHECK-IN / CHECK-OUT
+=================================== */
+
+.punch-status {
+  display: inline-flex;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.punch-status.not-checked-in {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.punch-status.checked-in {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.punch-status.completed {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.punch-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.punch-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 7px;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.punch-actions mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+.check-in-btn {
+  background: #16a34a;
+}
+
+.check-in-btn:hover:not(:disabled) {
+  background: #15803d;
+}
+
+.check-out-btn {
+  background: #2864e8;
+}
+
+.check-out-btn:hover:not(:disabled) {
+  background: #174fc7;
+}
+
+.punch-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .punch-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.punch-time {
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.punch-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.punch-status.not-checked-in {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.punch-status.checked-in {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.punch-status.completed {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.punch-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 105px;
+}
+
+.punch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.punch-btn mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.check-in-btn {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.check-in-btn:hover:not(:disabled) {
+  background: #bbf7d0;
+}
+
+.check-out-btn {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.check-out-btn:hover:not(:disabled) {
+  background: #bfdbfe;
+}
+
+.punch-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.punch-saving {
+  display: block;
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.table-responsive table {
+  min-width: 1450px;
+}
+.working-hours-icon-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #2563eb;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: #dbeafe;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.working-hours-modal {
+  width: 100%;
+  max-width: 600px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px;
+  border-bottom: 1px solid #e2e8f0;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  p {
+    margin: 5px 0 0;
+    color: #64748b;
+  }
+}
+
+.modal-close-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #64748b;
+}
+
+.modal-body {
+  padding: 22px;
+}
+
+.staff-details {
+  margin-bottom: 20px;
+
+  h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  p {
+    color: #64748b;
+    margin: 5px 0;
+  }
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #f8fafc;
+
+  mat-icon {
+    color: #2563eb;
+  }
+
+  span {
+    color: #64748b;
+    font-size: 13px;
+  }
+
+  strong {
+    font-size: 16px;
+    color: #1e293b;
+  }
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid #e2e8f0;
+
+  span {
+    color: #64748b;
+  }
+}
+
+.modal-footer {
+  padding: 16px 22px;
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid #e2e8f0;
+}
+
+@media (max-width: 550px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,254 @@
+<div class="page-container">
+
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        <span>Institution</span>
+        <span>/</span>
+        <span>Academic Years</span>
+        <span>/</span>
+        <strong>
+          {{ isEditMode ? 'Edit' : 'Add' }}
+        </strong>
+      </div>
+
+      <h1>
+        {{ isEditMode
+        ? 'Edit Academic Year'
+        : 'Add Academic Year'
+        }}
+      </h1>
+
+      <p>
+        {{
+        isEditMode
+        ? 'Update academic year information.'
+        : 'Create a new academic year.'
+        }}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="back-button"
+      (click)="cancel()">
+
+      ← Back
+
+    </button>
+
+  </div>
+
+  <div
+    *ngIf="errorMessage"
+    class="alert error-alert">
+
+    {{ errorMessage }}
+
+  </div>
+
+  <div class="form-card">
+
+    <div
+      *ngIf="loading"
+      class="loading-state">
+
+      Loading academic year...
+
+    </div>
+
+    <form
+      *ngIf="!loading"
+      [formGroup]="academicYearForm"
+      (ngSubmit)="saveAcademicYear()"
+      novalidate>
+
+      <div class="form-section">
+
+        <h2>Academic Year Information</h2>
+
+        <p class="section-description">
+          Enter the basic academic year details.
+        </p>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+
+            <label for="name">
+              Academic Year Name
+              <span>*</span>
+            </label>
+
+            <input
+              id="name"
+              type="text"
+              formControlName="name"
+              placeholder="Example: 2025-2026" />
+
+            <small
+              class="field-error"
+              *ngIf="
+                formControls.name.touched &&
+                formControls.name.invalid
+              ">
+
+              Academic year name is required.
+
+            </small>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="code">
+              Academic Year Code
+              <span>*</span>
+            </label>
+
+            <input
+              id="code"
+              type="text"
+              formControlName="code"
+              placeholder="Example: AY2025" />
+
+            <small
+              class="field-error"
+              *ngIf="
+                formControls.code.touched &&
+                formControls.code.invalid
+              ">
+
+              Academic year code is required.
+
+            </small>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="startDate">
+              Start Date
+              <span>*</span>
+            </label>
+
+            <input
+              id="startDate"
+              type="date"
+              formControlName="startDate" />
+
+            <small
+              class="field-error"
+              *ngIf="
+                formControls.startDate.touched &&
+                formControls.startDate.invalid
+              ">
+
+              Start date is required.
+
+            </small>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="endDate">
+              End Date
+              <span>*</span>
+            </label>
+
+            <input
+              id="endDate"
+              type="date"
+              formControlName="endDate" />
+
+            <small
+              class="field-error"
+              *ngIf="
+                formControls.endDate.touched &&
+                formControls.endDate.invalid
+              ">
+
+              End date is required.
+
+            </small>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="form-section">
+
+        <h2>Status Settings</h2>
+
+        <p class="section-description">
+          Configure the academic year status.
+        </p>
+
+        <div class="checkbox-row">
+
+          <label class="checkbox-label">
+
+            <input
+              type="checkbox"
+              formControlName="active" />
+
+            <span>
+              Active
+            </span>
+
+          </label>
+
+          <label class="checkbox-label">
+
+            <input
+              type="checkbox"
+              formControlName="currentYear" />
+
+            <span>
+              Current Academic Year
+            </span>
+
+          </label>
+
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="cancel-button"
+          [disabled]="saving"
+          (click)="cancel()">
+
+          Cancel
+
+        </button>
+
+        <button
+          type="submit"
+          class="save-button"
+          [disabled]="saving">
+
+          {{
+          saving
+          ? 'Saving...'
+          : isEditMode
+          ? 'Update Academic Year'
+          : 'Save Academic Year'
+          }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

@@ -1,0 +1,792 @@
+<div class="page-container">
+
+  <!-- ===================================================== -->
+  <!-- Loading -->
+  <!-- ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-state">
+
+    <mat-icon>
+      hourglass_empty
+    </mat-icon>
+
+    <span>
+        Loading document...
+      </span>
+
+  </div>
+
+  } @else {
+
+  <!-- =================================================== -->
+  <!-- Page Header -->
+  <!-- =================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Staff</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>Documents</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>
+            {{ isEditMode ? 'Edit' : 'Create' }}
+          </span>
+
+      </div>
+
+      <h1>
+        {{ isEditMode
+        ? 'Edit Staff Document'
+        : 'Add Staff Document' }}
+      </h1>
+
+      <p>
+        {{
+        isEditMode
+        ? 'Update staff document information and file.'
+        : 'Add a document such as Aadhaar, PAN, education or experience certificate.'
+        }}
+      </p>
+
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="back()"
+        [disabled]="saving">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+        Back
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =================================================== -->
+  <!-- Teacher Information -->
+  <!-- =================================================== -->
+
+  <div class="card">
+
+    <div class="card-header">
+
+      <div>
+
+        <h2>
+          Teacher Information
+        </h2>
+
+        <p>
+          The document will be associated with this teacher.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    @if (loadingTeacher) {
+
+    <div class="inline-loading">
+
+      <mat-icon>
+        hourglass_empty
+      </mat-icon>
+
+      Loading teacher...
+
+    </div>
+
+    } @else if (!isTeacherLocked) {
+
+    <div class="form-field" style="padding: 1.25rem;">
+      <label for="teacherSelector">
+        Select Teacher
+        <span class="required">*</span>
+      </label>
+
+      <select
+        id="teacherSelector"
+        [value]="form.controls.teacherId.value"
+        (change)="onTeacherChange($any($event.target).value)"
+        [disabled]="loadingTeachers || saving"
+        [class.invalid]="form.controls.teacherId.invalid && form.controls.teacherId.touched">
+
+        <option value="0">
+          {{ loadingTeachers ? 'Loading teachers...' : 'Select teacher' }}
+        </option>
+
+        @for (item of teachers; track item.id) {
+        <option [value]="item.id">
+          {{ item.firstName }} {{ item.lastName }}
+          @if (item.employeeCode) {
+          — {{ item.employeeCode }}
+          }
+        </option>
+        }
+      </select>
+
+      @if (!loadingTeachers && teachers.length === 0) {
+      <span class="helper-warning">
+          <mat-icon>warning</mat-icon>
+          No active teachers found for your organization.
+        </span>
+      }
+
+      @if (form.controls.teacherId.invalid && form.controls.teacherId.touched) {
+      <span class="error-message">Please select a teacher.</span>
+      }
+    </div>
+
+    } @else if (teacher) {
+
+    <div class="teacher-info-card">
+
+      <div class="teacher-avatar">
+
+        <mat-icon>
+          person
+        </mat-icon>
+
+      </div>
+
+      <div class="teacher-details">
+
+            <span class="teacher-label">
+              Teacher
+            </span>
+
+        <h3>
+          {{ teacher.firstName }}
+          {{ teacher.lastName }}
+        </h3>
+
+        <div class="teacher-meta">
+
+              <span>
+                Employee Code:
+                <strong>
+                  {{ teacher.employeeCode }}
+                </strong>
+              </span>
+
+          @if (teacher.email) {
+
+          <span>
+                  Email:
+                  <strong>
+                    {{ teacher.email }}
+                  </strong>
+                </span>
+
+          }
+
+          @if (teacher.mobile) {
+
+          <span>
+                  Mobile:
+                  <strong>
+                    {{ teacher.mobile }}
+                  </strong>
+                </span>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+    } @else {
+
+    <div class="warning-message">
+
+      <mat-icon>
+        warning
+      </mat-icon>
+
+      <span>
+            Teacher information could not be loaded.
+          </span>
+
+    </div>
+
+    }
+
+  </div>
+
+
+  <!-- =================================================== -->
+  <!-- Document Form -->
+  <!-- =================================================== -->
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate>
+
+    <div class="card">
+
+      <div class="card-header">
+
+        <div>
+
+          <h2>
+            Document Information
+          </h2>
+
+          <p>
+            Enter the document details.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- --------------------------------------------- -->
+        <!-- Teacher -->
+        <!-- --------------------------------------------- -->
+
+        <div class="form-field">
+
+          <label>
+            Teacher
+            <span class="required">*</span>
+          </label>
+
+          <div class="readonly-field">
+
+            <mat-icon>
+              person
+            </mat-icon>
+
+            <span>
+
+                @if (teacher) {
+
+                  {{ teacher.firstName }}
+                  {{ teacher.lastName }}
+
+                  @if (teacher.employeeCode) {
+                    ({{ teacher.employeeCode }})
+                  }
+
+                } @else {
+
+                  {{ loadingTeacher ? 'Loading teacher...' : 'Teacher not selected' }}
+
+                }
+
+              </span>
+
+          </div>
+
+          <input
+            type="hidden"
+            formControlName="teacherId" />
+
+        </div>
+
+
+        <!-- --------------------------------------------- -->
+        <!-- Document Type -->
+        <!-- --------------------------------------------- -->
+
+        <div class="form-field">
+
+          <label for="documentTypeId">
+
+            Document Type
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+          <select
+            id="documentTypeId"
+            formControlName="documentTypeId"
+            [class.invalid]="
+                isInvalid('documentTypeId')
+              "
+            [disabled]="
+                loadingDocumentTypes ||
+                saving
+              ">
+
+            <option [ngValue]="0">
+              Select document type
+            </option>
+
+            @for (
+            type of documentTypes;
+            track type.id
+            ) {
+
+            <option
+              [ngValue]="type.id">
+
+              {{ type.name }}
+
+              @if (type.code) {
+              ({{ type.code }})
+              }
+
+            </option>
+
+            }
+
+          </select>
+
+          @if (isInvalid('documentTypeId')) {
+
+          <span class="error-message">
+                {{ getControlError('documentTypeId') }}
+              </span>
+
+          }
+
+          @if (
+          !loadingDocumentTypes &&
+          documentTypes.length === 0
+          ) {
+
+          <span class="helper-warning">
+
+                <mat-icon>
+                  warning
+                </mat-icon>
+
+                No active document types available.
+
+              </span>
+
+          }
+
+        </div>
+
+
+        <!-- --------------------------------------------- -->
+        <!-- Document Name -->
+        <!-- --------------------------------------------- -->
+
+        <div class="form-field">
+
+          <label for="documentName">
+
+            Document Name
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+          <input
+            id="documentName"
+            type="text"
+            formControlName="documentName"
+            maxlength="255"
+            placeholder="e.g. Aadhaar Card"
+            [class.invalid]="
+                isInvalid('documentName')
+              " />
+
+          @if (isInvalid('documentName')) {
+
+          <span class="error-message">
+                {{ getControlError('documentName') }}
+              </span>
+
+          }
+
+          <span class="character-count">
+              {{
+                form.controls.documentName.value.length
+              }}/255
+            </span>
+
+        </div>
+
+
+        <!-- --------------------------------------------- -->
+        <!-- Document Number -->
+        <!-- --------------------------------------------- -->
+
+        <div class="form-field">
+
+          <label for="documentNumber">
+            Document Number
+          </label>
+
+          <input
+            id="documentNumber"
+            type="text"
+            formControlName="documentNumber"
+            maxlength="100"
+            placeholder="Enter document number"
+            [class.invalid]="
+                isInvalid('documentNumber')
+              " />
+
+          @if (isInvalid('documentNumber')) {
+
+          <span class="error-message">
+                {{ getControlError('documentNumber') }}
+              </span>
+
+          }
+
+          <span class="helper-text">
+              Optional. Enter the identification number
+              printed on the document.
+            </span>
+
+        </div>
+
+
+        <!-- --------------------------------------------- -->
+        <!-- Issue Date -->
+        <!-- --------------------------------------------- -->
+
+        <div class="form-field">
+
+          <label for="issueDate">
+            Issue Date
+          </label>
+
+          <input
+            id="issueDate"
+            type="date"
+            formControlName="issueDate" />
+
+        </div>
+
+
+        <!-- --------------------------------------------- -->
+        <!-- Expiry Date -->
+        <!-- --------------------------------------------- -->
+
+        <div class="form-field">
+
+          <label for="expiryDate">
+            Expiry Date
+          </label>
+
+          <input
+            id="expiryDate"
+            type="date"
+            formControlName="expiryDate" />
+
+          <span class="helper-text">
+              Leave empty if the document does not expire.
+            </span>
+
+        </div>
+
+
+        <!-- --------------------------------------------- -->
+        <!-- Description -->
+        <!-- --------------------------------------------- -->
+
+        <div class="form-field full-width">
+
+          <label for="description">
+            Description
+          </label>
+
+          <textarea
+            id="description"
+            formControlName="description"
+            maxlength="1000"
+            rows="4"
+            placeholder="Enter additional document details...">
+            </textarea>
+
+          <span class="character-count">
+              {{
+                form.controls.description.value.length
+              }}/1000
+            </span>
+
+        </div>
+
+
+        <!-- --------------------------------------------- -->
+        <!-- Active -->
+        <!-- --------------------------------------------- -->
+
+        <div class="form-field">
+
+          <label>
+            Status
+          </label>
+
+          <label class="toggle-container">
+
+            <input
+              type="checkbox"
+              formControlName="active" />
+
+            <span class="toggle-slider"></span>
+
+            <span class="toggle-label">
+
+                {{
+                  form.controls.active.value
+                    ? 'Active'
+                    : 'Inactive'
+                }}
+
+              </span>
+
+          </label>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- File Upload -->
+    <!-- ================================================= -->
+
+    <div class="card">
+
+      <div class="card-header">
+
+        <div>
+
+          <h2>
+            Document File
+          </h2>
+
+          <p>
+            Upload the actual document.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      @if (document?.fileName) {
+
+      <div class="existing-file">
+
+        <div class="file-icon">
+
+          <mat-icon>
+
+            {{
+            document?.fileType ===
+            'application/pdf'
+            ? 'picture_as_pdf'
+            : 'image'
+            }}
+
+          </mat-icon>
+
+        </div>
+
+        <div class="existing-file-info">
+
+          <strong>
+            {{ document?.fileName }}
+          </strong>
+
+          <span>
+                Existing uploaded file
+              </span>
+
+        </div>
+
+        <span class="file-status">
+              Existing
+            </span>
+
+      </div>
+
+      }
+
+
+      <div class="upload-area">
+
+        <input
+          id="documentFileInput"
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png"
+          (change)="onFileSelected($event)"
+          [disabled]="saving" />
+
+
+        <label
+          for="documentFileInput"
+          class="upload-label">
+
+          <div class="upload-icon">
+
+            <mat-icon>
+              cloud_upload
+            </mat-icon>
+
+          </div>
+
+          <strong>
+
+            @if (selectedFile) {
+            Change selected file
+            } @else if (document?.fileName) {
+            Replace document file
+            } @else {
+            Select document file
+            }
+
+          </strong>
+
+          <span>
+              Click to browse PDF, JPG, JPEG or PNG
+            </span>
+
+          <small>
+            Maximum file size: 5 MB
+          </small>
+
+        </label>
+
+      </div>
+
+
+      @if (selectedFile) {
+
+      <div class="selected-file">
+
+        <div class="selected-file-icon">
+
+          <mat-icon>
+            description
+          </mat-icon>
+
+        </div>
+
+        <div class="selected-file-info">
+
+          <strong>
+            {{ selectedFile.name }}
+          </strong>
+
+          <span>
+                {{
+                  (
+                    selectedFile.size /
+                    1024 /
+                    1024
+                  ).toFixed(2)
+                }}
+                MB
+              </span>
+
+        </div>
+
+        <span class="selected-file-status">
+              Ready to upload
+            </span>
+
+      </div>
+
+      }
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- Actions -->
+    <!-- ================================================= -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="back()"
+        [disabled]="saving">
+
+        <mat-icon>
+          close
+        </mat-icon>
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="
+            saving ||
+            loadingTeacher ||
+            loadingDocumentTypes
+          ">
+
+        @if (saving) {
+
+        <mat-icon>
+          hourglass_empty
+        </mat-icon>
+
+        Saving...
+
+        } @else {
+
+        <mat-icon>
+          save
+        </mat-icon>
+
+        {{
+        isEditMode
+        ? 'Update Document'
+        : 'Create Document'
+        }}
+
+        }
+
+      </button>
+
+    </div>
+
+  </form>
+
+  }
+
+</div>

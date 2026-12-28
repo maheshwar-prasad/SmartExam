@@ -1,0 +1,783 @@
+<div class="student-profile-page">
+
+  <!-- ===================================================== -->
+  <!-- Loading -->
+  <!-- ===================================================== -->
+
+  <div class="loading-container" *ngIf="loading">
+    <div class="loading-spinner"></div>
+    <p>Loading student profile...</p>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- Error -->
+  <!-- ===================================================== -->
+
+  <div class="alert alert-error" *ngIf="!loading && errorMessage">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+
+    <button type="button" (click)="loadStudentProfile()">
+      Retry
+    </button>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- Profile -->
+  <!-- ===================================================== -->
+
+  <ng-container *ngIf="!loading && profile">
+
+    <!-- =================================================== -->
+    <!-- Page Header -->
+    <!-- =================================================== -->
+
+    <div class="page-header">
+
+      <div class="header-left">
+
+        <button
+          type="button"
+          class="back-button"
+          (click)="goBack()"
+          title="Back to students">
+
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+
+        <div>
+          <div class="breadcrumb">
+            Students / Profile
+          </div>
+
+          <h1>Student Profile</h1>
+
+          <p>
+            View complete student academic and personal information
+          </p>
+        </div>
+
+      </div>
+
+      <div class="header-actions">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="goBack()">
+
+          <mat-icon>arrow_back</mat-icon>
+          Back
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="editStudent()">
+
+          <mat-icon>edit</mat-icon>
+          Edit Student
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- =================================================== -->
+    <!-- Student Hero -->
+    <!-- =================================================== -->
+
+    <section class="student-hero">
+
+      <div class="student-avatar">
+
+        <img
+          *ngIf="student?.photoUrl"
+          [src]="student?.photoUrl"
+          [alt]="studentName"
+        />
+
+        <span *ngIf="!student?.photoUrl">
+          {{ studentInitials }}
+        </span>
+
+      </div>
+
+      <div class="student-identity">
+
+        <div class="name-row">
+
+          <h2>
+            {{ studentName }}
+          </h2>
+
+          <span
+            class="student-status"
+            [class.active]="student?.active"
+            [class.inactive]="!student?.active">
+
+            <span class="status-dot"></span>
+
+            {{ studentStatus }}
+
+          </span>
+
+        </div>
+
+        <div class="student-meta">
+
+          <span>
+            <strong>Student Code:</strong>
+            {{ student?.studentCode || '-' }}
+          </span>
+
+          <span class="separator">•</span>
+
+          <span>
+            <strong>Admission No:</strong>
+            {{ student?.admissionNo || '-' }}
+          </span>
+
+          <span
+            class="separator"
+            *ngIf="student?.rollNo">
+
+            •
+          </span>
+
+          <span *ngIf="student?.rollNo">
+            <strong>Roll No:</strong>
+            {{ student?.rollNo }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =================================================== -->
+    <!-- Current Academic Summary -->
+    <!-- =================================================== -->
+
+    <section class="section-card current-academic">
+
+      <div class="section-header">
+
+        <div>
+          <h3>
+            <mat-icon>school</mat-icon>
+            Current Academic Information
+          </h3>
+
+          <p>
+            Current class and enrollment details
+          </p>
+        </div>
+
+        <span
+          *ngIf="currentEnrollment"
+          class="enrollment-badge"
+          [ngClass]="
+            getEnrollmentStatusClass(
+              currentEnrollment.enrollmentStatus
+            )
+          ">
+
+          {{
+            getEnrollmentStatusLabel(
+              currentEnrollment.enrollmentStatus
+            )
+          }}
+
+        </span>
+
+      </div>
+
+      <div
+        class="empty-state"
+        *ngIf="!currentEnrollment">
+
+        <mat-icon>school</mat-icon>
+
+        <span>
+          No active enrollment found for this student.
+        </span>
+
+      </div>
+
+      <div
+        class="academic-grid"
+        *ngIf="currentEnrollment">
+
+        <div class="academic-item">
+
+          <span class="label">
+            Academic Session
+          </span>
+
+          <span class="value">
+            {{
+              currentEnrollment.academicSessionName || '-'
+            }}
+          </span>
+
+        </div>
+
+        <div class="academic-item">
+
+          <span class="label">
+            Class
+          </span>
+
+          <span class="value">
+            {{ currentEnrollment.classRoomName || '-' }}
+          </span>
+
+        </div>
+
+        <div class="academic-item">
+
+          <span class="label">
+            Section
+          </span>
+
+          <span class="value">
+            {{ currentEnrollment.sectionName || '-' }}
+          </span>
+
+        </div>
+
+        <div class="academic-item">
+
+          <span class="label">
+            Roll Number
+          </span>
+
+          <span class="value">
+            {{ currentEnrollment.rollNo || '-' }}
+          </span>
+
+        </div>
+
+        <div class="academic-item">
+
+          <span class="label">
+            Admission Date
+          </span>
+
+          <span class="value">
+            {{
+              formatDate(
+                currentEnrollment.admissionDate
+              )
+            }}
+          </span>
+
+        </div>
+
+        <div class="academic-item">
+
+          <span class="label">
+            Enrollment Status
+          </span>
+
+          <span class="value">
+            {{
+              getEnrollmentStatusLabel(
+                currentEnrollment.enrollmentStatus
+              )
+            }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =================================================== -->
+    <!-- Personal Information -->
+    <!-- =================================================== -->
+
+    <section class="section-card">
+
+      <div class="section-header">
+
+        <div>
+          <h3>
+            <mat-icon>person</mat-icon>
+            Personal Information
+          </h3>
+
+          <p>
+            Basic personal details of the student
+          </p>
+        </div>
+
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+          <span class="label">
+            First Name
+          </span>
+
+          <span class="value">
+            {{ student?.firstName || '-' }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="label">
+            Last Name
+          </span>
+
+          <span class="value">
+            {{ student?.lastName || '-' }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="label">
+            Date of Birth
+          </span>
+
+          <span class="value">
+            {{ formatDate(student?.dateOfBirth) }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="label">
+            Gender
+          </span>
+
+          <span class="value">
+            {{ student?.gender || '-' }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="label">
+            Blood Group
+          </span>
+
+          <span class="value">
+            {{ student?.bloodGroup || '-' }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="label">
+            Admission Date
+          </span>
+
+          <span class="value">
+            {{ formatDate(student?.admissionDate) }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =================================================== -->
+    <!-- Parent / Guardian Information -->
+    <!-- =================================================== -->
+
+    <section class="section-card">
+
+      <div class="section-header">
+
+        <div>
+          <h3>
+            <mat-icon>family_restroom</mat-icon>
+            Parent / Guardian Information
+          </h3>
+
+          <p>
+            Parent and guardian details
+          </p>
+        </div>
+
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+          <span class="label">
+            Father's Name
+          </span>
+
+          <span class="value">
+            {{ student?.fatherName || '-' }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="label">
+            Mother's Name
+          </span>
+
+          <span class="value">
+            {{ student?.motherName || '-' }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="label">
+            Guardian Name
+          </span>
+
+          <span class="value">
+            {{ student?.guardianName || '-' }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =================================================== -->
+    <!-- Contact Information -->
+    <!-- =================================================== -->
+
+    <section class="section-card">
+
+      <div class="section-header">
+
+        <div>
+          <h3>
+            <mat-icon>contact_phone</mat-icon>
+            Contact Information
+          </h3>
+
+          <p>
+            Student contact and address details
+          </p>
+        </div>
+
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+          <span class="label">
+            Mobile
+          </span>
+
+          <span class="value">
+
+            <a
+              *ngIf="student?.mobile"
+              [href]="'tel:' + student?.mobile">
+
+              {{ student?.mobile }}
+
+            </a>
+
+            <span *ngIf="!student?.mobile">
+              -
+            </span>
+
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="label">
+            Email
+          </span>
+
+          <span class="value">
+
+            <a
+              *ngIf="student?.email"
+              [href]="'mailto:' + student?.email">
+
+              {{ student?.email }}
+
+            </a>
+
+            <span *ngIf="!student?.email">
+              -
+            </span>
+
+          </span>
+
+        </div>
+
+        <div class="detail-item detail-item-wide">
+
+          <span class="label">
+            Address
+          </span>
+
+          <span class="value">
+            {{ student?.address || '-' }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =================================================== -->
+    <!-- Enrollment History -->
+    <!-- =================================================== -->
+
+    <section class="section-card">
+
+      <div class="section-header">
+
+        <div>
+          <h3>
+            <mat-icon>history_edu</mat-icon>
+            Enrollment History
+          </h3>
+
+          <p>
+            Complete academic enrollment history
+          </p>
+        </div>
+
+        <span class="count-badge">
+          {{ enrollmentHistory.length }}
+        </span>
+
+      </div>
+
+      <div
+        class="table-wrapper"
+        *ngIf="enrollmentHistory.length > 0">
+
+        <table>
+
+          <thead>
+
+          <tr>
+            <th>Session</th>
+            <th>Class</th>
+            <th>Section</th>
+            <th>Roll No</th>
+            <th>Admission Date</th>
+            <th>Status</th>
+          </tr>
+
+          </thead>
+
+          <tbody>
+
+          <tr
+            *ngFor="let enrollment of enrollmentHistory">
+
+            <td>
+              <strong>
+                {{ enrollment.academicSessionName || '-' }}
+              </strong>
+            </td>
+
+            <td>
+              {{ enrollment.classRoomName || '-' }}
+            </td>
+
+            <td>
+              {{ enrollment.sectionName || '-' }}
+            </td>
+
+            <td>
+              {{ enrollment.rollNo || '-' }}
+            </td>
+
+            <td>
+              {{ formatDate(enrollment.admissionDate) }}
+            </td>
+
+            <td>
+
+                <span
+                  class="status-badge"
+                  [ngClass]="
+                    getEnrollmentStatusClass(
+                      enrollment.enrollmentStatus
+                    )
+                  ">
+
+                  {{
+                    getEnrollmentStatusLabel(
+                      enrollment.enrollmentStatus
+                    )
+                  }}
+
+                </span>
+
+            </td>
+
+          </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div
+        class="empty-state"
+        *ngIf="enrollmentHistory.length === 0">
+
+        <mat-icon>history</mat-icon>
+
+        <span>
+          No enrollment history available.
+        </span>
+
+      </div>
+
+    </section>
+
+    <!-- =================================================== -->
+    <!-- Transfer History -->
+    <!-- =================================================== -->
+
+    <section class="section-card">
+
+      <div class="section-header">
+
+        <div>
+          <h3>
+            <mat-icon>swap_horiz</mat-icon>
+            Transfer History
+          </h3>
+
+          <p>
+            Student transfer records
+          </p>
+        </div>
+
+        <span class="count-badge">
+          {{ transferHistory.length }}
+        </span>
+
+      </div>
+
+      <div
+        class="table-wrapper"
+        *ngIf="transferHistory.length > 0">
+
+        <table>
+
+          <thead>
+
+          <tr>
+            <th>Transfer Date</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Reason</th>
+            <th>Remarks</th>
+          </tr>
+
+          </thead>
+
+          <tbody>
+
+          <tr
+            *ngFor="let transfer of transferHistory">
+
+            <td>
+              <strong>
+                {{ formatDate(transfer.transferDate) }}
+              </strong>
+            </td>
+
+            <td>
+
+              <div class="history-location">
+
+                <strong>
+                  {{ transfer.sourceAcademicSessionName || '-' }}
+                </strong>
+
+                <span>
+                    {{ transfer.sourceClassRoomName || '-' }}
+                    -
+                    {{ transfer.sourceSectionName || '-' }}
+                  </span>
+
+              </div>
+
+            </td>
+
+            <td>
+
+              <div class="history-location">
+
+                <strong>
+                  {{ transfer.targetAcademicSessionName || '-' }}
+                </strong>
+
+                <span>
+                    {{ transfer.targetClassRoomName || '-' }}
+                    -
+                    {{ transfer.targetSectionName || '-' }}
+                  </span>
+
+              </div>
+
+            </td>
+
+            <td>
+              {{ transfer.reason || '-' }}
+            </td>
+
+            <td>
+              {{ transfer.remarks || '-' }}
+            </td>
+
+          </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div
+        class="empty-state"
+        *ngIf="transferHistory.length === 0">
+
+        <mat-icon>swap_horiz</mat-icon>
+
+        <span>
+          No transfer history available.
+        </span>
+
+      </div>
+
+    </section>
+
+  </ng-container>
+
+</div>

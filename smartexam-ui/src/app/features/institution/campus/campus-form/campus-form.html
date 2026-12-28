@@ -1,0 +1,512 @@
+
+<div class="page-container">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+
+    <span>Institution</span>
+
+    <span>›</span>
+
+    <span>Campuses</span>
+
+    <span>›</span>
+
+    <span>
+      {{ isEditMode ? 'Edit Campus' : 'Create Campus' }}
+    </span>
+
+  </div>
+
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div>
+
+      <h1>
+        {{ isEditMode ? 'Edit Campus' : 'Create Campus' }}
+      </h1>
+
+      <p>
+        {{
+        isEditMode
+        ? 'Update campus information'
+        : 'Add a new campus to your institution'
+        }}
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- Error Message -->
+  <div
+    *ngIf="errorMessage"
+    class="error-message">
+
+    {{ errorMessage }}
+
+  </div>
+
+
+  <!-- Success Message -->
+  <div
+    *ngIf="successMessage"
+    class="success-message">
+
+    {{ successMessage }}
+
+  </div>
+
+
+  <!-- Loading -->
+  <div
+    *ngIf="loading"
+    class="loading-message">
+
+    Loading organizations...
+
+  </div>
+
+
+  <!-- Form Card -->
+  <div class="form-card">
+
+    <form
+      [formGroup]="campusForm"
+      (ngSubmit)="saveCampus()">
+
+
+      <!-- ================================================= -->
+      <!-- BASIC INFORMATION -->
+      <!-- ================================================= -->
+
+      <div class="section-title">
+
+        <h2>Basic Information</h2>
+
+        <p>
+          Enter the basic details of your campus.
+        </p>
+
+      </div>
+
+
+      <!-- ORGANIZATION -->
+      <div class="form-group full-width">
+
+        <label for="organizationId">
+
+          Organization <span>*</span>
+
+        </label>
+
+
+        <select
+          id="organizationId"
+          formControlName="organizationId"
+          [class.invalid]="
+            organizationId.invalid &&
+            organizationId.touched
+          ">
+
+          <option [ngValue]="null">
+
+            Select Organization
+
+          </option>
+
+
+          <option
+            *ngFor="let organization of organizations"
+            [ngValue]="organization.id">
+
+            {{ organization.name }}
+
+            <ng-container
+              *ngIf="organization.code">
+
+              ({{ organization.code }})
+
+            </ng-container>
+
+          </option>
+
+        </select>
+
+
+        <small
+          *ngIf="
+            organizationId.invalid &&
+            organizationId.touched
+          ">
+
+          Please select an organization.
+
+        </small>
+
+      </div>
+
+
+      <!-- CAMPUS NAME AND CODE -->
+      <div class="form-grid">
+
+
+        <!-- CAMPUS NAME -->
+        <div class="form-group">
+
+          <label for="name">
+
+            Campus Name <span>*</span>
+
+          </label>
+
+
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            placeholder="Enter campus name"
+            [class.invalid]="
+              name.invalid &&
+              name.touched
+            " />
+
+
+          <small
+            *ngIf="
+              name.hasError('required') &&
+              name.touched
+            ">
+
+            Campus name is required.
+
+          </small>
+
+
+          <small
+            *ngIf="
+              name.hasError('minlength') &&
+              name.touched
+            ">
+
+            Campus name must be at least 2 characters.
+
+          </small>
+
+        </div>
+
+
+        <!-- CAMPUS CODE -->
+        <div class="form-group">
+
+          <label for="code">
+
+            Campus Code
+
+          </label>
+
+
+          <input
+            id="code"
+            type="text"
+            formControlName="code"
+            placeholder="Auto-generated"
+            readonly />
+
+
+          <small class="info-text">
+
+            Campus code is generated automatically.
+
+          </small>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- ================================================= -->
+      <!-- LOCATION DETAILS -->
+      <!-- ================================================= -->
+
+      <div class="section-title">
+
+        <h2>Location Details</h2>
+
+        <p>
+          Provide the campus address and location.
+        </p>
+
+      </div>
+
+
+      <!-- ADDRESS -->
+      <div class="form-group full-width">
+
+        <label for="address">
+
+          Address
+
+        </label>
+
+
+        <input
+          id="address"
+          type="text"
+          formControlName="address"
+          placeholder="Enter complete address" />
+
+      </div>
+
+
+      <!-- CITY STATE -->
+      <div class="form-grid">
+
+
+        <!-- CITY -->
+        <div class="form-group">
+
+          <label for="city">
+
+            City
+
+          </label>
+
+
+          <input
+            id="city"
+            type="text"
+            formControlName="city"
+            placeholder="Enter city" />
+
+        </div>
+
+
+        <!-- STATE -->
+        <div class="form-group">
+
+          <label for="state">
+
+            State
+
+          </label>
+
+
+          <input
+            id="state"
+            type="text"
+            formControlName="state"
+            placeholder="Enter state" />
+
+        </div>
+
+
+        <!-- POSTAL CODE -->
+        <div class="form-group">
+
+          <label for="postalCode">
+
+            Postal Code
+
+          </label>
+
+
+          <input
+            id="postalCode"
+            type="text"
+            formControlName="postalCode"
+            placeholder="Enter postal code" />
+
+        </div>
+
+      </div>
+
+
+
+      <!-- ================================================= -->
+      <!-- CONTACT INFORMATION -->
+      <!-- ================================================= -->
+
+      <div class="section-title">
+
+        <h2>Contact Information</h2>
+
+        <p>
+          Enter campus contact details.
+        </p>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- CONTACT NUMBER -->
+        <div class="form-group">
+
+          <label for="contactNumber">
+
+            Contact Number
+
+          </label>
+
+
+          <input
+            id="contactNumber"
+            type="tel"
+            formControlName="contactNumber"
+            placeholder="Enter contact number" />
+
+        </div>
+
+
+        <!-- EMAIL -->
+        <div class="form-group">
+
+          <label for="email">
+
+            Email Address
+
+          </label>
+
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="Enter email address"
+            [class.invalid]="
+              email.invalid &&
+              email.touched
+            " />
+
+
+          <small
+            *ngIf="
+              email.invalid &&
+              email.touched
+            ">
+
+            Please enter a valid email address.
+
+          </small>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- ================================================= -->
+      <!-- ADDITIONAL INFORMATION -->
+      <!-- ================================================= -->
+
+      <div class="section-title">
+
+        <h2>Additional Information</h2>
+
+      </div>
+
+
+      <div class="form-group full-width">
+
+        <label for="description">
+
+          Description
+
+        </label>
+
+
+        <textarea
+          id="description"
+          rows="4"
+          formControlName="description"
+          placeholder="Enter campus description">
+        </textarea>
+
+      </div>
+
+
+
+      <!-- ================================================= -->
+      <!-- ACTIVE STATUS -->
+      <!-- ================================================= -->
+
+      <div class="status-section">
+
+        <label class="toggle-label">
+
+
+          <input
+            type="checkbox"
+            formControlName="active" />
+
+
+          <span>
+
+            Active Campus
+
+          </span>
+
+        </label>
+
+
+        <p>
+
+          Enable this campus to make it available
+          in the system.
+
+        </p>
+
+      </div>
+
+
+
+      <!-- ================================================= -->
+      <!-- ACTIONS -->
+      <!-- ================================================= -->
+
+      <div class="form-actions">
+
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="cancel()"
+          [disabled]="saving">
+
+          Cancel
+
+        </button>
+
+
+        <button
+          type="submit"
+          class="save-btn"
+          [disabled]="saving || loading">
+
+
+          {{
+          saving
+          ? 'Saving...'
+          : (
+          isEditMode
+          ? 'Update Campus'
+          : 'Save Campus'
+          )
+          }}
+
+        </button>
+
+      </div>
+
+
+    </form>
+
+  </div>
+
+</div>

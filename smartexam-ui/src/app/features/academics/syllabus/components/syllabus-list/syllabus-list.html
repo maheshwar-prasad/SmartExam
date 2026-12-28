@@ -1,0 +1,571 @@
+<div class="page-container">
+
+  <!-- ===================================================== -->
+  <!-- HEADER -->
+  <!-- ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        <span>Academics</span>
+        <mat-icon>chevron_right</mat-icon>
+        <span>Syllabus</span>
+      </div>
+
+      <h1>Syllabus</h1>
+
+      <p>
+        Manage curriculum syllabus, chapters and topics.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="createSyllabus()">
+
+      <mat-icon>add</mat-icon>
+
+      Add Syllabus
+
+    </button>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- SUCCESS -->
+  <!-- ===================================================== -->
+
+  @if (successMessage) {
+
+  <div class="alert success">
+    <mat-icon>check_circle</mat-icon>
+    {{ successMessage }}
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- ERROR -->
+  <!-- ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+    <mat-icon>error</mat-icon>
+    {{ errorMessage }}
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- FILTER CARD -->
+  <!-- ===================================================== -->
+
+  <div class="filter-card">
+
+    <div class="filter-row">
+
+      <!-- SEARCH -->
+
+      <div class="filter-field search-field">
+
+        <label>Search</label>
+
+        <div class="search-wrapper">
+
+          <mat-icon>search</mat-icon>
+
+          <input
+            type="text"
+            [(ngModel)]="searchText"
+            (input)="onSearchInput()"
+            placeholder="Search title, chapter, topic..." />
+
+        </div>
+
+      </div>
+
+
+      <!-- CURRICULUM -->
+
+      <div class="filter-field">
+
+        <label>Curriculum</label>
+
+        <select
+          [(ngModel)]="selectedCurriculumId"
+          (change)="onCurriculumChange()">
+
+          <option [ngValue]="null">
+            All Curriculums
+          </option>
+
+          @for (
+          curriculum of curriculumOptions;
+          track curriculum.id
+          ) {
+
+          <option [ngValue]="curriculum.id">
+            {{ curriculum.name }}
+          </option>
+
+          }
+
+        </select>
+
+      </div>
+
+
+      <!-- SUBJECT -->
+
+      <div class="filter-field">
+
+        <label>Subject</label>
+
+        <select
+          [(ngModel)]="selectedSubjectId"
+          (change)="onSubjectChange()">
+
+          <option [ngValue]="null">
+            All Subjects
+          </option>
+
+          @for (
+          subject of subjectOptions;
+          track subject.id
+          ) {
+
+          <option [ngValue]="subject.id">
+            {{ subject.name }}
+          </option>
+
+          }
+
+        </select>
+
+      </div>
+
+
+      <!-- STATUS -->
+
+      <div class="filter-field">
+
+        <label>Status</label>
+
+        <select
+          [(ngModel)]="statusFilter"
+          (change)="onStatusChange()">
+
+          <option value="ALL">
+            All Status
+          </option>
+
+          <option value="ACTIVE">
+            Active
+          </option>
+
+          <option value="INACTIVE">
+            Inactive
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- CLEAR -->
+
+      <div class="clear-filter">
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="clearFilters()">
+
+          <mat-icon>filter_alt_off</mat-icon>
+
+          Clear
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- TABLE CARD -->
+  <!-- ===================================================== -->
+
+  <div class="table-card">
+
+    <!-- LOADING -->
+
+    @if (loading) {
+
+    <div class="loading-container">
+
+      <mat-icon class="spin">
+        refresh
+      </mat-icon>
+
+      <span>
+          Loading syllabus...
+        </span>
+
+    </div>
+
+    }
+
+
+    @if (!loading) {
+
+    <!-- EMPTY -->
+
+    @if (syllabuses.length === 0) {
+
+    <div class="empty-state">
+
+      <mat-icon>menu_book</mat-icon>
+
+      <h3>
+        No syllabus found
+      </h3>
+
+      <p>
+        No syllabus matches the selected filters.
+      </p>
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="createSyllabus()">
+
+        <mat-icon>add</mat-icon>
+
+        Add Syllabus
+
+      </button>
+
+    </div>
+
+    }
+
+
+    <!-- TABLE -->
+
+    @if (syllabuses.length > 0) {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>#</th>
+
+          <th>Curriculum</th>
+
+          <th>Subject</th>
+
+          <th>Chapter</th>
+
+          <th>Topic</th>
+
+          <th>Sequence</th>
+
+          <th>Hours</th>
+
+          <th>Status</th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        @for (
+        item of syllabuses;
+        track item.id;
+        let i = $index
+        ) {
+
+        <tr>
+
+          <!-- NUMBER -->
+
+          <td class="number-cell">
+            {{ (currentPage * pageSize) + i + 1 }}
+          </td>
+
+
+          <!-- CURRICULUM -->
+
+          <td>
+
+            <div class="primary-text">
+              {{ item.curriculumName || '-' }}
+            </div>
+
+            @if (item.curriculumCode) {
+
+            <div class="secondary-text">
+              {{ item.curriculumCode }}
+            </div>
+
+            }
+
+          </td>
+
+
+          <!-- SUBJECT -->
+
+          <td>
+
+            <div class="primary-text">
+              {{ item.subjectName || '-' }}
+            </div>
+
+            @if (item.subjectCode) {
+
+            <div class="secondary-text">
+              {{ item.subjectCode }}
+            </div>
+
+            }
+
+          </td>
+
+
+          <!-- CHAPTER -->
+
+          <td>
+
+            <div class="chapter-cell">
+
+              <strong>
+                {{ item.chapterName }}
+              </strong>
+
+              <span>
+                        {{ item.title }}
+                      </span>
+
+            </div>
+
+          </td>
+
+
+          <!-- TOPIC -->
+
+          <td>
+
+            {{ item.topicName || '-' }}
+
+          </td>
+
+
+          <!-- SEQUENCE -->
+
+          <td class="center-cell">
+
+                    <span class="sequence-badge">
+                      {{ item.sequenceNo }}
+                    </span>
+
+          </td>
+
+
+          <!-- HOURS -->
+
+          <td class="center-cell">
+
+            @if (
+            item.estimatedHours !== null &&
+            item.estimatedHours !== undefined
+            ) {
+
+            {{ item.estimatedHours }}
+
+            } @else {
+
+            -
+
+            }
+
+          </td>
+
+
+          <!-- STATUS -->
+
+          <td>
+
+                    <span
+                      class="status-badge"
+                      [class.active]="item.active"
+                      [class.inactive]="!item.active">
+
+                      {{ item.active ? 'Active' : 'Inactive' }}
+
+                    </span>
+
+          </td>
+
+
+          <!-- ACTIONS -->
+
+          <td class="actions">
+
+            <button
+              type="button"
+              class="icon-button"
+              title="View"
+              (click)="viewSyllabus(item.id)">
+
+              <mat-icon>
+                visibility
+              </mat-icon>
+
+            </button>
+
+
+            <button
+              type="button"
+              class="icon-button"
+              title="Edit"
+              (click)="editSyllabus(item.id)">
+
+              <mat-icon>
+                edit
+              </mat-icon>
+
+            </button>
+
+
+            <button
+              type="button"
+              class="icon-button"
+              [title]="
+                        item.active
+                          ? 'Deactivate'
+                          : 'Activate'
+                      "
+              (click)="toggleStatus(item)">
+
+              <mat-icon>
+                {{
+                item.active
+                ? 'toggle_on'
+                : 'toggle_off'
+                }}
+              </mat-icon>
+
+            </button>
+
+
+            <button
+              type="button"
+              class="icon-button danger"
+              title="Delete"
+              (click)="deleteSyllabus(item)">
+
+              <mat-icon>
+                delete
+              </mat-icon>
+
+            </button>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- PAGINATION -->
+    <!-- ================================================= -->
+
+    <div class="pagination">
+
+      <div class="pagination-info">
+
+        Showing
+        <strong>{{ startRecord }}</strong>
+        -
+        <strong>{{ endRecord }}</strong>
+        of
+        <strong>{{ totalElements }}</strong>
+
+      </div>
+
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="currentPage === 0"
+          (click)="previousPage()">
+
+          <mat-icon>
+            chevron_left
+          </mat-icon>
+
+        </button>
+
+
+        <span class="page-number">
+
+              Page
+              <strong>{{ currentPage + 1 }}</strong>
+              of
+              <strong>{{ totalPages }}</strong>
+
+            </span>
+
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="
+                currentPage >= totalPages - 1
+              "
+          (click)="nextPage()">
+
+          <mat-icon>
+            chevron_right
+          </mat-icon>
+
+        </button>
+
+      </div>
+
+    </div>
+
+    }
+
+    }
+
+  </div>
+
+</div>

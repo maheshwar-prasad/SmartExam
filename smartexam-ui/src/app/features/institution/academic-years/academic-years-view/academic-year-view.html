@@ -1,0 +1,308 @@
+<div class="page-container">
+
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        <span>Institution</span>
+        <span>/</span>
+        <span>Academic Years</span>
+        <span>/</span>
+        <strong>View Academic Year</strong>
+      </div>
+
+      <h1>Academic Year Details</h1>
+
+      <p>
+        View academic year information.
+      </p>
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="goBack()">
+
+        ← Back
+
+      </button>
+
+      <button
+        *ngIf="academicYear"
+        type="button"
+        class="edit-button"
+        (click)="editAcademicYear()">
+
+        ✎ Edit
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <div
+    *ngIf="errorMessage"
+    class="alert error-alert">
+
+    {{ errorMessage }}
+
+  </div>
+
+  <div
+    *ngIf="loading"
+    class="loading-card">
+
+    Loading academic year details...
+
+  </div>
+
+  <div
+    *ngIf="!loading && academicYear"
+    class="details-card">
+
+    <div class="details-header">
+
+      <div class="title-section">
+
+        <div class="calendar-icon">
+          📅
+        </div>
+
+        <div>
+          <h2>
+            {{ academicYear.name }}
+          </h2>
+
+          <p>
+            {{ academicYear.code }}
+          </p>
+        </div>
+
+      </div>
+
+      <div class="status-section">
+
+        <span
+          class="status-badge"
+          [class.active]="academicYear.active"
+          [class.inactive]="!academicYear.active">
+
+          {{
+            academicYear.active
+              ? 'Active'
+              : 'Inactive'
+          }}
+
+        </span>
+
+        <span
+          *ngIf="academicYear.currentYear"
+          class="current-badge">
+
+          Current Year
+
+        </span>
+
+      </div>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="details-section">
+
+      <h3>Academic Year Information</h3>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+          <span class="detail-label">
+            Academic Year Name
+          </span>
+
+          <span class="detail-value">
+            {{ academicYear.name }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="detail-label">
+            Academic Year Code
+          </span>
+
+          <span class="detail-value">
+            {{ academicYear.code }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="detail-label">
+            Start Date
+          </span>
+
+          <span class="detail-value">
+            {{
+              academicYear.startDate
+                | date: 'dd MMMM yyyy'
+            }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="detail-label">
+            End Date
+          </span>
+
+          <span class="detail-value">
+            {{
+              academicYear.endDate
+                | date: 'dd MMMM yyyy'
+            }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="detail-label">
+            Organization ID
+          </span>
+
+          <span class="detail-value">
+            {{ academicYear.organizationId }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="detail-label">
+            Academic Year ID
+          </span>
+
+          <span class="detail-value">
+            {{ academicYear.id }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="detail-label">
+            Status
+          </span>
+
+          <span class="detail-value">
+            {{
+              academicYear.active
+                ? 'Active'
+                : 'Inactive'
+            }}
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="detail-label">
+            Current Academic Year
+          </span>
+
+          <span class="detail-value">
+            {{
+              academicYear.currentYear
+                ? 'Yes'
+                : 'No'
+            }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div
+      *ngIf="
+        academicYear.createdAt ||
+        academicYear.updatedAt
+      "
+      class="details-section audit-section">
+
+      <h3>Audit Information</h3>
+
+      <div class="details-grid">
+
+        <div
+          *ngIf="academicYear.createdAt"
+          class="detail-item">
+
+          <span class="detail-label">
+            Created At
+          </span>
+
+          <span class="detail-value">
+            {{
+              academicYear.createdAt
+                | date: 'dd MMM yyyy, hh:mm a'
+            }}
+          </span>
+
+        </div>
+
+        <div
+          *ngIf="academicYear.updatedAt"
+          class="detail-item">
+
+          <span class="detail-label">
+            Updated At
+          </span>
+
+          <span class="detail-value">
+            {{
+              academicYear.updatedAt
+                | date: 'dd MMM yyyy, hh:mm a'
+            }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="footer-actions">
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="goBack()">
+
+        ← Back to Academic Years
+
+      </button>
+
+      <button
+        type="button"
+        class="edit-button"
+        (click)="editAcademicYear()">
+
+        ✎ Edit Academic Year
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

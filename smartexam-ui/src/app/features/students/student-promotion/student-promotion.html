@@ -1,0 +1,630 @@
+<div class="promotion-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div>
+      <h1>Student Promotion</h1>
+      <p>
+        Promote students from one academic session to another.
+      </p>
+    </div>
+
+    <div class="header-icon">
+      <mat-icon>trending_up</mat-icon>
+    </div>
+
+  </div>
+
+
+  <!-- Error -->
+  @if (errorMessage) {
+  <div class="alert alert-error">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+  </div>
+  }
+
+
+  <!-- Success -->
+  @if (successMessage) {
+  <div class="alert alert-success">
+    <mat-icon>check_circle_outline</mat-icon>
+    <span>{{ successMessage }}</span>
+  </div>
+  }
+
+
+  <!-- Source Selection -->
+  <section class="card">
+
+    <div class="card-header">
+
+      <div>
+        <h2>Source Class</h2>
+        <p>Select the students you want to promote.</p>
+      </div>
+
+      <span class="step-number">1</span>
+
+    </div>
+
+
+    <div class="form-grid">
+
+      <!-- Academic Session -->
+      <div class="form-group">
+
+        <label for="sourceSession">
+          Academic Session
+          <span>*</span>
+        </label>
+
+        <select
+          id="sourceSession"
+          name="sourceAcademicSessionId"
+          [(ngModel)]="sourceAcademicSessionId"
+          (ngModelChange)="onSourceSessionChange()">
+
+          <option [value]="null">
+            Select Academic Session
+          </option>
+
+          <option
+            *ngFor="let session of academicSessions"
+            [value]="session.id">
+
+            {{ session.name }}
+
+          </option>
+
+        </select>
+      </div>
+      <!-- Class -->
+      <div class="form-group">
+
+        <label for="sourceClass">
+          Class
+          <span>*</span>
+        </label>
+
+        <select
+          id="sourceClass"
+          name="sourceClassRoomId"
+          [(ngModel)]="sourceClassRoomId"
+          (ngModelChange)="onSourceClassChange()"
+          [disabled]="sourceAcademicSessionId === null">
+
+          <option [ngValue]="null">
+            Select Class
+          </option>
+
+          @for (classRoom of classRooms; track classRoom.id) {
+          <option [ngValue]="classRoom.id">
+            {{ classRoom.name }}
+          </option>
+          }
+
+        </select>
+
+      </div>
+
+
+      <!-- Section -->
+      <div class="form-group">
+
+        <label for="sourceSection">
+          Section
+          <span class="optional">(Optional)</span>
+        </label>
+
+        <select
+          id="sourceSection"
+          name="sourceSectionId"
+          [(ngModel)]="sourceSectionId"
+          (ngModelChange)="onSourceSectionChange()"
+          [disabled]="sourceClassRoomId === null">
+
+          <option [ngValue]="null">
+            All Sections
+          </option>
+
+          @for (section of sourceSections; track section.id) {
+          <option [ngValue]="section.id">
+            {{ section.name }}
+          </option>
+          }
+
+        </select>
+
+      </div>
+
+    </div>
+
+
+    <div class="source-actions">
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="loadEligibleStudents()"
+        [disabled]="
+          loadingStudents ||
+          sourceAcademicSessionId === null ||
+          sourceClassRoomId === null
+        ">
+
+        @if (loadingStudents) {
+        <span class="spinner"></span>
+        Loading...
+        } @else {
+        <mat-icon>search</mat-icon>
+        Load Eligible Students
+        }
+
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- Eligible Students -->
+  @if (eligibleStudents.length > 0 || loadingStudents) {
+
+  <section class="card students-card">
+
+    <div class="card-header">
+
+      <div>
+        <h2>Eligible Students</h2>
+        <p>
+          Select the students you want to promote.
+        </p>
+      </div>
+
+      <div class="selection-count">
+        <strong>{{ selectedStudentIds.length }}</strong>
+        of {{ eligibleStudents.length }} selected
+      </div>
+
+    </div>
+
+
+    @if (loadingStudents) {
+
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading eligible students...</p>
+    </div>
+
+    } @else if (eligibleStudents.length === 0) {
+
+    <div class="empty-state">
+      <p>No eligible students found.</p>
+    </div>
+
+    } @else {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th class="checkbox-column">
+            <input
+              type="checkbox"
+              [checked]="allStudentsSelected"
+              (change)="toggleAllStudents()"
+              />
+          </th>
+
+          <th>Student</th>
+          <th>Admission No.</th>
+          <th>Roll No.</th>
+          <th>Section</th>
+          <th>Enrollment Status</th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        student of eligibleStudents;
+        track student.studentId
+        ) {
+
+        <tr
+          [class.selected-row]="
+                    isStudentSelected(student.studentId)
+                  ">
+
+          <td class="checkbox-column">
+
+            <input
+              type="checkbox"
+              [checked]="
+                        isStudentSelected(student.studentId)
+                      "
+              (change)="
+                        toggleStudent(student.studentId)
+                      "
+              [attr.aria-label]="
+                        'Select ' + student.studentName
+                      ">
+
+          </td>
+
+
+          <td>
+
+            <div class="student-cell">
+
+              <div class="avatar">
+                {{ getInitials(student.studentName) }}
+              </div>
+
+              <div>
+                <strong>
+                  {{ student.studentName || '-' }}
+                </strong>
+
+                <span>
+                          {{ student.studentCode || '-' }}
+                        </span>
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <td>
+            {{ student.admissionNo || '-' }}
+          </td>
+
+
+          <td>
+            {{ student.rollNo || '-' }}
+          </td>
+
+
+          <td>
+            {{ student.sectionName || '-' }}
+          </td>
+
+
+          <td>
+
+                    <span
+                      class="status-badge"
+                      [class.status-active]="
+                        student.enrollmentStatus === 'ACTIVE'
+                      "
+                      [class.status-passed]="
+                        student.enrollmentStatus === 'PASSED'
+                      ">
+
+                      <span class="status-dot"></span>
+
+                      {{
+                        student.enrollmentStatus === 'PASSED'
+                          ? 'Passed'
+                          : 'Active'
+                      }}
+
+                    </span>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    @if (eligibleStudents.length === 0) {
+
+    <div class="empty-state">
+
+      <mat-icon>school</mat-icon>
+
+      <h3>No eligible students</h3>
+
+      <p>
+        No active or passed students were found
+        for the selected class.
+      </p>
+
+    </div>
+
+    }
+
+    }
+
+  </section>
+
+  }
+
+
+  <!-- Target Selection -->
+  @if (selectedCount > 0) {
+
+  <section class="card target-card">
+
+    <div class="card-header">
+
+      <div>
+        <h2>Target Class</h2>
+        <p>
+          Select where the selected students will be promoted.
+        </p>
+      </div>
+
+      <span class="step-number">2</span>
+
+    </div>
+
+
+    <div class="form-grid">
+
+      <!-- Target Session -->
+      <div class="form-group">
+
+        <label for="targetSession">
+          Academic Session
+          <span>*</span>
+        </label>
+
+        <select
+          id="targetSession"
+          name="targetAcademicSessionId"
+          [(ngModel)]="targetAcademicSessionId">
+
+          <option [ngValue]="null">
+            Select Academic Session
+          </option>
+
+          @for (session of academicSessions; track session.id) {
+          <option [ngValue]="session.id">
+            {{ session.name }}
+          </option>
+          }
+
+        </select>
+
+      </div>
+
+
+      <!-- Target Class -->
+      <div class="form-group">
+
+        <label for="targetClass">
+          Class
+          <span>*</span>
+        </label>
+
+        <select
+          id="targetClass"
+          name="targetClassRoomId"
+          [(ngModel)]="targetClassRoomId">
+
+          <option [ngValue]="null">
+            Select Class
+          </option>
+
+          @for (classRoom of classRooms; track classRoom.id) {
+          <option [ngValue]="classRoom.id">
+            {{ classRoom.name }}
+          </option>
+          }
+
+        </select>
+
+      </div>
+
+
+      <!-- Target Section -->
+      <div class="form-group">
+
+        <label for="targetSection">
+          Section
+          <span class="optional">(Optional)</span>
+        </label>
+
+        <select
+          id="targetSection"
+          name="targetSectionId"
+          [(ngModel)]="targetSectionId"
+          [disabled]="targetClassRoomId === null">
+
+          <option [ngValue]="null">
+            Select Section
+          </option>
+
+          @for (section of targetSections; track section.id) {
+          <option [ngValue]="section.id">
+            {{ section.name }}
+          </option>
+          }
+
+        </select>
+
+      </div>
+
+    </div>
+
+
+    <!-- Promotion Summary -->
+    <div class="promotion-summary">
+
+      <div class="summary-icon">
+        <mat-icon>swap_vert</mat-icon>
+      </div>
+
+      <div class="summary-content">
+
+        <strong>
+          Ready to promote {{ selectedCount }} student(s)
+        </strong>
+
+        <span>
+            The current enrollment will be marked as
+            <b>Promoted</b> and a new enrollment will be created
+            as <b>Active</b>.
+          </span>
+
+      </div>
+
+    </div>
+
+
+    <div class="target-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="selectedStudentIds = []">
+
+        <mat-icon>clear</mat-icon>
+        Clear Selection
+
+      </button>
+
+
+      <button
+        type="button"
+        class="primary-button promote-button"
+        (click)="promoteStudents()"
+        [disabled]="
+            promoting ||
+            targetAcademicSessionId === null ||
+            targetClassRoomId === null
+          ">
+
+        @if (promoting) {
+
+        <span class="spinner"></span>
+        Promoting...
+
+        } @else {
+
+        <mat-icon>trending_up</mat-icon>
+        Promote {{ selectedCount }} Student(s)
+
+        }
+
+      </button>
+
+    </div>
+
+  </section>
+
+  }
+
+
+  <!-- Promotion Result -->
+  @if (promotionResult) {
+
+  <section class="card result-card">
+
+    <div class="card-header">
+
+      <div>
+        <h2>Promotion Result</h2>
+        <p>
+          Summary of the promotion operation.
+        </p>
+      </div>
+
+    </div>
+
+
+    <div class="result-summary">
+
+      <div class="result-item">
+        <strong>
+          {{ promotionResult.totalStudents }}
+        </strong>
+        <span>Total</span>
+      </div>
+
+      <div class="result-item success">
+        <strong>
+          {{ promotionResult.promotedStudents }}
+        </strong>
+        <span>Promoted</span>
+      </div>
+
+      <div class="result-item failed">
+        <strong>
+          {{ promotionResult.failedStudents }}
+        </strong>
+        <span>Failed</span>
+      </div>
+
+    </div>
+
+
+    @if (promotionResult.results.length > 0) {
+
+    <div class="result-list">
+
+      @for (
+      result of promotionResult.results;
+      track result.studentId
+      ) {
+
+      <div class="result-row">
+
+        <div
+          class="result-status"
+          [class.success]="result.promoted"
+          [class.failed]="!result.promoted">
+
+          <mat-icon>
+            {{
+            result.promoted
+            ? 'check_circle'
+            : 'error'
+            }}
+          </mat-icon>
+
+        </div>
+
+        <div class="result-info">
+
+          <strong>
+            {{ result.studentName || 'Student' }}
+          </strong>
+
+          <span>
+                  {{ result.message }}
+                </span>
+
+        </div>
+
+      </div>
+
+      }
+
+    </div>
+
+    }
+
+  </section>
+
+  }
+
+</div>

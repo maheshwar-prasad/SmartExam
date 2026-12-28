@@ -1,0 +1,543 @@
+<div class="page-container">
+
+  <!-- =========================================================
+       HEADER
+       ========================================================= -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Academics</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>Sections</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>
+          {{ isEditMode ? 'Edit' : 'Create' }}
+        </span>
+
+      </div>
+
+
+      <h1>
+        {{ pageTitle }}
+      </h1>
+
+
+      <p>
+        {{ isEditMode
+        ? 'Update section details.'
+        : 'Create a new section for a class.'
+        }}
+      </p>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="cancel()">
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Back to Sections
+
+    </button>
+
+  </div>
+
+
+  <!-- =========================================================
+       ERROR MESSAGE
+       ========================================================= -->
+
+  @if (errorMessage) {
+
+  <div class="alert-error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =========================================================
+       SUCCESS MESSAGE
+       ========================================================= -->
+
+  @if (successMessage) {
+
+  <div class="alert-success">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    <span>
+        {{ successMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =========================================================
+       LOADING
+       ========================================================= -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <p>
+      Loading section...
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- =========================================================
+       FORM
+       ========================================================= -->
+
+  @if (!loading) {
+
+  <div class="form-card">
+
+    <div class="form-card-header">
+
+      <div>
+
+        <h2>
+          Section Information
+        </h2>
+
+        <p>
+          Select the academic session and class,
+          then enter the section details.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="form-content">
+
+
+      <!-- ===================================================
+           ACADEMIC SESSION
+           =================================================== -->
+
+      <div class="form-group">
+
+        <label for="academicSession">
+
+          Academic Session
+
+          <span class="required">
+              *
+            </span>
+
+        </label>
+
+
+        <select
+          id="academicSession"
+          name="academicSession"
+          [(ngModel)]="section.academicSessionId"
+          (ngModelChange)="onAcademicSessionChange()">
+
+          <option [ngValue]="0">
+            Select Academic Session
+          </option>
+
+          @for (
+          session of academicSessions;
+          track session.id
+          ) {
+
+          <option
+            [ngValue]="session.id">
+
+            {{ session.name }}
+
+          </option>
+
+          }
+
+        </select>
+
+
+        @if (academicSessions.length === 0) {
+
+        <small class="field-hint">
+
+          No active academic sessions found.
+
+        </small>
+
+        }
+
+      </div>
+
+
+      <!-- ===================================================
+           CLASS
+           =================================================== -->
+
+      <div class="form-group">
+
+        <label for="classRoom">
+
+          Class
+
+          <span class="required">
+              *
+            </span>
+
+        </label>
+
+
+        <select
+          id="classRoom"
+          name="classRoom"
+          [(ngModel)]="section.classRoomId"
+          [disabled]="!section.academicSessionId">
+
+          <option [ngValue]="0">
+            Select Class
+          </option>
+
+          @for (
+          classRoom of classRooms;
+          track classRoom.id
+          ) {
+
+          <option
+            [ngValue]="classRoom.id">
+
+            {{ classRoom.name }}
+
+            @if (classRoom.code) {
+            ({{ classRoom.code }})
+            }
+
+          </option>
+
+          }
+
+        </select>
+
+
+        @if (
+        section.academicSessionId &&
+        classRooms.length === 0
+        ) {
+
+        <small class="field-hint">
+
+          No active classes found for this
+          academic session.
+
+        </small>
+
+        }
+
+      </div>
+
+
+      <!-- ===================================================
+           SECTION NAME
+           =================================================== -->
+
+      <div class="form-group">
+
+        <label for="sectionName">
+
+          Section Name
+
+          <span class="required">
+              *
+            </span>
+
+        </label>
+
+
+        <input
+          id="sectionName"
+          name="sectionName"
+          type="text"
+          [(ngModel)]="section.name"
+          placeholder="Enter section name"
+          maxlength="100"
+          autocomplete="off"
+        />
+
+
+        <small class="field-hint">
+
+          Example: A, B, C or Section A.
+
+        </small>
+
+      </div>
+
+
+      <!-- ===================================================
+           SECTION CODE
+           =================================================== -->
+
+      <div class="form-group">
+
+        <label for="sectionCode">
+
+          Section Code
+
+          <span class="required">
+              *
+            </span>
+
+        </label>
+
+
+        <input
+          id="sectionCode"
+          name="sectionCode"
+          type="text"
+          [(ngModel)]="section.code"
+          placeholder="Enter section code"
+          maxlength="30"
+          autocomplete="off"
+        />
+
+
+        <small class="field-hint">
+
+          Example: SEC-A or IX-A.
+
+        </small>
+
+      </div>
+
+
+      <!-- ===================================================
+           CAPACITY
+           =================================================== -->
+
+      <div class="form-group">
+
+        <label for="capacity">
+          Capacity
+        </label>
+
+
+        <input
+          id="capacity"
+          name="capacity"
+          type="number"
+          [(ngModel)]="section.capacity"
+          placeholder="Enter capacity"
+          min="1"
+          max="10000"
+        />
+
+
+        <small class="field-hint">
+
+          Maximum number of students allowed
+          in this section.
+
+        </small>
+
+      </div>
+
+
+      <!-- ===================================================
+           DISPLAY ORDER
+           =================================================== -->
+
+      <div class="form-group">
+
+        <label for="displayOrder">
+          Display Order
+        </label>
+
+
+        <input
+          id="displayOrder"
+          name="displayOrder"
+          type="number"
+          [(ngModel)]="section.displayOrder"
+          placeholder="Enter display order"
+          min="1"
+        />
+
+
+        <small class="field-hint">
+
+          Optional order used when displaying
+          sections.
+
+        </small>
+
+      </div>
+
+
+      <!-- ===================================================
+           DESCRIPTION
+           =================================================== -->
+
+      <div class="form-group full-width">
+
+        <label for="description">
+          Description
+        </label>
+
+
+        <textarea
+          id="description"
+          name="description"
+          [(ngModel)]="section.description"
+          placeholder="Enter section description"
+          rows="4"
+          maxlength="500">
+          </textarea>
+
+
+        <small class="field-hint">
+
+          Optional description for this section.
+
+        </small>
+
+      </div>
+
+
+      <!-- ===================================================
+           ACTIVE
+           =================================================== -->
+
+      @if (isEditMode) {
+
+      <div class="form-group full-width">
+
+        <label class="checkbox-container">
+
+          <input
+            type="checkbox"
+            name="active"
+            [(ngModel)]="section.active"
+          />
+
+          <span class="checkmark"></span>
+
+          <span class="checkbox-label">
+                Active
+              </span>
+
+        </label>
+
+
+        <small class="field-hint">
+
+          Inactive sections will not be available
+          for new academic operations.
+
+        </small>
+
+      </div>
+
+      }
+
+
+    </div>
+
+
+    <!-- =====================================================
+         FORM ACTIONS
+         ===================================================== -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="saving"
+        (click)="cancel()">
+
+        <mat-icon>
+          close
+        </mat-icon>
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="saving"
+        (click)="save()">
+
+        @if (saving) {
+
+        <mat-icon class="button-spinner">
+          sync
+        </mat-icon>
+
+        {{ isEditMode
+        ? 'Updating...'
+        : 'Creating...'
+        }}
+
+        } @else {
+
+        <mat-icon>
+          {{ isEditMode ? 'save' : 'add' }}
+        </mat-icon>
+
+        {{ isEditMode
+        ? 'Update Section'
+        : 'Create Section'
+        }}
+
+        }
+
+      </button>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

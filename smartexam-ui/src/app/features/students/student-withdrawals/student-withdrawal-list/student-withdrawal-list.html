@@ -1,0 +1,691 @@
+<div class="page">
+
+  <!-- =====================================================
+       PAGE HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div class="page-header-left">
+
+      <div class="breadcrumb">
+        <span>Students</span>
+        <span class="separator">/</span>
+        <strong>Withdrawn Students</strong>
+      </div>
+
+      <h1>Withdrawn Students</h1>
+
+      <p>
+        Manage students who have withdrawn from the institution.
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="button primary"
+      (click)="addWithdrawal()">
+
+      <span class="button-icon">+</span>
+      Add Withdrawal
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       ALERTS
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert alert-error">
+
+    <div class="alert-icon">!</div>
+
+    <div class="alert-content">
+
+      <strong>Unable to complete operation</strong>
+
+      <span>
+          {{ errorMessage }}
+        </span>
+
+    </div>
+
+    <button
+      type="button"
+      class="alert-close"
+      (click)="errorMessage = ''">
+
+      ×
+
+    </button>
+
+  </div>
+
+  }
+
+
+  @if (successMessage) {
+
+  <div class="alert alert-success">
+
+    <div class="alert-icon">✓</div>
+
+    <div class="alert-content">
+
+      <strong>Success</strong>
+
+      <span>
+          {{ successMessage }}
+        </span>
+
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       SUMMARY
+       ===================================================== -->
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+
+      <div class="summary-icon total-icon">
+        ↪
+      </div>
+
+      <div class="summary-content">
+
+        <span class="summary-label">
+          Withdrawn Students
+        </span>
+
+        <strong class="summary-value">
+          {{ totalElements }}
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <div class="summary-card">
+
+      <div class="summary-icon active-icon">
+        ✓
+      </div>
+
+      <div class="summary-content">
+
+        <span class="summary-label">
+          Active Records
+        </span>
+
+        <strong class="summary-value">
+          {{
+          withdrawals.filter(
+          w => w.active
+          ).length
+          }}
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <div class="summary-card">
+
+      <div class="summary-icon inactive-icon">
+        −
+      </div>
+
+      <div class="summary-content">
+
+        <span class="summary-label">
+          Inactive Records
+        </span>
+
+        <strong class="summary-value">
+          {{
+          withdrawals.filter(
+          w => !w.active
+          ).length
+          }}
+        </strong>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       FILTER CARD
+       ===================================================== -->
+
+  <div class="filter-card">
+
+    <div class="filter-row">
+
+
+      <!-- Search -->
+
+      <div class="search-wrapper">
+
+        <span class="search-icon">
+          ⌕
+        </span>
+
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange()"
+          placeholder="Search by student name, code, admission no, mobile or reason">
+
+      </div>
+
+
+      <!-- Status -->
+
+      <div class="filter-control">
+
+        <label for="statusFilter">
+          Status
+        </label>
+
+        <select
+          id="statusFilter"
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="onStatusChange()">
+
+          <option value="ALL">
+            All Status
+          </option>
+
+          <option value="ACTIVE">
+            Active
+          </option>
+
+          <option value="INACTIVE">
+            Inactive
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- Clear -->
+
+      @if (
+      searchTerm ||
+      statusFilter !== 'ALL'
+      ) {
+
+      <button
+        type="button"
+        class="clear-button"
+        (click)="clearFilters()">
+
+        Clear Filters
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       TABLE CARD
+       ===================================================== -->
+
+  <div class="table-card">
+
+
+    <!-- Loading -->
+
+    @if (loading) {
+
+    <div class="loading-state">
+
+      <div class="spinner"></div>
+
+      <span>
+          Loading withdrawn students...
+        </span>
+
+    </div>
+
+    }
+
+
+    <!-- Table -->
+
+    @if (!loading) {
+
+    @if (filteredWithdrawals.length > 0) {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th class="student-column">
+            Student
+          </th>
+
+          <th>
+            Admission No.
+          </th>
+
+          <th>
+            Last Class
+          </th>
+
+          <th>
+            Withdrawal Date
+          </th>
+
+          <th>
+            Reason
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        withdrawal of filteredWithdrawals;
+        track trackById($index, withdrawal)
+        ) {
+
+        <tr>
+
+          <!-- Student -->
+
+          <td>
+
+            <div class="student-cell">
+
+              <div class="student-avatar">
+
+                {{ getInitials(
+                withdrawal.studentName
+                ) }}
+
+              </div>
+
+              <div class="student-info">
+
+                <strong>
+                  {{
+                  withdrawal.studentName ||
+                  'Unknown Student'
+                  }}
+                </strong>
+
+                <span>
+                          {{
+                            withdrawal.studentCode ||
+                            'No student code'
+                          }}
+                        </span>
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- Admission -->
+
+          <td>
+
+                    <span class="normal-text">
+
+                      {{
+                        withdrawal.admissionNo ||
+                        '-'
+                      }}
+
+                    </span>
+
+          </td>
+
+
+          <!-- Last Class -->
+
+          <td>
+
+                    <span class="normal-text">
+
+                      {{
+                        withdrawal.lastClassName ||
+                        '-'
+                      }}
+
+                    </span>
+
+          </td>
+
+
+          <!-- Withdrawal Date -->
+
+          <td>
+
+                    <span class="date-text">
+
+                      {{
+                        formatDate(
+                          withdrawal.withdrawalDate
+                        )
+                      }}
+
+                    </span>
+
+          </td>
+
+
+          <!-- Reason -->
+
+          <td>
+
+                    <span
+                      class="reason"
+                      [title]="withdrawal.reason">
+
+                      {{
+                        withdrawal.reason ||
+                        '-'
+                      }}
+
+                    </span>
+
+          </td>
+
+
+          <!-- Status -->
+
+          <td>
+
+            @if (withdrawal.active) {
+
+            <span class="status active">
+
+                        <span class="status-dot"></span>
+
+                        Active
+
+                      </span>
+
+            } @else {
+
+            <span class="status inactive">
+
+                        <span class="status-dot"></span>
+
+                        Inactive
+
+                      </span>
+
+            }
+
+          </td>
+
+
+          <!-- Actions -->
+
+          <td>
+
+            <div class="row-actions">
+
+
+              <!-- View -->
+
+              <button
+                type="button"
+                class="icon-button view"
+                title="View"
+                (click)="viewWithdrawal(
+                          withdrawal.id
+                        )">
+
+                👁
+
+              </button>
+
+
+              <!-- Edit -->
+
+              <button
+                type="button"
+                class="icon-button edit"
+                title="Edit"
+                (click)="editWithdrawal(
+                          withdrawal.id
+                        )">
+
+                ✎
+
+              </button>
+
+
+              <!-- Activate -->
+
+              @if (!withdrawal.active) {
+
+              <button
+                type="button"
+                class="icon-button activate"
+                title="Activate"
+                [disabled]="actionLoading"
+                (click)="activate(
+                            withdrawal
+                          )">
+
+                ✓
+
+              </button>
+
+              }
+
+
+              <!-- Deactivate -->
+
+              @if (withdrawal.active) {
+
+              <button
+                type="button"
+                class="icon-button deactivate"
+                title="Deactivate"
+                [disabled]="actionLoading"
+                (click)="deactivate(
+                            withdrawal
+                          )">
+
+                ×
+
+              </button>
+
+              }
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- =================================================
+         TABLE FOOTER
+         ================================================= -->
+
+    <div class="table-footer">
+
+      <div class="result-count">
+
+        Showing
+
+        <strong>
+          {{
+          filteredWithdrawals.length
+          }}
+        </strong>
+
+        of
+
+        <strong>
+          {{ totalElements }}
+        </strong>
+
+        withdrawn student
+        {{
+        totalElements === 1
+        ? ''
+        : 's'
+        }}
+
+      </div>
+
+
+      @if (totalPages > 1) {
+
+      <div class="pagination">
+
+        <!-- Previous -->
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="
+                  currentPage === 0 ||
+                  loading
+                "
+          (click)="previousPage()">
+
+          ‹
+
+        </button>
+
+
+        <!-- Page Numbers -->
+
+        @for (
+        page of pages;
+        track page
+        ) {
+
+        <button
+          type="button"
+          class="page-button"
+          [class.current]="
+                    page === currentPage
+                  "
+          (click)="goToPage(page)">
+
+          {{ page + 1 }}
+
+        </button>
+
+        }
+
+
+        <!-- Next -->
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="
+                  currentPage >= totalPages - 1 ||
+                  loading
+                "
+          (click)="nextPage()">
+
+          ›
+
+        </button>
+
+      </div>
+
+      }
+
+    </div>
+
+    } @else {
+    <!-- =================================================
+         EMPTY STATE
+         ================================================= -->
+    <div class="empty-state">
+      <div class="empty-icon">
+        ↪
+      </div>
+      <h3>
+        No withdrawn students found
+      </h3>
+      @if (
+      searchTerm ||
+      statusFilter !== 'ALL'
+      ) {
+      <p>
+        No records match your current filters.
+        Try changing the search or status filter.
+      </p>
+      <button
+        type="button"
+        class="button secondary"
+        (click)="clearFilters()">
+        Clear Filters
+      </button>
+      } @else {
+      <p>
+        There are currently no withdrawn student
+        records.
+      </p>
+      <button
+        type="button"
+        class="button primary"
+        (click)="addWithdrawal()">
+        + Add Withdrawal
+      </button>
+      }
+    </div>
+    }
+    }
+  </div>
+</div>

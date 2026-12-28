@@ -1,0 +1,171 @@
+<div class="page-container">
+  <div class="breadcrumb">
+    <span (click)="backToList()">Academics</span>
+    <mat-icon>chevron_right</mat-icon>
+    <span (click)="backToList()">Grading System</span>
+    <mat-icon>chevron_right</mat-icon>
+    <strong>View Details</strong>
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h1>Grading System Details</h1>
+      <p>Review the grading scale, percentage ranges and pass criteria.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-secondary" (click)="backToList()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to List
+      </button>
+
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="!gradingSystem"
+        (click)="edit()">
+        <mat-icon>edit</mat-icon>
+        Edit Grading System
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    Loading grading system...
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    <mat-icon>error_outline</mat-icon>
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="!loading && gradingSystem as system">
+    <div class="summary-card">
+      <div class="summary-icon">
+        <mat-icon>grading</mat-icon>
+      </div>
+
+      <div class="summary-info">
+        <h2>{{ system.name }}</h2>
+        <p>{{ system.code }}</p>
+        <p class="description">
+          {{ system.description || 'No description provided' }}
+        </p>
+      </div>
+
+      <span class="status-badge" [class.inactive]="!system.active">
+        {{ system.active ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>Total Grade Bands</span>
+        <strong>{{ system.grades.length }}</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Passing Grades</span>
+        <strong>{{ passingGradesCount }}</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Failing Grades</span>
+        <strong>{{ failingGradesCount }}</strong>
+      </div>
+    </div>
+
+    <div class="details-card">
+      <div class="card-heading">
+        <mat-icon>info_outline</mat-icon>
+        <h2>General Information</h2>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <span>Grading System ID</span>
+          <strong>{{ system.id }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Organization ID</span>
+          <strong>{{ system.organizationId }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Name</span>
+          <strong>{{ system.name }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Code</span>
+          <strong>{{ system.code }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Created At</span>
+          <strong>
+            {{ system.createdAt ? (system.createdAt | date:'medium') : '—' }}
+          </strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Updated At</span>
+          <strong>
+            {{ system.updatedAt ? (system.updatedAt | date:'medium') : '—' }}
+          </strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="details-card">
+      <div class="card-heading">
+        <mat-icon>table_chart</mat-icon>
+        <h2>Grade Bands</h2>
+      </div>
+
+      <div class="table-wrapper" *ngIf="system.grades.length > 0">
+        <table>
+          <thead>
+          <tr>
+            <th>#</th>
+            <th>Grade</th>
+            <th>Minimum %</th>
+            <th>Maximum %</th>
+            <th>Grade Points</th>
+            <th>Remarks</th>
+            <th>Result</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          <tr *ngFor="let grade of system.grades; let i = index">
+            <td>{{ i + 1 }}</td>
+
+            <td>
+              <span class="grade-badge">{{ grade.grade }}</span>
+            </td>
+
+            <td>{{ grade.minimumPercentage | number:'1.2-2' }}%</td>
+            <td>{{ grade.maximumPercentage | number:'1.2-2' }}%</td>
+            <td>{{ grade.gradePoint ?? '—' }}</td>
+            <td>{{ grade.remarks || '—' }}</td>
+
+            <td>
+                <span
+                  class="result-badge"
+                  [class.fail]="!grade.passing">
+                  {{ grade.passing ? 'Pass' : 'Fail' }}
+                </span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="system.grades.length === 0" class="empty-state">
+        No grade bands have been configured.
+      </div>
+    </div>
+  </ng-container>
+</div>

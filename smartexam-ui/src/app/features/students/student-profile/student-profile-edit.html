@@ -1,0 +1,664 @@
+<div class="student-profile-edit-page">
+
+  <!-- ===================================================== -->
+  <!-- Page Header -->
+  <!-- ===================================================== -->
+
+  <div class="page-header">
+
+    <div class="header-left">
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="goBack()"
+        title="Back to profile">
+
+        <mat-icon>arrow_back</mat-icon>
+
+      </button>
+
+      <div>
+
+        <div class="breadcrumb">
+          Students / Student Profile / Edit
+        </div>
+
+        <h1>Edit Student Profile</h1>
+
+        <p>
+          Update personal and contact information
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- Loading -->
+  <!-- ===================================================== -->
+
+  <div
+    class="loading-container"
+    *ngIf="loading">
+
+    <div class="loading-spinner"></div>
+
+    <p>
+      Loading student information...
+    </p>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- Error -->
+  <!-- ===================================================== -->
+
+  <div
+    class="alert alert-error"
+    *ngIf="!loading && errorMessage">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+      {{ errorMessage }}
+    </span>
+
+    <button
+      type="button"
+      (click)="loadStudent()">
+
+      Retry
+
+    </button>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- Success -->
+  <!-- ===================================================== -->
+
+  <div
+    class="alert alert-success"
+    *ngIf="successMessage">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    <span>
+      {{ successMessage }}
+    </span>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- Form -->
+  <!-- ===================================================== -->
+
+  <form
+    *ngIf="!loading && student"
+    (ngSubmit)="save()"
+    class="profile-form">
+
+
+    <!-- =================================================== -->
+    <!-- Student Summary -->
+    <!-- =================================================== -->
+
+    <section class="section-card student-summary">
+
+      <div class="student-avatar">
+
+        <img
+          *ngIf="student.photoUrl"
+          [src]="student.photoUrl"
+          [alt]="student.firstName"
+        />
+
+        <span *ngIf="!student.photoUrl">
+
+          {{
+            (student.firstName?.charAt(0) || '') +
+            (student.lastName?.charAt(0) || '')
+              | uppercase
+          }}
+
+        </span>
+
+      </div>
+
+
+      <div class="student-summary-info">
+
+        <h2>
+          {{ student.firstName }}
+          {{ student.lastName }}
+        </h2>
+
+        <div class="student-meta">
+
+          <span>
+            <strong>Student Code:</strong>
+            {{ student.studentCode || '-' }}
+          </span>
+
+          <span class="separator">•</span>
+
+          <span>
+            <strong>Admission No:</strong>
+            {{ student.admissionNo || '-' }}
+          </span>
+
+          <span class="separator">•</span>
+
+          <span>
+            <strong>Status:</strong>
+
+            <span
+              class="status-badge"
+              [class.active]="student.active"
+              [class.inactive]="!student.active">
+
+              {{ student.active ? 'Active' : 'Inactive' }}
+
+            </span>
+
+          </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================== -->
+    <!-- Personal Information -->
+    <!-- =================================================== -->
+
+    <section class="section-card">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>
+            <mat-icon>person</mat-icon>
+            Personal Information
+          </h2>
+
+          <p>
+            Basic information about the student
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- First Name -->
+
+        <div class="form-group">
+
+          <label for="firstName">
+            First Name
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="firstName"
+            type="text"
+            name="firstName"
+            [(ngModel)]="form.firstName"
+            placeholder="Enter first name"
+            maxlength="100"
+            required
+          />
+
+        </div>
+
+
+        <!-- Last Name -->
+
+        <div class="form-group">
+
+          <label for="lastName">
+            Last Name
+          </label>
+
+          <input
+            id="lastName"
+            type="text"
+            name="lastName"
+            [(ngModel)]="form.lastName"
+            placeholder="Enter last name"
+            maxlength="100"
+          />
+
+        </div>
+
+
+        <!-- Date of Birth -->
+
+        <div class="form-group">
+
+          <label for="dateOfBirth">
+            Date of Birth
+          </label>
+
+          <input
+            id="dateOfBirth"
+            type="date"
+            name="dateOfBirth"
+            [(ngModel)]="form.dateOfBirth"
+          />
+
+        </div>
+
+
+        <!-- Gender -->
+
+        <div class="form-group">
+
+          <label for="gender">
+            Gender
+          </label>
+
+          <select
+            id="gender"
+            name="gender"
+            [(ngModel)]="form.gender">
+
+            <option value="">
+              Select gender
+            </option>
+
+            <option value="MALE">
+              Male
+            </option>
+
+            <option value="FEMALE">
+              Female
+            </option>
+
+            <option value="OTHER">
+              Other
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- Blood Group -->
+
+        <div class="form-group">
+
+          <label for="bloodGroup">
+            Blood Group
+          </label>
+
+          <select
+            id="bloodGroup"
+            name="bloodGroup"
+            [(ngModel)]="form.bloodGroup">
+
+            <option value="">
+              Select blood group
+            </option>
+
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================== -->
+    <!-- Parent / Guardian -->
+    <!-- =================================================== -->
+
+    <section class="section-card">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>
+            <mat-icon>family_restroom</mat-icon>
+            Parent / Guardian Information
+          </h2>
+
+          <p>
+            Parent and guardian details
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- Father -->
+
+        <div class="form-group">
+
+          <label for="fatherName">
+            Father's Name
+          </label>
+
+          <input
+            id="fatherName"
+            type="text"
+            name="fatherName"
+            [(ngModel)]="form.fatherName"
+            placeholder="Enter father's name"
+            maxlength="150"
+          />
+
+        </div>
+
+
+        <!-- Mother -->
+
+        <div class="form-group">
+
+          <label for="motherName">
+            Mother's Name
+          </label>
+
+          <input
+            id="motherName"
+            type="text"
+            name="motherName"
+            [(ngModel)]="form.motherName"
+            placeholder="Enter mother's name"
+            maxlength="150"
+          />
+
+        </div>
+
+
+        <!-- Guardian -->
+
+        <div class="form-group">
+
+          <label for="guardianName">
+            Guardian Name
+          </label>
+
+          <input
+            id="guardianName"
+            type="text"
+            name="guardianName"
+            [(ngModel)]="form.guardianName"
+            placeholder="Enter guardian name"
+            maxlength="150"
+          />
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================== -->
+    <!-- Contact Information -->
+    <!-- =================================================== -->
+
+    <section class="section-card">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>
+            <mat-icon>contact_phone</mat-icon>
+            Contact Information
+          </h2>
+
+          <p>
+            Student contact details and address
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- Mobile -->
+
+        <div class="form-group">
+
+          <label for="mobile">
+            Mobile
+          </label>
+
+          <input
+            id="mobile"
+            type="tel"
+            name="mobile"
+            [(ngModel)]="form.mobile"
+            placeholder="Enter mobile number"
+            maxlength="20"
+          />
+
+        </div>
+
+
+        <!-- Email -->
+
+        <div class="form-group">
+
+          <label for="email">
+            Email
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            name="email"
+            [(ngModel)]="form.email"
+            placeholder="Enter email address"
+            maxlength="150"
+          />
+
+        </div>
+
+
+        <!-- Address -->
+
+        <div class="form-group form-group-wide">
+
+          <label for="address">
+            Address
+          </label>
+
+          <textarea
+            id="address"
+            name="address"
+            [(ngModel)]="form.address"
+            placeholder="Enter complete address"
+            rows="4"
+            maxlength="500">
+          </textarea>
+
+        </div>
+
+
+        <!-- Photo URL -->
+
+        <div class="form-group form-group-wide">
+
+          <label for="photoUrl">
+            Photo URL
+          </label>
+
+          <input
+            id="photoUrl"
+            type="url"
+            name="photoUrl"
+            [(ngModel)]="form.photoUrl"
+            placeholder="https://example.com/student-photo.jpg"
+          />
+
+          <small>
+            Provide a publicly accessible image URL.
+          </small>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================== -->
+    <!-- Read Only Academic Information -->
+    <!-- =================================================== -->
+
+    <section
+      class="section-card"
+      *ngIf="student">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>
+            <mat-icon>school</mat-icon>
+            Academic Information
+          </h2>
+
+          <p>
+            Academic information is managed through enrollment.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="readonly-grid">
+
+        <div class="readonly-item">
+
+          <span class="label">
+            Student Code
+          </span>
+
+          <strong>
+            {{ student.studentCode || '-' }}
+          </strong>
+
+        </div>
+
+
+        <div class="readonly-item">
+
+          <span class="label">
+            Admission No
+          </span>
+
+          <strong>
+            {{ student.admissionNo || '-' }}
+          </strong>
+
+        </div>
+
+
+        <div class="readonly-item">
+
+          <span class="label">
+            Roll No
+          </span>
+
+          <strong>
+            {{ student.rollNo || '-' }}
+          </strong>
+
+        </div>
+
+
+        <div class="readonly-item">
+
+          <span class="label">
+            Organization
+          </span>
+
+          <strong>
+            {{ student.organizationName || '-' }}
+          </strong>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================== -->
+    <!-- Form Actions -->
+    <!-- =================================================== -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="saving"
+        (click)="cancel()">
+
+        <mat-icon>
+          close
+        </mat-icon>
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="saving">
+
+        <mat-icon>
+          {{ saving ? 'hourglass_top' : 'save' }}
+        </mat-icon>
+
+        {{ saving ? 'Saving...' : 'Save Changes' }}
+
+      </button>
+
+    </div>
+
+  </form>
+
+</div>

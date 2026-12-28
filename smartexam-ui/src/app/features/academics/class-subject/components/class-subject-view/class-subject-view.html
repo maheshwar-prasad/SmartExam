@@ -1,0 +1,465 @@
+<div class="page-container">
+
+  <!-- ============================================================
+       HEADER
+       ============================================================ -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Academics</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>Class Subjects</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>View</span>
+
+      </div>
+
+      <h1>
+        Class Subject Details
+      </h1>
+
+      <p>
+        View the subject assignment details for this class.
+      </p>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="back()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+        Back
+
+      </button>
+
+
+      @if (classSubject) {
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="edit()">
+
+        <mat-icon>
+          edit
+        </mat-icon>
+
+        Edit
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- ============================================================
+       ERROR
+       ============================================================ -->
+
+  @if (errorMessage) {
+
+  <div class="alert-error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- ============================================================
+       LOADING
+       ============================================================ -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <p>
+      Loading class subject...
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- ============================================================
+       CONTENT
+       ============================================================ -->
+
+  @if (!loading && classSubject) {
+
+  <div class="content-grid">
+
+
+    <!-- ========================================================
+         ASSIGNMENT INFORMATION
+         ======================================================== -->
+
+    <div class="detail-card">
+
+      <div class="card-header">
+
+        <div class="card-title">
+
+          <div class="title-icon">
+
+            <mat-icon>
+              class
+            </mat-icon>
+
+          </div>
+
+          <div>
+
+            <h2>
+              Assignment Information
+            </h2>
+
+            <p>
+              Class and subject mapping
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <span
+          class="status-badge"
+          [class.active]="classSubject.active"
+          [class.inactive]="!classSubject.active">
+
+            <span class="status-dot"></span>
+
+            {{ statusText }}
+
+          </span>
+
+      </div>
+
+
+      <div class="details-grid">
+
+
+        <!-- ====================================================
+             ACADEMIC SESSION
+             ==================================================== -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Academic Session
+            </span>
+
+          <span class="detail-value">
+
+              {{ classSubject.academicSessionName || '-' }}
+
+            </span>
+
+        </div>
+
+
+        <!-- ====================================================
+             CLASS
+             ==================================================== -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Class
+            </span>
+
+          <span class="detail-value">
+
+              {{ classSubject.classRoomName || '-' }}
+
+            </span>
+
+        </div>
+
+
+        <!-- ====================================================
+             SUBJECT
+             ==================================================== -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Subject
+            </span>
+
+          <span class="detail-value">
+
+              {{ classSubject.subjectName || '-' }}
+
+            </span>
+
+        </div>
+
+
+        <!-- ====================================================
+             SUBJECT CODE
+             ==================================================== -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Subject Code
+            </span>
+
+          <span class="detail-value">
+
+              {{ classSubject.subjectCode || '-' }}
+
+            </span>
+
+        </div>
+
+
+        <!-- ====================================================
+             ORGANIZATION
+             ==================================================== -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Organization
+            </span>
+
+          <span class="detail-value">
+
+              {{ classSubject.organizationName || '-' }}
+
+            </span>
+
+        </div>
+
+
+        <!-- ====================================================
+             RECORD ID
+             ==================================================== -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Record ID
+            </span>
+
+          <span class="detail-value">
+
+              #{{ classSubject.id }}
+
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ========================================================
+         STATUS CARD
+         ======================================================== -->
+
+    <div class="detail-card">
+
+      <div class="card-header">
+
+        <div class="card-title">
+
+          <div class="title-icon">
+
+            <mat-icon>
+              toggle_on
+            </mat-icon>
+
+          </div>
+
+          <div>
+
+            <h2>
+              Status
+            </h2>
+
+            <p>
+              Current assignment status
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="status-content">
+
+        @if (classSubject.active) {
+
+        <div class="status-large active">
+
+          <mat-icon>
+            check_circle
+          </mat-icon>
+
+          <div>
+
+            <strong>
+              Active
+            </strong>
+
+            <span>
+                  This subject is currently assigned to the class.
+                </span>
+
+          </div>
+
+        </div>
+
+        } @else {
+
+        <div class="status-large inactive">
+
+          <mat-icon>
+            cancel
+          </mat-icon>
+
+          <div>
+
+            <strong>
+              Inactive
+            </strong>
+
+            <span>
+                  This subject assignment is currently inactive.
+                </span>
+
+          </div>
+
+        </div>
+
+        }
+
+      </div>
+
+    </div>
+
+
+    <!-- ========================================================
+         AUDIT INFORMATION
+         ======================================================== -->
+
+    <div class="detail-card audit-card">
+
+      <div class="card-header">
+
+        <div class="card-title">
+
+          <div class="title-icon">
+
+            <mat-icon>
+              history
+            </mat-icon>
+
+          </div>
+
+          <div>
+
+            <h2>
+              Audit Information
+            </h2>
+
+            <p>
+              Record creation and modification details
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="details-grid">
+
+
+        <!-- ====================================================
+             CREATED AT
+             ==================================================== -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Created At
+            </span>
+
+          <span class="detail-value">
+
+              {{ formatDate(classSubject.createdAt) }}
+
+            </span>
+
+        </div>
+
+
+        <!-- ====================================================
+             UPDATED AT
+             ==================================================== -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Updated At
+            </span>
+
+          <span class="detail-value">
+
+              {{ formatDate(classSubject.updatedAt) }}
+
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+  </div>
+
+  }
+
+</div>

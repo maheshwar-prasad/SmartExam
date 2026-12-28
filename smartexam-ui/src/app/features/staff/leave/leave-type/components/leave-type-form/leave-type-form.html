@@ -1,0 +1,407 @@
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Staff</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>Leave Management</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>Leave Types</span>
+
+        <mat-icon>chevron_right</mat-icon>
+
+        <span>
+          {{ isEditMode ? 'Edit' : 'Create' }}
+        </span>
+
+      </div>
+
+      <h1>{{ pageTitle }}</h1>
+
+      <p>
+        Configure leave type rules and annual leave policy.
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- Error -->
+  @if (errorMessage) {
+
+  <div class="error-message">
+
+    <mat-icon>error_outline</mat-icon>
+
+    <span>{{ errorMessage }}</span>
+
+  </div>
+
+  }
+
+
+  <!-- Form -->
+  @if (!loading) {
+
+  <form
+    [formGroup]="leaveTypeForm"
+    (ngSubmit)="onSubmit()"
+    class="form-card"
+  >
+
+    <!-- Basic Information -->
+    <div class="section">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          <mat-icon>event_available</mat-icon>
+        </div>
+
+        <div>
+
+          <h2>Basic Information</h2>
+
+          <p>
+            Define the name and identification code for this leave type.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- Name -->
+        <div class="form-field">
+
+          <label for="name">
+            Leave Type Name
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            placeholder="e.g. Sick Leave"
+            maxlength="100"
+            [class.invalid]="isFieldInvalid('name')"
+          />
+
+          @if (getFieldError('name')) {
+
+          <span class="field-error">
+                {{ getFieldError('name') }}
+              </span>
+
+          }
+
+        </div>
+
+
+        <!-- Code -->
+        <div class="form-field">
+
+          <label for="code">
+            Code
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="code"
+            type="text"
+            formControlName="code"
+            placeholder="e.g. SL"
+            maxlength="50"
+            [class.invalid]="isFieldInvalid('code')"
+          />
+
+          @if (getFieldError('code')) {
+
+          <span class="field-error">
+                {{ getFieldError('code') }}
+              </span>
+
+          }
+
+          <span class="field-hint">
+              Use a short unique code such as SL, CL or EL.
+            </span>
+
+        </div>
+
+
+        <!-- Description -->
+        <div class="form-field full-width">
+
+          <label for="description">
+            Description
+          </label>
+
+          <textarea
+            id="description"
+            rows="4"
+            formControlName="description"
+            placeholder="Describe when this leave can be used..."
+            maxlength="500"
+            [class.invalid]="isFieldInvalid('description')"
+          ></textarea>
+
+          @if (getFieldError('description')) {
+
+          <span class="field-error">
+                {{ getFieldError('description') }}
+              </span>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Leave Policy -->
+    <div class="section">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          <mat-icon>calendar_month</mat-icon>
+        </div>
+
+        <div>
+
+          <h2>Leave Policy</h2>
+
+          <p>
+            Configure annual allocation and carry-forward rules.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- Days Per Year -->
+        <div class="form-field">
+
+          <label for="daysPerYear">
+            Days Per Year
+            <span class="required">*</span>
+          </label>
+
+          <input
+            id="daysPerYear"
+            type="number"
+            min="0"
+            step="0.5"
+            formControlName="daysPerYear"
+            [class.invalid]="isFieldInvalid('daysPerYear')"
+          />
+
+          @if (getFieldError('daysPerYear')) {
+
+          <span class="field-error">
+                {{ getFieldError('daysPerYear') }}
+              </span>
+
+          }
+
+        </div>
+
+
+        <!-- Carry Forward -->
+        <div class="form-field checkbox-field">
+
+          <label class="checkbox-label">
+
+            <input
+              type="checkbox"
+              formControlName="carryForwardAllowed"
+              (change)="onCarryForwardChange()"
+            />
+
+            <span>
+                Allow Carry Forward
+              </span>
+
+          </label>
+
+          <span class="field-hint">
+              Allow unused leave to be carried into the next session.
+            </span>
+
+        </div>
+
+
+        <!-- Max Carry Forward -->
+        <div class="form-field">
+
+          <label for="maxCarryForwardDays">
+            Maximum Carry Forward Days
+          </label>
+
+          <input
+            id="maxCarryForwardDays"
+            type="number"
+            min="0"
+            step="0.5"
+            formControlName="maxCarryForwardDays"
+            placeholder="e.g. 5"
+            [disabled]="
+                !leaveTypeForm.get('carryForwardAllowed')?.value
+              "
+            [class.invalid]="
+                isFieldInvalid('maxCarryForwardDays')
+              "
+          />
+
+          @if (getFieldError('maxCarryForwardDays')) {
+
+          <span class="field-error">
+                {{ getFieldError('maxCarryForwardDays') }}
+              </span>
+
+          }
+
+        </div>
+
+
+        <!-- Requires Approval -->
+        <div class="form-field checkbox-field">
+
+          <label class="checkbox-label">
+
+            <input
+              type="checkbox"
+              formControlName="requiresApproval"
+            />
+
+            <span>
+                Approval Required
+              </span>
+
+          </label>
+
+          <span class="field-hint">
+              Leave requests must be approved before they become approved leave.
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Status -->
+    <div class="section">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          <mat-icon>toggle_on</mat-icon>
+        </div>
+
+        <div>
+
+          <h2>Status</h2>
+
+          <p>
+            Control whether this leave type is available for use.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <label class="checkbox-label">
+
+        <input
+          type="checkbox"
+          formControlName="active"
+        />
+
+        <span>
+            Active
+          </span>
+
+      </label>
+
+    </div>
+
+
+    <!-- Actions -->
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="cancel()"
+        [disabled]="submitting"
+      >
+        <mat-icon>close</mat-icon>
+        Cancel
+      </button>
+
+
+      <button
+        type="submit"
+        class="primary-button"
+        [disabled]="submitting || leaveTypeForm.invalid"
+      >
+
+        @if (submitting) {
+
+        <mat-icon class="loading-icon">
+          sync
+        </mat-icon>
+
+        } @else {
+
+        <mat-icon>
+          {{ isEditMode ? 'save' : 'add' }}
+        </mat-icon>
+
+        }
+
+        {{ submitButtonText }}
+
+      </button>
+
+    </div>
+
+  </form>
+
+  } @else {
+
+  <div class="state-card">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <p>Loading leave type...</p>
+
+  </div>
+
+  }
+
+</div>

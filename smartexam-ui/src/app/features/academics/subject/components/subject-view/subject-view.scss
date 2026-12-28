@@ -1,0 +1,819 @@
+.page-container {
+  padding: 32px;
+
+  min-height: 100%;
+
+  background: #f6f8fc;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.page-header {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  margin-bottom: 24px;
+}
+
+.header-left {
+  display: flex;
+
+  align-items: center;
+
+  gap: 16px;
+}
+
+.header-left h1 {
+  margin: 0;
+
+  color: #1a202c;
+
+  font-size: 28px;
+
+  font-weight: 700;
+}
+
+.header-left p {
+  margin: 5px 0 0;
+
+  color: #718096;
+
+  font-size: 14px;
+}
+
+
+/* =========================================================
+   BACK BUTTON
+========================================================= */
+
+.back-btn {
+  width: 42px;
+
+  height: 42px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #dbe3ee;
+
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  color: #4a5568;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.back-btn:hover {
+  background: #f7fafc;
+
+  border-color: #cbd5e0;
+
+  color: #2d3748;
+
+  transform: translateX(-2px);
+}
+
+.back-btn mat-icon {
+  width: 22px;
+
+  height: 22px;
+
+  font-size: 22px;
+}
+
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.btn {
+  min-height: 42px;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  padding: 0 17px;
+
+  border-radius: 8px;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.btn mat-icon {
+  width: 19px;
+
+  height: 19px;
+
+  font-size: 19px;
+}
+
+.btn-primary {
+  border: 1px solid #4c51bf;
+
+  background: #4c51bf;
+
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: #434190;
+
+  border-color: #434190;
+
+  box-shadow:
+    0 4px 10px rgba(76, 81, 191, 0.2);
+}
+
+.btn-secondary {
+  border: 1px solid #dbe3ee;
+
+  background: #ffffff;
+
+  color: #4a5568;
+}
+
+.btn-secondary:hover {
+  background: #f7fafc;
+
+  border-color: #cbd5e0;
+}
+
+
+/* =========================================================
+   ALERT
+========================================================= */
+
+.alert {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 14px 16px;
+
+  margin-bottom: 20px;
+
+  border-radius: 9px;
+
+  font-size: 14px;
+
+  font-weight: 500;
+}
+
+.alert-error {
+  background: #fff5f5;
+
+  border: 1px solid #fed7d7;
+
+  color: #c53030;
+}
+
+.alert mat-icon {
+  width: 21px;
+
+  height: 21px;
+
+  font-size: 21px;
+}
+
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.loading-container {
+  min-height: 300px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 10px;
+
+  color: #718096;
+
+  font-size: 14px;
+}
+
+.loading-icon {
+  width: 22px;
+
+  height: 22px;
+
+  font-size: 22px;
+
+  animation: spin 1s linear infinite;
+}
+
+
+/* =========================================================
+   PROFILE / SUBJECT SUMMARY
+========================================================= */
+
+.profile-card {
+  padding: 24px;
+
+  margin-bottom: 20px;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 12px;
+
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.profile-main {
+  display: flex;
+
+  align-items: center;
+
+  gap: 16px;
+}
+
+.subject-avatar {
+  width: 64px;
+
+  height: 64px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 14px;
+
+  background: #edf2ff;
+
+  color: #4c51bf;
+}
+
+.subject-avatar mat-icon {
+  width: 34px;
+
+  height: 34px;
+
+  font-size: 34px;
+}
+
+.subject-heading {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.subject-heading h2 {
+  margin: 0;
+
+  color: #1a202c;
+
+  font-size: 22px;
+
+  font-weight: 700;
+}
+
+.subject-heading p {
+  margin: 5px 0 0;
+
+  color: #718096;
+
+  font-family:
+    'SFMono-Regular',
+    Consolas,
+    'Liberation Mono',
+    monospace;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+
+/* =========================================================
+   STATUS BADGE
+========================================================= */
+
+.profile-status {
+  margin-left: auto;
+}
+
+.status-badge {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 7px 13px;
+
+  border-radius: 999px;
+
+  font-size: 12px;
+
+  font-weight: 600;
+}
+
+.status-badge.active {
+  background: #f0fff4;
+
+  color: #276749;
+}
+
+.status-badge.inactive {
+  background: #fff5f5;
+
+  color: #c53030;
+}
+
+.status-dot {
+  width: 7px;
+
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+
+/* =========================================================
+   DETAILS CARD
+========================================================= */
+
+.details-card {
+  padding: 24px;
+
+  margin-bottom: 20px;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 12px;
+
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+
+/* =========================================================
+   CARD HEADER
+========================================================= */
+
+.card-header {
+  display: flex;
+
+  align-items: center;
+
+  gap: 14px;
+
+  padding-bottom: 20px;
+
+  margin-bottom: 22px;
+
+  border-bottom: 1px solid #edf2f7;
+}
+
+.card-icon {
+  width: 42px;
+
+  height: 42px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 9px;
+
+  background: #edf2ff;
+
+  color: #4c51bf;
+}
+
+.card-icon mat-icon {
+  width: 22px;
+
+  height: 22px;
+
+  font-size: 22px;
+}
+
+.card-header h2 {
+  margin: 0;
+
+  color: #2d3748;
+
+  font-size: 17px;
+
+  font-weight: 700;
+}
+
+.card-header p {
+  margin: 4px 0 0;
+
+  color: #718096;
+
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   DETAILS GRID
+========================================================= */
+
+.details-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 22px 40px;
+}
+
+.detail-item {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 7px;
+
+  min-width: 0;
+}
+
+.detail-item.full-width {
+  grid-column: 1 / -1;
+}
+
+.detail-label {
+  color: #718096;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.03em;
+}
+
+.detail-value {
+  color: #2d3748;
+
+  font-size: 14px;
+
+  font-weight: 500;
+}
+
+.detail-value.code {
+  color: #4c51bf;
+
+  font-family:
+    'SFMono-Regular',
+    Consolas,
+    'Liberation Mono',
+    monospace;
+
+  font-weight: 600;
+}
+
+.detail-value.description {
+  line-height: 1.6;
+
+  white-space: pre-wrap;
+}
+
+.not-available {
+  color: #a0aec0;
+
+  font-style: italic;
+}
+
+
+/* =========================================================
+   INLINE STATUS
+========================================================= */
+
+.inline-status {
+  display: inline-flex;
+
+  align-items: center;
+
+  width: fit-content;
+
+  padding: 5px 10px;
+
+  border-radius: 999px;
+
+  font-size: 11px;
+
+  font-weight: 600;
+}
+
+.inline-status.active {
+  background: #f0fff4;
+
+  color: #276749;
+}
+
+.inline-status.inactive {
+  background: #fff5f5;
+
+  color: #c53030;
+}
+
+
+/* =========================================================
+   MARKS
+========================================================= */
+
+.marks-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 16px;
+}
+
+.mark-card {
+  display: flex;
+
+  align-items: center;
+
+  gap: 13px;
+
+  padding: 18px;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 10px;
+
+  background: #fafbff;
+}
+
+.mark-card.pass {
+  background: #f8fffb;
+}
+
+.mark-icon {
+  width: 42px;
+
+  height: 42px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 9px;
+
+  background: #edf2ff;
+
+  color: #4c51bf;
+}
+
+.mark-card.pass .mark-icon {
+  background: #e6ffed;
+
+  color: #38a169;
+}
+
+.mark-icon mat-icon {
+  width: 21px;
+
+  height: 21px;
+
+  font-size: 21px;
+}
+
+.mark-content {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.mark-label {
+  color: #718096;
+
+  font-size: 12px;
+
+  font-weight: 600;
+}
+
+.mark-value {
+  color: #2d3748;
+
+  font-size: 22px;
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.empty-state {
+  min-height: 350px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 40px;
+
+  text-align: center;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 12px;
+}
+
+.empty-icon {
+  width: 64px;
+
+  height: 64px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  margin-bottom: 15px;
+
+  border-radius: 14px;
+
+  background: #edf2f7;
+
+  color: #a0aec0;
+}
+
+.empty-icon mat-icon {
+  width: 32px;
+
+  height: 32px;
+
+  font-size: 32px;
+}
+
+.empty-state h2 {
+  margin: 0;
+
+  color: #2d3748;
+
+  font-size: 18px;
+
+  font-weight: 700;
+}
+
+.empty-state p {
+  margin: 7px 0 20px;
+
+  color: #718096;
+
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   ANIMATION
+========================================================= */
+
+@keyframes spin {
+
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+
+  .page-container {
+    padding: 24px;
+  }
+
+  .marks-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+@media (max-width: 700px) {
+
+  .page-container {
+    padding: 18px;
+  }
+
+  .page-header {
+    align-items: flex-start;
+
+    gap: 15px;
+  }
+
+  .header-left h1 {
+    font-size: 23px;
+  }
+
+  .page-header {
+    flex-direction: column;
+  }
+
+  .page-header .btn {
+    width: 100%;
+  }
+
+  .profile-main {
+    align-items: flex-start;
+
+    flex-wrap: wrap;
+  }
+
+  .profile-status {
+    width: 100%;
+
+    margin-left: 80px;
+  }
+
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-item.full-width {
+    grid-column: auto;
+  }
+
+  .details-card,
+  .profile-card {
+    padding: 18px;
+  }
+
+}

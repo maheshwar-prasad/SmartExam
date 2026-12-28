@@ -1,0 +1,644 @@
+<div class="page">
+
+  <!-- =====================================================
+       PAGE HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div class="page-header-left">
+
+      <div class="breadcrumb">
+        <span>Students</span>
+        <span class="separator">/</span>
+        <span>Alumni</span>
+        <span class="separator">/</span>
+        <strong>{{ isEditMode ? 'Edit' : 'Add' }}</strong>
+      </div>
+
+      <h1>
+        {{ isEditMode ? 'Edit Alumni' : 'Add Alumni' }}
+      </h1>
+
+      <p>
+        {{ isEditMode
+        ? 'Update alumni information and career details.'
+        : 'Create an alumni record for a former student.'
+        }}
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="back-button"
+      (click)="cancel()">
+
+      <span class="back-icon">←</span>
+      Back to Alumni
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       ALERTS
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert alert-error">
+
+    <div class="alert-icon">!</div>
+
+    <div class="alert-content">
+      <strong>Unable to save</strong>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <button
+      type="button"
+      class="alert-close"
+      (click)="errorMessage = ''">
+      ×
+    </button>
+
+  </div>
+
+  }
+
+
+  @if (successMessage) {
+
+  <div class="alert alert-success">
+
+    <div class="alert-icon">✓</div>
+
+    <div class="alert-content">
+      <strong>Success</strong>
+      <span>{{ successMessage }}</span>
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-card">
+
+    <div class="spinner"></div>
+
+    <span>
+        {{ isEditMode
+          ? 'Loading alumni information...'
+          : 'Loading students...'
+        }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       FORM
+       ===================================================== -->
+
+  @if (!loading || isEditMode) {
+
+  <form
+    class="form-container"
+    (ngSubmit)="submit()"
+    #alumniForm="ngForm">
+
+
+    <!-- =================================================
+         STUDENT INFORMATION
+         ================================================= -->
+
+    <section class="form-section">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          🎓
+        </div>
+
+        <div>
+          <h2>Student Information</h2>
+          <p>
+            Select the student whose alumni record you want
+            to manage.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- Student Search -->
+
+        <div class="form-field full-width">
+
+          <label for="studentSearch">
+            Search Student
+          </label>
+
+          <div class="search-wrapper">
+
+            <span class="search-icon">⌕</span>
+
+            <input
+              id="studentSearch"
+              type="text"
+              name="studentSearch"
+              [(ngModel)]="studentSearch"
+              (ngModelChange)="onStudentSearchChange()"
+              placeholder="Search by name, student code, admission no. or mobile"
+              autocomplete="off">
+
+          </div>
+
+        </div>
+
+
+        <!-- Student -->
+
+        <div class="form-field full-width">
+
+          <label for="studentId">
+
+            Student
+
+            <span class="required">*</span>
+
+          </label>
+
+          <select
+            id="studentId"
+            name="studentId"
+            [(ngModel)]="form.studentId"
+            required
+            [disabled]="isEditMode">
+
+            <option [ngValue]="0">
+              Select student
+            </option>
+
+            @for (student of filteredStudents; track student.id) {
+
+            <option [ngValue]="student.id">
+
+              {{ getStudentName(student) }}
+
+              —
+              {{ student.studentCode || 'No code' }}
+
+              @if (student.admissionNo) {
+              — {{ student.admissionNo }}
+              }
+
+            </option>
+
+            }
+
+          </select>
+
+          @if (!filteredStudents.length) {
+
+          <small class="field-help error-text">
+            No active students found.
+          </small>
+
+          } @else {
+
+          <small class="field-help">
+            {{ filteredStudents.length }} active
+            student{{ filteredStudents.length === 1 ? '' : 's' }}
+            available
+          </small>
+
+          }
+
+        </div>
+
+
+        <!-- Selected Student Summary -->
+
+        @if (getSelectedStudent(); as student) {
+
+        <div class="student-summary full-width">
+
+          <div class="student-avatar">
+
+            @if (student.photoUrl) {
+
+            <img
+              [src]="student.photoUrl"
+              [alt]="getStudentName(student)">
+
+            } @else {
+
+            <span>
+                    {{
+                      (student.firstName?.charAt(0) || '') +
+                      (student.lastName?.charAt(0) || '')
+                    }}
+                  </span>
+
+            }
+
+          </div>
+
+
+          <div class="student-summary-info">
+
+            <strong>
+              {{ getStudentName(student) }}
+            </strong>
+
+            <div class="student-meta">
+
+                  <span>
+                    Code:
+                    {{ student.studentCode || '-' }}
+                  </span>
+
+              <span>
+                    Admission:
+                    {{ student.admissionNo || '-' }}
+                  </span>
+
+              <span>
+                    Mobile:
+                    {{ student.mobile || '-' }}
+                  </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        }
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         ACADEMIC INFORMATION
+         ================================================= -->
+
+    <section class="form-section">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          📚
+        </div>
+
+        <div>
+          <h2>Academic Information</h2>
+          <p>
+            Record the student's final academic details.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- Leaving Date -->
+
+        <div class="form-field">
+
+          <label for="leavingDate">
+            Leaving Date
+          </label>
+
+          <input
+            id="leavingDate"
+            type="date"
+            name="leavingDate"
+            [(ngModel)]="form.leavingDate">
+
+        </div>
+
+
+        <!-- Graduation Year -->
+
+        <div class="form-field">
+
+          <label for="graduationYear">
+            Graduation Year
+          </label>
+
+          <input
+            id="graduationYear"
+            type="number"
+            name="graduationYear"
+            [(ngModel)]="form.graduationYear"
+            min="1900"
+            max="2100"
+            placeholder="e.g. 2026">
+
+        </div>
+
+
+        <!-- Last Class -->
+
+        <div class="form-field">
+
+          <label for="lastClassName">
+            Last Class
+          </label>
+
+          <input
+            id="lastClassName"
+            type="text"
+            name="lastClassName"
+            [(ngModel)]="form.lastClassName"
+            maxlength="100"
+            placeholder="e.g. Class 12">
+
+        </div>
+
+
+        <!-- Academic Session -->
+
+        <div class="form-field">
+
+          <label for="lastAcademicSession">
+            Last Academic Session
+          </label>
+
+          <input
+            id="lastAcademicSession"
+            type="text"
+            name="lastAcademicSession"
+            [(ngModel)]="form.lastAcademicSession"
+            maxlength="100"
+            placeholder="e.g. 2025-2026">
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         HIGHER EDUCATION
+         ================================================= -->
+
+    <section class="form-section">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          🎓
+        </div>
+
+        <div>
+          <h2>Higher Education</h2>
+          <p>
+            Capture the alumni's further education details.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <div class="form-field full-width">
+
+          <label for="higherEducation">
+            Higher Education
+          </label>
+
+          <input
+            id="higherEducation"
+            type="text"
+            name="higherEducation"
+            [(ngModel)]="form.higherEducation"
+            maxlength="255"
+            placeholder="e.g. B.Tech Computer Science, MBA, etc.">
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         CAREER INFORMATION
+         ================================================= -->
+
+    <section class="form-section">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          💼
+        </div>
+
+        <div>
+          <h2>Career Information</h2>
+          <p>
+            Add the alumni's current professional information.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- Organization -->
+
+        <div class="form-field">
+
+          <label for="currentOrganization">
+            Current Organization
+          </label>
+
+          <input
+            id="currentOrganization"
+            type="text"
+            name="currentOrganization"
+            [(ngModel)]="form.currentOrganization"
+            maxlength="255"
+            placeholder="e.g. TCS">
+
+        </div>
+
+
+        <!-- Designation -->
+
+        <div class="form-field">
+
+          <label for="currentDesignation">
+            Current Designation
+          </label>
+
+          <input
+            id="currentDesignation"
+            type="text"
+            name="currentDesignation"
+            [(ngModel)]="form.currentDesignation"
+            maxlength="150"
+            placeholder="e.g. Software Engineer">
+
+        </div>
+
+
+        <!-- City -->
+
+        <div class="form-field">
+
+          <label for="currentCity">
+            Current City
+          </label>
+
+          <input
+            id="currentCity"
+            type="text"
+            name="currentCity"
+            [(ngModel)]="form.currentCity"
+            maxlength="100"
+            placeholder="e.g. Bengaluru">
+
+        </div>
+
+
+        <!-- Country -->
+
+        <div class="form-field">
+
+          <label for="currentCountry">
+            Current Country
+          </label>
+
+          <input
+            id="currentCountry"
+            type="text"
+            name="currentCountry"
+            [(ngModel)]="form.currentCountry"
+            maxlength="100"
+            placeholder="e.g. India">
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         REMARKS
+         ================================================= -->
+
+    <section class="form-section">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          📝
+        </div>
+
+        <div>
+          <h2>Additional Information</h2>
+          <p>
+            Add any additional remarks about the alumni.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <div class="form-field full-width">
+
+          <label for="remarks">
+            Remarks
+          </label>
+
+          <textarea
+            id="remarks"
+            name="remarks"
+            [(ngModel)]="form.remarks"
+            maxlength="500"
+            rows="4"
+            placeholder="Enter any additional information...">
+            </textarea>
+
+          <small class="field-help">
+            Maximum 500 characters.
+          </small>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         FORM ACTIONS
+         ================================================= -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="button secondary"
+        (click)="cancel()"
+        [disabled]="saving">
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="submit"
+        class="button primary"
+        [disabled]="saving || !alumniForm.valid">
+
+        @if (saving) {
+
+        <span class="button-spinner"></span>
+
+        {{ isEditMode ? 'Updating...' : 'Saving...' }}
+
+        } @else {
+
+        <span>
+              {{ isEditMode ? 'Update Alumni' : 'Save Alumni' }}
+            </span>
+
+        }
+
+      </button>
+
+    </div>
+
+  </form>
+
+  }
+
+</div>

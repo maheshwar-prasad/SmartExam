@@ -1,0 +1,657 @@
+
+<div class="calendar-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb">
+        <span>Academics</span>
+        <mat-icon>chevron_right</mat-icon>
+        <span>Academic Calendar</span>
+      </div>
+
+      <h1>Academic Calendar</h1>
+      <p>Manage examinations, holidays, assignments and academic events.</p>
+    </div>
+
+    <button class="primary-btn" type="button" (click)="createEvent()">
+      <mat-icon>add</mat-icon>
+      Create Event
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert success-alert" *ngIf="successMessage">
+    <mat-icon>check_circle</mat-icon>
+    {{ successMessage }}
+    <button type="button" (click)="successMessage = ''" aria-label="Dismiss">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="alert error-alert" *ngIf="errorMessage">
+    <mat-icon>error_outline</mat-icon>
+    {{ errorMessage }}
+    <button type="button" (click)="errorMessage = ''" aria-label="Dismiss">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Schedule Conflict Warnings -->
+  <div class="conflict-panel" *ngIf="!loading">
+
+    <div class="conflict-header">
+
+      <div class="conflict-heading">
+        <div class="conflict-heading-icon">
+          <mat-icon>notification_important</mat-icon>
+        </div>
+
+        <div>
+          <h3>Schedule Conflict Monitoring</h3>
+          <p>Review overlapping examinations and academic events.</p>
+        </div>
+      </div>
+
+      <span
+        class="conflict-count"
+        [class.no-conflicts]="scheduleWarnings.length === 0">
+
+      {{ scheduleWarnings.length }}
+      {{ scheduleWarnings.length === 1 ? 'Warning' : 'Warnings' }}
+
+    </span>
+
+    </div>
+
+    <!-- Conflict Summary -->
+    <div class="conflict-summary" *ngIf="scheduleWarnings.length > 0">
+
+      <div class="conflict-summary-item holiday-conflict">
+        <mat-icon>event_busy</mat-icon>
+        <div>
+          <strong>{{ examHolidayConflictCount }}</strong>
+          <span>Exam / Holiday</span>
+        </div>
+      </div>
+
+      <div class="conflict-summary-item exam-conflict">
+        <mat-icon>warning</mat-icon>
+        <div>
+          <strong>{{ examExamConflictCount }}</strong>
+          <span>Exam / Exam</span>
+        </div>
+      </div>
+
+      <div class="conflict-summary-item event-conflict">
+        <mat-icon>event_note</mat-icon>
+        <div>
+          <strong>{{ examEventConflictCount }}</strong>
+          <span>Exam / School Event</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Warning List -->
+    <div class="conflict-list" *ngIf="scheduleWarnings.length > 0">
+
+      <div
+        class="conflict-item"
+        *ngFor="let warning of scheduleWarnings">
+
+        <div class="warning-icon"
+             [ngClass]="warning.warningType.toLowerCase()">
+
+          <mat-icon>
+            {{ getWarningIcon(warning.warningType) }}
+          </mat-icon>
+
+        </div>
+
+        <div class="warning-content">
+
+          <strong>{{ warning.message }}</strong>
+
+          <p>
+            <b>{{ warning.firstEvent.title }}</b>
+            overlaps with
+            <b>{{ warning.secondEvent.title }}</b>.
+          </p>
+
+          <span>
+          Overlapping dates:
+          {{ formatWarningDateRange(
+            warning.overlapStart,
+            warning.overlapEnd
+          ) }}
+        </span>
+
+          <div class="warning-actions">
+
+            <button
+              type="button"
+              (click)="openWarningEvent(warning.firstEvent)">
+
+              View first event
+            </button>
+
+            <button
+              type="button"
+              (click)="openWarningEvent(warning.secondEvent)">
+
+              View second event
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- No Conflicts -->
+    <div class="no-conflicts-message"
+         *ngIf="scheduleWarnings.length === 0">
+
+      <mat-icon>check_circle</mat-icon>
+
+      <div>
+        <strong>No schedule conflicts detected</strong>
+        <p>Your active examination and school event schedules have no detected overlaps.</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon total-icon">
+        <mat-icon>event_note</mat-icon>
+      </div>
+      <div>
+        <span class="summary-label">Total Events</span>
+        <h2>{{ events.length }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon active-icon">
+        <mat-icon>event_available</mat-icon>
+      </div>
+      <div>
+        <span class="summary-label">Active Events</span>
+        <h2>{{ activeCount }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon exam-icon">
+        <mat-icon>assignment</mat-icon>
+      </div>
+      <div>
+        <span class="summary-label">Examinations</span>
+        <h2>{{ examCount }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon holiday-icon">
+        <mat-icon>beach_access</mat-icon>
+      </div>
+      <div>
+        <span class="summary-label">Holidays</span>
+        <h2>{{ holidayCount }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- Main Content -->
+  <div class="content-card">
+
+    <!-- Content Heading -->
+    <div class="content-heading">
+      <div>
+        <h2>Calendar Events</h2>
+        <p>View and manage your institution's scheduled events.</p>
+      </div>
+
+      <button class="icon-btn"
+              type="button"
+              title="Refresh events"
+              (click)="loadEvents()">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onFilterChange()"
+          placeholder="Search events, location..."
+          aria-label="Search calendar events">
+      </div>
+
+      <select
+        [(ngModel)]="selectedType"
+        (ngModelChange)="onFilterChange()"
+        aria-label="Filter by event type">
+
+        <option value="">All Event Types</option>
+
+        <option *ngFor="let type of eventTypes"
+                [value]="type.value">
+          {{ type.label }}
+        </option>
+      </select>
+
+      <select
+        [(ngModel)]="selectedStatus"
+        (ngModelChange)="onFilterChange()"
+        aria-label="Filter by status">
+
+        <option value="ALL">All Statuses</option>
+        <option value="ACTIVE">Active</option>
+        <option value="INACTIVE">Inactive</option>
+
+      </select>
+
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading">
+      <mat-icon class="spin">sync</mat-icon>
+      <p>Loading academic calendar...</p>
+    </div>
+
+    <!-- View Toolbar -->
+    <div class="calendar-toolbar" *ngIf="!loading">
+
+      <div class="view-switch">
+
+        <button
+          type="button"
+          [class.selected]="viewMode === 'LIST'"
+          (click)="setView('LIST')">
+
+          <mat-icon>view_list</mat-icon>
+          List View
+
+        </button>
+
+        <button
+          type="button"
+          [class.selected]="viewMode === 'MONTH'"
+          (click)="setView('MONTH')">
+
+          <mat-icon>calendar_month</mat-icon>
+          Month View
+
+        </button>
+
+      </div>
+
+      <!-- Month Navigation -->
+      <div class="month-navigation" *ngIf="viewMode === 'MONTH'">
+
+        <button
+          type="button"
+          (click)="previousMonth()"
+          aria-label="Previous month">
+
+          <mat-icon>chevron_left</mat-icon>
+
+        </button>
+
+        <h3>{{ monthTitle }}</h3>
+
+        <button
+          type="button"
+          (click)="nextMonth()"
+          aria-label="Next month">
+
+          <mat-icon>chevron_right</mat-icon>
+
+        </button>
+
+        <button
+          class="today-btn"
+          type="button"
+          (click)="goToToday()">
+
+          Today
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- MONTH VIEW -->
+    <div
+      class="monthly-calendar"
+      *ngIf="!loading && viewMode === 'MONTH'">
+
+      <!-- Weekday Header -->
+      <div class="calendar-weekdays">
+
+        <div *ngFor="let day of weekdays">
+          {{ day }}
+        </div>
+
+      </div>
+
+      <!-- Calendar Grid -->
+      <div class="calendar-grid">
+
+        <div
+          class="calendar-day"
+          *ngFor="let day of calendarDays"
+          [class.other-month]="!day.isCurrentMonth"
+          [class.today]="day.isToday">
+
+          <!-- Day Number -->
+          <div class="day-number">
+
+            <span>{{ day.dayNumber }}</span>
+
+            <span class="today-label" *ngIf="day.isToday">
+              Today
+            </span>
+
+          </div>
+
+          <!-- Events -->
+          <div class="day-events">
+
+            <button
+              type="button"
+              class="calendar-event"
+              *ngFor="let event of day.events"
+              [ngClass]="eventTypeClass(event.eventType)"
+              [title]="event.title"
+              (click)="viewEvent(event.id)">
+
+              <span class="event-dot"></span>
+
+              <span class="event-title">
+                {{ event.title }}
+              </span>
+
+            </button>
+
+            <span
+              class="no-events"
+              *ngIf="day.events.length === 0 && day.isCurrentMonth">
+
+              No events
+
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Calendar Legend -->
+      <div class="calendar-legend">
+
+        <span>
+          <i class="legend-dot exam"></i>
+          Examinations
+        </span>
+
+        <span>
+          <i class="legend-dot holiday"></i>
+          Holidays
+        </span>
+
+        <span>
+          <i class="legend-dot school-event"></i>
+          School Events
+        </span>
+
+        <span>
+          <i class="legend-dot assignment"></i>
+          Assignments
+        </span>
+
+        <span>
+          <i class="legend-dot academic"></i>
+          Academic
+        </span>
+
+        <span>
+          <i class="legend-dot other"></i>
+          Other
+        </span>
+
+      </div>
+
+    </div>
+
+    <!-- LIST VIEW -->
+    <div
+      class="table-wrapper"
+      *ngIf="!loading && viewMode === 'LIST'">
+
+      <table *ngIf="paginatedEvents.length > 0; else emptyState">
+
+        <thead>
+        <tr>
+          <th>Event</th>
+          <th>Event Type</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th class="actions-column">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr *ngFor="let event of paginatedEvents">
+
+          <!-- Event -->
+          <td>
+            <div class="event-cell">
+
+              <div class="event-date-icon">
+                <mat-icon>event</mat-icon>
+              </div>
+
+              <div class="event-info">
+
+                <strong>{{ event.title }}</strong>
+
+                <span>
+                    {{ event.academicSessionName || 'Academic Session' }}
+                  </span>
+
+              </div>
+
+            </div>
+          </td>
+
+          <!-- Event Type -->
+          <td>
+              <span
+                class="type-badge"
+                [ngClass]="eventTypeClass(event.eventType)">
+
+                {{ eventTypeLabel(event.eventType) }}
+
+              </span>
+          </td>
+
+          <!-- Dates -->
+          <td>{{ formatDate(event.startDate) }}</td>
+
+          <td>{{ formatDate(event.endDate) }}</td>
+
+          <!-- Location -->
+          <td>{{ event.location || '—' }}</td>
+
+          <!-- Status -->
+          <td>
+              <span
+                class="status-badge"
+                [class.status-active]="event.active"
+                [class.status-inactive]="!event.active">
+
+                <span class="status-dot"></span>
+
+                {{ event.active ? 'Active' : 'Inactive' }}
+
+              </span>
+          </td>
+
+          <!-- Actions -->
+          <td>
+
+            <div class="action-buttons">
+
+              <button
+                class="action-btn view-action"
+                type="button"
+                title="View event"
+                (click)="viewEvent(event.id)">
+
+                <mat-icon>visibility</mat-icon>
+
+              </button>
+
+              <button
+                class="action-btn edit-action"
+                type="button"
+                title="Edit event"
+                (click)="editEvent(event.id)">
+
+                <mat-icon>edit</mat-icon>
+
+              </button>
+
+              <button
+                class="action-btn status-action"
+                type="button"
+                [title]="event.active ? 'Deactivate event' : 'Activate event'"
+                (click)="toggleStatus(event)">
+
+                <mat-icon>
+                  {{ event.active ? 'toggle_on' : 'toggle_off' }}
+                </mat-icon>
+
+              </button>
+
+              <button
+                class="action-btn delete-action"
+                type="button"
+                title="Delete event"
+                (click)="deleteEvent(event)">
+
+                <mat-icon>delete_outline</mat-icon>
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+      <!-- Empty State -->
+      <ng-template #emptyState>
+
+        <div class="empty-state">
+
+          <div class="empty-icon">
+            <mat-icon>event_busy</mat-icon>
+          </div>
+
+          <h3>No calendar events found</h3>
+
+          <p>
+            {{
+            searchTerm || selectedType || selectedStatus !== 'ALL'
+            ? 'Try changing your search or filters.'
+            : 'Create your first academic calendar event to get started.'
+            }}
+          </p>
+
+          <button
+            class="primary-btn"
+            type="button"
+            (click)="createEvent()">
+
+            <mat-icon>add</mat-icon>
+            Create Event
+
+          </button>
+
+        </div>
+
+      </ng-template>
+
+    </div>
+
+    <!-- LIST VIEW Pagination -->
+    <div
+      class="pagination"
+      *ngIf="!loading && viewMode === 'LIST' && filteredEvents.length > 0">
+
+      <span>
+        Showing {{ firstVisibleItem }}–{{ lastVisibleItem }}
+        of {{ filteredEvents.length }} events
+      </span>
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          [disabled]="currentPage === 1"
+          (click)="previousPage()"
+          aria-label="Previous page">
+
+          <mat-icon>chevron_left</mat-icon>
+
+        </button>
+
+        <span>
+          Page {{ currentPage }} of {{ totalPages }}
+        </span>
+
+        <button
+          type="button"
+          [disabled]="currentPage >= totalPages"
+          (click)="nextPage()"
+          aria-label="Next page">
+
+          <mat-icon>chevron_right</mat-icon>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

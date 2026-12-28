@@ -1,0 +1,448 @@
+<div class="enrollment-view-page">
+
+  <!-- =====================================================
+       PAGE HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div class="page-header-left">
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="backToEnrollments()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+      </button>
+
+      <div class="page-icon">
+
+        <mat-icon>
+          school
+        </mat-icon>
+
+      </div>
+
+      <div>
+
+        <h1>
+          Student Enrollment
+        </h1>
+
+        <p>
+          View student academic enrollment details
+        </p>
+
+      </div>
+
+    </div>
+
+
+    @if (enrollment) {
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="editEnrollment()">
+
+      <mat-icon>
+        edit
+      </mat-icon>
+
+      Edit Enrollment
+
+    </button>
+
+    }
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert alert-error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-card">
+
+    <div class="loading-spinner"></div>
+
+    <p>
+      Loading enrollment details...
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       CONTENT
+       ===================================================== -->
+
+  @else if (enrollment) {
+
+  <div class="details-card">
+
+
+    <!-- =================================================
+         STUDENT INFORMATION
+         ================================================= -->
+
+    <div class="card-section">
+
+      <div class="section-title">
+
+        <mat-icon>
+          person
+        </mat-icon>
+
+        <span>
+            Student Information
+          </span>
+
+      </div>
+
+
+      <div class="student-profile">
+
+        <div class="student-avatar">
+
+          {{
+          enrollment.studentName
+          ?.charAt(0)
+          ?.toUpperCase()
+          }}
+
+        </div>
+
+
+        <div class="student-info">
+
+          <h2>
+            {{ enrollment.studentName }}
+          </h2>
+
+          <div class="student-meta">
+
+            @if (enrollment.admissionNo) {
+
+            <span>
+                  Admission No:
+                  <strong>
+                    {{ enrollment.admissionNo }}
+                  </strong>
+                </span>
+
+            }
+
+            @if (enrollment.studentCode) {
+
+            <span>
+                  Student Code:
+                  <strong>
+                    {{ enrollment.studentCode }}
+                  </strong>
+                </span>
+
+            }
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="status-badge"
+          [class.active]="enrollment.active"
+          [class.inactive]="!enrollment.active">
+
+          <span class="status-dot"></span>
+
+          {{ statusLabel }}
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         ACADEMIC INFORMATION
+         ================================================= -->
+
+    <div class="card-section">
+
+      <div class="section-title">
+
+        <mat-icon>
+          school
+        </mat-icon>
+
+        <span>
+            Academic Information
+          </span>
+
+      </div>
+
+
+      <div class="details-grid">
+
+
+        <!-- Academic Session -->
+
+        <div class="detail-item">
+
+          <label>
+            Academic Session
+          </label>
+
+          <div class="detail-value">
+
+            {{ enrollment.academicSessionName || '—' }}
+
+          </div>
+
+        </div>
+
+
+        <!-- Class -->
+
+        <div class="detail-item">
+
+          <label>
+            Class
+          </label>
+
+          <div class="detail-value">
+
+            {{ enrollment.classRoomName || '—' }}
+
+          </div>
+
+        </div>
+
+
+        <!-- Section -->
+
+        <div class="detail-item">
+
+          <label>
+            Section
+          </label>
+
+          <div class="detail-value">
+
+            {{ enrollment.sectionName || '—' }}
+
+          </div>
+
+        </div>
+
+
+        <!-- Roll Number -->
+
+        <div class="detail-item">
+
+          <label>
+            Roll Number
+          </label>
+
+          <div class="detail-value">
+
+            {{ enrollment.rollNo || '—' }}
+
+          </div>
+
+        </div>
+
+
+        <!-- Admission Date -->
+
+        <div class="detail-item">
+
+          <label>
+            Admission Date
+          </label>
+
+          <div class="detail-value">
+
+            {{
+            enrollment.admissionDate
+            ? (enrollment.admissionDate | date:'dd-MM-yyyy')
+            : '—'
+            }}
+
+          </div>
+
+        </div>
+
+
+        <!-- Organization -->
+
+        <div class="detail-item">
+
+          <label>
+            Organization
+          </label>
+
+          <div class="detail-value">
+
+            {{ enrollment.organizationName || '—' }}
+
+          </div>
+
+        </div>
+
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         AUDIT INFORMATION
+         ================================================= -->
+
+    <div class="card-section">
+
+      <div class="section-title">
+
+        <mat-icon>
+          history
+        </mat-icon>
+
+        <span>
+            Record Information
+          </span>
+
+      </div>
+
+
+      <div class="details-grid">
+
+
+        <div class="detail-item">
+
+          <label>
+            Enrollment ID
+          </label>
+
+          <div class="detail-value">
+            #{{ enrollment.id }}
+          </div>
+
+        </div>
+
+
+        <div class="detail-item">
+
+          <label>
+            Created At
+          </label>
+
+          <div class="detail-value">
+
+            {{
+            enrollment.createdAt
+            ? (enrollment.createdAt | date:'dd-MM-yyyy HH:mm')
+            : '—'
+            }}
+
+          </div>
+
+        </div>
+
+
+        <div class="detail-item">
+
+          <label>
+            Last Updated
+          </label>
+
+          <div class="detail-value">
+
+            {{
+            enrollment.updatedAt
+            ? (enrollment.updatedAt | date:'dd-MM-yyyy HH:mm')
+            : '—'
+            }}
+
+          </div>
+
+        </div>
+
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         FOOTER ACTIONS
+         ================================================= -->
+
+    <div class="card-footer">
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="backToEnrollments()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+        Back to Enrollments
+
+      </button>
+
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="editEnrollment()">
+
+        <mat-icon>
+          edit
+        </mat-icon>
+
+        Edit Enrollment
+
+      </button>
+
+    </div>
+
+
+  </div>
+
+  }
+
+</div>

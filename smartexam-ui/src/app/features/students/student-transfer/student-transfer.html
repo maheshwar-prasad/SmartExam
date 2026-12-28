@@ -1,0 +1,714 @@
+<div class="page-container">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div class="page-title">
+
+      <div class="title-icon">
+        <mat-icon>swap_horiz</mat-icon>
+      </div>
+
+      <div>
+        <h1>Student Transfer</h1>
+        <p>
+          Transfer a student between classes, sections or academic sessions.
+        </p>
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="reset()">
+
+      <mat-icon>refresh</mat-icon>
+
+      Reset
+    </button>
+
+  </div>
+
+
+  <!-- Success Message -->
+  <div
+    *ngIf="successMessage"
+    class="alert alert-success">
+
+    <mat-icon>check_circle</mat-icon>
+
+    <span>{{ successMessage }}</span>
+
+  </div>
+
+
+  <!-- Error Message -->
+  <div
+    *ngIf="errorMessage"
+    class="alert alert-error">
+
+    <mat-icon>error</mat-icon>
+
+    <span>{{ errorMessage }}</span>
+
+  </div>
+
+
+  <!-- Main Card -->
+  <div class="transfer-card">
+
+    <!-- ===================================================== -->
+    <!-- SOURCE -->
+    <!-- ===================================================== -->
+
+    <div class="section-header">
+
+      <div class="section-number">
+        1
+      </div>
+
+      <div>
+        <h2>Current Enrollment</h2>
+        <p>
+          Select the student's current academic session and class.
+        </p>
+      </div>
+
+    </div>
+
+
+    <div class="form-grid">
+
+      <!-- Academic Session -->
+      <div class="form-field">
+
+        <label>
+          Academic Session
+          <span class="required">*</span>
+        </label>
+
+        <select
+          [(ngModel)]="sourceAcademicSessionId"
+          (ngModelChange)="onSourceSessionChange()">
+
+          <option [ngValue]="null">
+            Select academic session
+          </option>
+
+          <option
+            *ngFor="let session of academicSessions"
+            [ngValue]="session.id">
+
+            {{ session.name }}
+
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- Class -->
+      <div class="form-field">
+
+        <label>
+          Class
+          <span class="required">*</span>
+        </label>
+
+        <select
+          [(ngModel)]="sourceClassRoomId"
+          (ngModelChange)="onSourceClassChange()"
+          [disabled]="sourceAcademicSessionId === null">
+
+          <option [ngValue]="null">
+            Select class
+          </option>
+
+          <option
+            *ngFor="let classroom of sourceClassRooms"
+            [ngValue]="classroom.id">
+
+            {{ classroom.name }}
+
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- Section -->
+      <div class="form-field">
+
+        <label>
+          Section
+        </label>
+
+        <select
+          [(ngModel)]="sourceSectionId"
+          [disabled]="sourceClassRoomId === null">
+
+          <option [ngValue]="null">
+            All sections
+          </option>
+
+          <option
+            *ngFor="let section of sourceSections"
+            [ngValue]="section.id">
+
+            {{ section.name }}
+
+          </option>
+
+        </select>
+
+      </div>
+
+    </div>
+
+
+    <!-- Load Students -->
+    <div class="action-row">
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="loadEligibleStudents()"
+        [disabled]="loadingStudents">
+
+        <mat-icon>
+          {{ loadingStudents ? 'hourglass_top' : 'search' }}
+        </mat-icon>
+
+        {{ loadingStudents ? 'Loading...' : 'Find Students' }}
+
+      </button>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- STUDENT LIST -->
+    <!-- ===================================================== -->
+
+    <div
+      class="students-section"
+      *ngIf="eligibleStudents.length > 0">
+
+      <div class="section-header compact">
+
+        <div class="section-number">
+          2
+        </div>
+
+        <div>
+          <h2>Select Student</h2>
+          <p>
+            Select the student you want to transfer.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="student-list">
+
+        <div
+          class="student-row"
+          *ngFor="let student of eligibleStudents"
+          [class.selected]="selectedStudentId === student.studentId"
+          (click)="selectStudent(student.studentId)">
+
+
+          <!-- Radio -->
+          <div class="student-radio">
+
+            <input
+              type="radio"
+              name="student"
+              [value]="student.studentId"
+              [checked]="selectedStudentId === student.studentId"
+              (click)="$event.stopPropagation()"
+              (change)="selectStudent(student.studentId)" />
+
+          </div>
+
+
+          <!-- Student Avatar -->
+          <div class="student-avatar">
+
+            {{ student.studentName?.charAt(0) || '?' }}
+
+          </div>
+
+
+          <!-- Student Details -->
+          <div class="student-details">
+
+            <div class="student-name">
+
+              {{ student.studentName }}
+
+            </div>
+
+            <div class="student-meta">
+
+              <span>
+                {{ student.studentCode }}
+              </span>
+
+              <span class="separator">•</span>
+
+              <span>
+                Admission: {{ student.admissionNo }}
+              </span>
+
+            </div>
+
+          </div>
+
+
+          <!-- Current Enrollment -->
+          <div class="student-enrollment">
+
+            <span>
+              {{ student.classRoomName }}
+            </span>
+
+            <span>
+              • Section {{ student.sectionName }}
+            </span>
+
+          </div>
+
+
+          <!-- Status -->
+          <div class="status-badge">
+
+            {{ student.enrollmentStatus }}
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- No Students -->
+    <div
+      class="empty-state"
+      *ngIf="
+        !loadingStudents &&
+        sourceClassRoomId !== null &&
+        eligibleStudents.length === 0
+      ">
+
+      <mat-icon>person_off</mat-icon>
+
+      <h3>No eligible students found</h3>
+
+      <p>
+        No active students are available for transfer
+        with the selected criteria.
+      </p>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- TARGET -->
+    <!-- ===================================================== -->
+
+    <div
+      class="target-section"
+      *ngIf="selectedStudentId !== null">
+
+      <div class="section-header">
+
+        <div class="section-number">
+          3
+        </div>
+
+        <div>
+          <h2>Transfer To</h2>
+          <p>
+            Select the destination academic session, class and section.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- Target Session -->
+        <div class="form-field">
+
+          <label>
+            Academic Session
+            <span class="required">*</span>
+          </label>
+
+          <select
+            [(ngModel)]="targetAcademicSessionId"
+            (ngModelChange)="onTargetSessionChange()">
+
+            <option [ngValue]="null">
+              Select academic session
+            </option>
+
+            <option
+              *ngFor="let session of academicSessions"
+              [ngValue]="session.id">
+
+              {{ session.name }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- Target Class -->
+        <div class="form-field">
+
+          <label>
+            Class
+            <span class="required">*</span>
+          </label>
+
+          <select
+            [(ngModel)]="targetClassRoomId"
+            (ngModelChange)="onTargetClassChange()"
+            [disabled]="targetAcademicSessionId === null">
+
+            <option [ngValue]="null">
+              Select class
+            </option>
+
+            <option
+              *ngFor="let classroom of targetClassRooms"
+              [ngValue]="classroom.id">
+
+              {{ classroom.name }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- Target Section -->
+        <div class="form-field">
+
+          <label>
+            Section
+            <span class="required">*</span>
+          </label>
+
+          <select
+            [(ngModel)]="targetSectionId"
+            [disabled]="targetClassRoomId === null">
+
+            <option [ngValue]="null">
+              Select section
+            </option>
+
+            <option
+              *ngFor="let section of targetSections"
+              [ngValue]="section.id">
+
+              {{ section.name }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- TRANSFER DETAILS -->
+    <!-- ===================================================== -->
+
+    <div
+      class="details-section"
+      *ngIf="selectedStudentId !== null">
+
+      <div class="section-header">
+
+        <div class="section-number">
+          4
+        </div>
+
+        <div>
+          <h2>Transfer Details</h2>
+          <p>
+            Provide the transfer date and reason.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <!-- Transfer Date -->
+        <div class="form-field">
+
+          <label>
+            Transfer Date
+            <span class="required">*</span>
+          </label>
+
+          <input
+            type="date"
+            [(ngModel)]="transferDate" />
+
+        </div>
+
+
+        <!-- Reason -->
+        <div class="form-field">
+
+          <label>
+            Reason
+          </label>
+
+          <input
+            type="text"
+            [(ngModel)]="reason"
+            maxlength="500"
+            placeholder="Enter transfer reason" />
+
+        </div>
+
+
+        <!-- Remarks -->
+        <div class="form-field full-width">
+
+          <label>
+            Remarks
+          </label>
+
+          <textarea
+            rows="3"
+            [(ngModel)]="remarks"
+            maxlength="1000"
+            placeholder="Enter additional remarks">
+          </textarea>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- PREVIEW -->
+    <!-- ===================================================== -->
+
+    <div
+      class="preview-section"
+      *ngIf="previewVisible">
+
+      <div class="section-header compact">
+
+        <div class="section-number">
+          5
+        </div>
+
+        <div>
+          <h2>Transfer Preview</h2>
+          <p>
+            Please verify the transfer details before confirming.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="transfer-preview">
+
+        <div class="preview-column">
+
+          <span class="preview-label">
+            Current Enrollment
+          </span>
+
+          <strong>
+            {{ sourceAcademicSessionId }}
+          </strong>
+
+          <span>
+            {{ sourceClassRoomId }}
+            /
+            {{ sourceSectionId }}
+          </span>
+
+        </div>
+
+
+        <div class="preview-arrow">
+
+          <mat-icon>
+            arrow_forward
+          </mat-icon>
+
+        </div>
+
+
+        <div class="preview-column">
+
+          <span class="preview-label">
+            Target Enrollment
+          </span>
+
+          <strong>
+            {{ targetAcademicSessionId }}
+          </strong>
+
+          <span>
+            {{ targetClassRoomId }}
+            /
+            {{ targetSectionId }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- FOOTER ACTIONS -->
+    <!-- ===================================================== -->
+
+    <div
+      class="form-footer"
+      *ngIf="selectedStudentId !== null">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="reset()">
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="button"
+        class="btn-primary"
+        *ngIf="!previewVisible"
+        (click)="previewTransfer()"
+        [disabled]="!canPreview()">
+
+        <mat-icon>
+          visibility
+        </mat-icon>
+
+        Preview Transfer
+
+      </button>
+
+
+      <button
+        type="button"
+        class="btn-primary"
+        *ngIf="previewVisible"
+        (click)="confirmTransfer()"
+        [disabled]="saving">
+
+        <mat-icon>
+          {{ saving ? 'hourglass_top' : 'swap_horiz' }}
+        </mat-icon>
+
+        {{ saving ? 'Transferring...' : 'Confirm Transfer' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- SUCCESS RESULT -->
+  <!-- ===================================================== -->
+
+  <div
+    class="result-card"
+    *ngIf="transferResponse">
+
+    <div class="result-icon">
+
+      <mat-icon>
+        check_circle
+      </mat-icon>
+
+    </div>
+
+
+    <div class="result-content">
+
+      <h2>
+        Transfer Completed Successfully
+      </h2>
+
+      <p>
+        {{ transferResponse.studentName }}
+        has been transferred successfully.
+      </p>
+
+
+      <div class="result-grid">
+
+        <div>
+          <span>Student Code</span>
+          <strong>
+            {{ transferResponse.studentCode }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Transfer Date</span>
+          <strong>
+            {{ transferResponse.transferDate }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Previous Enrollment</span>
+          <strong>
+            #{{ transferResponse.oldEnrollmentId }}
+          </strong>
+        </div>
+
+        <div>
+          <span>New Enrollment</span>
+          <strong>
+            #{{ transferResponse.newEnrollmentId }}
+          </strong>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,148 @@
+<section class="refund-page">
+  <header class="page-header">
+    <div>
+      <h2>Fee Refunds</h2>
+      <p>Manage refund requests against collected student fee payments.</p>
+    </div>
+    <button type="button" class="primary-btn" (click)="openCreate()">＋ Create Refund</button>
+  </header>
+
+  <div class="notice success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="notice error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <section class="form-panel" *ngIf="formVisible">
+    <div class="panel-heading">
+      <div>
+        <h3>Create Refund Request</h3>
+        <p>Select an existing receipt and enter the amount to refund.</p>
+      </div>
+      <button type="button" class="icon-btn" (click)="closeForm()">✕</button>
+    </div>
+
+    <form #refundForm="ngForm" (ngSubmit)="save(refundForm)">
+      <div class="form-grid">
+        <label class="full-width">Payment Receipt *
+          <select name="paymentId" [(ngModel)]="selectedPaymentId" required>
+            <option [ngValue]="null" disabled>Select payment receipt</option>
+            <option *ngFor="let payment of payments" [ngValue]="payment.paymentId">
+              {{ payment.receiptNumber }} · {{ payment.studentName }} ({{ payment.rollNo }})
+              · {{ payment.amount | currency:'INR':'symbol':'1.2-2':'en-IN' }}
+            </option>
+          </select>
+        </label>
+
+        <div class="payment-summary full-width" *ngIf="selectedPayment">
+          <span><small>Student</small><strong>{{ selectedPayment.studentName }}</strong></span>
+          <span><small>Receipt</small><strong>{{ selectedPayment.receiptNumber }}</strong></span>
+          <span><small>Collected</small><strong>{{ selectedPayment.amount | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong></span>
+          <span><small>Paid Date</small><strong>{{ selectedPayment.paidAt | date:'dd MMM yyyy' }}</strong></span>
+        </div>
+
+        <label>Refund Amount (₹) *
+          <input name="refundAmount" type="number" [(ngModel)]="refundAmount"
+            required min="0.01" [max]="maxRefundAmount" step="0.01">
+        </label>
+
+        <label class="full-width">Refund Reason *
+          <textarea name="reason" [(ngModel)]="reason" required maxlength="500" rows="3"
+            placeholder="Enter the reason for refund"></textarea>
+        </label>
+      </div>
+
+      <p class="hint">The backend checks the remaining refundable balance, including pending and approved requests.</p>
+      <div class="form-actions">
+        <button type="button" class="light-btn" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary-btn" [disabled]="saving || refundForm.invalid">
+          {{ saving ? 'Submitting...' : 'Submit Refund Request' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="list-panel">
+    <div class="filters">
+      <label class="search-box">Search
+        <input type="text" [(ngModel)]="search"
+          placeholder="Refund no, receipt, student or reason" (keyup.enter)="applyFilters()">
+      </label>
+      <label>Status
+        <select [(ngModel)]="status">
+          <option value="">All statuses</option>
+          <option value="REQUESTED">Requested</option>
+          <option value="APPROVED">Approved</option>
+          <option value="REJECTED">Rejected</option>
+          <option value="PROCESSED">Processed</option>
+        </select>
+      </label>
+      <div class="filter-actions">
+        <button type="button" class="primary-btn" (click)="applyFilters()">Search</button>
+        <button type="button" class="light-btn" (click)="resetFilters()">Reset</button>
+      </div>
+    </div>
+
+    <div class="table-heading">
+      <div>
+        <h3>Refund Records</h3>
+        <p>{{ totalElements }} records</p>
+      </div>
+      <button type="button" class="light-btn" (click)="loadRefunds()" [disabled]="loading">
+        {{ loading ? 'Loading...' : '↻ Refresh' }}
+      </button>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">Loading refund records...</div>
+    <div class="table-wrap" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th>Refund No.</th>
+            <th>Student</th>
+            <th>Receipt No.</th>
+            <th>Payment Amount</th>
+            <th>Refund Amount</th>
+            <th>Reason</th>
+            <th>Requested On</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let refund of refunds; trackBy: trackById">
+            <td><strong>{{ refund.refundNumber }}</strong></td>
+            <td>{{ refund.studentName }}<small>Roll: {{ refund.rollNo }}</small></td>
+            <td>{{ refund.receiptNumber }}</td>
+            <td>{{ refund.paymentAmount | currency:'INR':'symbol':'1.2-2':'en-IN' }}</td>
+            <td class="refund-amount">{{ refund.refundAmount | currency:'INR':'symbol':'1.2-2':'en-IN' }}</td>
+            <td class="reason" [title]="refund.reason">{{ refund.reason }}</td>
+            <td>{{ refund.requestedAt | date:'dd MMM yyyy, h:mm a' }}</td>
+            <td><span class="status" [ngClass]="refund.status.toLowerCase()">{{ refund.status }}</span></td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="small-btn approve"
+                  *ngIf="refund.status === 'REQUESTED'" (click)="approve(refund)">Approve</button>
+                <button type="button" class="small-btn reject"
+                  *ngIf="refund.status === 'REQUESTED'" (click)="reject(refund)">Reject</button>
+                <button type="button" class="small-btn process"
+                  *ngIf="refund.status === 'APPROVED'" (click)="process(refund)">Mark Processed</button>
+                <span *ngIf="refund.status === 'PROCESSED'">—</span>
+              </div>
+              <small *ngIf="refund.decisionNotes">{{ refund.decisionNotes }}</small>
+            </td>
+          </tr>
+          <tr *ngIf="!refunds.length">
+            <td colspan="9" class="empty-state">No refund records found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="pagination" *ngIf="totalElements > 0">
+      <span>Showing {{ startRecord }}–{{ endRecord }} of {{ totalElements }}</span>
+      <div>
+        <button type="button" class="light-btn" (click)="previousPage()" [disabled]="page === 0">Previous</button>
+        <span>Page {{ page + 1 }} of {{ totalPages }}</span>
+        <button type="button" class="light-btn" (click)="nextPage()" [disabled]="page + 1 >= totalPages">Next</button>
+      </div>
+    </footer>
+  </section>
+</section>

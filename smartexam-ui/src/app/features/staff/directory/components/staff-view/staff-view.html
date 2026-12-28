@@ -1,0 +1,368 @@
+<div class="page-container">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <span>Staff</span>
+    <span>/</span>
+    <span>Staff Directory</span>
+    <span>/</span>
+    <strong>View Staff</strong>
+  </div>
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+      <h1>Staff Details</h1>
+      <p>View staff member information.</p>
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="goBack()">
+        ← Back
+      </button>
+
+      <button
+        *ngIf="staff"
+        type="button"
+        class="btn btn-primary"
+        (click)="editStaff()">
+        ✎ Edit Staff
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Loading -->
+  <div
+    *ngIf="loading"
+    class="loading-container">
+
+    <div class="spinner"></div>
+
+    <p>Loading staff information...</p>
+
+  </div>
+
+  <!-- Error -->
+  <div
+    *ngIf="!loading && errorMessage"
+    class="error-container">
+
+    <div class="error-icon">
+      !
+    </div>
+
+    <div>
+      <h3>Unable to load staff</h3>
+      <p>{{ errorMessage }}</p>
+    </div>
+
+  </div>
+
+  <!-- Staff Details -->
+  <ng-container *ngIf="!loading && staff">
+
+    <!-- Profile Header -->
+    <section class="card profile-card">
+
+      <div class="profile-photo">
+
+        <img
+          *ngIf="getPhotoUrl(); else defaultAvatar"
+          [src]="getPhotoUrl()!"
+          [alt]="getFullName()"
+        />
+
+        <ng-template #defaultAvatar>
+
+          <div class="avatar-placeholder">
+            {{ staff.firstName?.charAt(0) }}
+            {{ staff.lastName?.charAt(0) }}
+          </div>
+
+        </ng-template>
+
+      </div>
+
+      <div class="profile-info">
+
+        <h2>{{ getFullName() }}</h2>
+
+        <p class="designation">
+          {{ staff.designation || 'Staff Member' }}
+        </p>
+
+        <div class="profile-meta">
+
+          <span>
+            Staff Code:
+            <strong>{{ staff.staffCode }}</strong>
+          </span>
+
+          <span *ngIf="staff.employeeCode">
+            Employee Code:
+            <strong>{{ staff.employeeCode }}</strong>
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="profile-status">
+
+        <span
+          class="status-badge"
+          [ngClass]="getStatusClass(staff.status)">
+          {{ getStaffTypeLabel(staff.status) }}
+        </span>
+
+      </div>
+
+    </section>
+
+
+    <!-- Basic Information -->
+    <section class="card">
+
+      <div class="section-header">
+        <div>
+          <h3>Basic Information</h3>
+          <p>Personal and identification details.</p>
+        </div>
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Staff Code</label>
+          <span>{{ staff.staffCode || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Employee Code</label>
+          <span>{{ staff.employeeCode || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>First Name</label>
+          <span>{{ staff.firstName || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Middle Name</label>
+          <span>{{ staff.middleName || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Last Name</label>
+          <span>{{ staff.lastName || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Gender</label>
+          <span>{{ staff.gender || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Date of Birth</label>
+          <span>{{ formatDate(staff.dateOfBirth) }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Status</label>
+          <span>
+            {{ getStaffTypeLabel(staff.status) }}
+          </span>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- Contact Information -->
+    <section class="card">
+
+      <div class="section-header">
+        <div>
+          <h3>Contact Information</h3>
+          <p>Staff contact details.</p>
+        </div>
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Email</label>
+          <span>{{ staff.email || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Phone</label>
+          <span>{{ staff.phone || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Alternate Phone</label>
+          <span>{{ staff.alternatePhone || '-' }}</span>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- Employment Information -->
+    <section class="card">
+
+      <div class="section-header">
+        <div>
+          <h3>Employment Information</h3>
+          <p>Professional and employment details.</p>
+        </div>
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Designation</label>
+          <span>{{ staff.designation || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Department</label>
+          <span>
+            {{ staff.departmentId || '-' }}
+          </span>
+        </div>
+
+        <div class="detail-item">
+          <label>Staff Type</label>
+          <span>
+            {{ getStaffTypeLabel(staff.staffType) }}
+          </span>
+        </div>
+
+        <div class="detail-item">
+          <label>Employment Type</label>
+          <span>
+            {{ getEmploymentTypeLabel(staff.employmentType) }}
+          </span>
+        </div>
+
+        <div class="detail-item">
+          <label>Joining Date</label>
+          <span>
+            {{ formatDate(staff.joiningDate) }}
+          </span>
+        </div>
+
+        <div class="detail-item">
+          <label>Qualification</label>
+          <span>{{ staff.qualification || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Experience</label>
+          <span>
+            {{
+              staff.experienceYears != null
+                ? staff.experienceYears + ' Years'
+                : '-'
+            }}
+          </span>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- Address Information -->
+    <section class="card">
+
+      <div class="section-header">
+        <div>
+          <h3>Address Information</h3>
+          <p>Residential address details.</p>
+        </div>
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item full-width">
+          <label>Address</label>
+          <span>{{ staff.address || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>City</label>
+          <span>{{ staff.city || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>State</label>
+          <span>{{ staff.state || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Country</label>
+          <span>{{ staff.country || '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <label>Postal Code</label>
+          <span>{{ staff.postalCode || '-' }}</span>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- Emergency Contact -->
+    <section class="card">
+
+      <div class="section-header">
+        <div>
+          <h3>Emergency Contact</h3>
+          <p>Emergency contact information.</p>
+        </div>
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Contact Name</label>
+          <span>
+            {{ staff.emergencyContactName || '-' }}
+          </span>
+        </div>
+
+        <div class="detail-item">
+          <label>Contact Phone</label>
+          <span>
+            {{ staff.emergencyContactPhone || '-' }}
+          </span>
+        </div>
+
+        <div class="detail-item">
+          <label>Relationship</label>
+          <span>
+            {{ staff.emergencyContactRelation || '-' }}
+          </span>
+        </div>
+
+      </div>
+
+    </section>
+
+  </ng-container>
+
+</div>

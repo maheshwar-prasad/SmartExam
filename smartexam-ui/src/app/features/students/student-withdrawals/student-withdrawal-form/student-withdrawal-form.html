@@ -1,0 +1,651 @@
+<div class="page">
+
+  <!-- =====================================================
+       PAGE HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div class="page-header-left">
+
+      <div class="breadcrumb">
+
+        <button
+          type="button"
+          class="breadcrumb-link"
+          (click)="cancel()">
+
+          Students
+
+        </button>
+
+        <span class="separator">/</span>
+
+        <button
+          type="button"
+          class="breadcrumb-link"
+          (click)="cancel()">
+
+          Withdrawn Students
+
+        </button>
+
+        <span class="separator">/</span>
+
+        <strong>
+          {{ pageTitle }}
+        </strong>
+
+      </div>
+
+      <h1>
+        {{ pageTitle }}
+      </h1>
+
+      <p>
+        {{ pageDescription }}
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       ALERTS
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert alert-error">
+
+    <div class="alert-icon">
+      !
+    </div>
+
+    <div class="alert-content">
+
+      <strong>
+        Unable to complete operation
+      </strong>
+
+      <span>
+          {{ errorMessage }}
+        </span>
+
+    </div>
+
+    <button
+      type="button"
+      class="alert-close"
+      (click)="errorMessage = ''">
+
+      ×
+
+    </button>
+
+  </div>
+
+  }
+
+
+  @if (successMessage) {
+
+  <div class="alert alert-success">
+
+    <div class="alert-icon">
+      ✓
+    </div>
+
+    <div class="alert-content">
+
+      <strong>
+        Success
+      </strong>
+
+      <span>
+          {{ successMessage }}
+        </span>
+
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-card">
+
+    <div class="spinner"></div>
+
+    <span>
+        Loading withdrawal record...
+      </span>
+
+  </div>
+
+  }
+
+
+  @if (!loading) {
+
+  <div class="form-card">
+
+    <!-- =================================================
+         STUDENT INFORMATION
+         ================================================= -->
+
+    <section class="form-section">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          🎓
+        </div>
+
+        <div>
+
+          <h2>
+            Student Information
+          </h2>
+
+          <p>
+            Select the student who is being withdrawn.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- Student selection -->
+
+      <div class="field full-width">
+
+        <label for="studentSearch">
+
+          Student
+
+          <span class="required">
+              *
+            </span>
+
+        </label>
+
+
+        @if (isEditMode && selectedStudent) {
+
+        <!-- =========================================
+             LOCKED STUDENT IN EDIT MODE
+             ========================================= -->
+
+        <div class="selected-student locked">
+
+          <div class="student-avatar">
+
+            {{ getInitials(
+            selectedStudent
+            ) }}
+
+          </div>
+
+          <div class="student-details">
+
+            <strong>
+              {{
+              getStudentDisplayName(
+              selectedStudent
+              )
+              }}
+            </strong>
+
+            <span>
+                  {{
+                    getStudentSecondaryText(
+                      selectedStudent
+                    )
+                  }}
+                </span>
+
+          </div>
+
+          <div class="locked-badge">
+
+            🔒
+            Student cannot be changed
+
+          </div>
+
+        </div>
+
+        } @else {
+
+        <!-- =========================================
+             STUDENT SEARCH
+             ========================================= -->
+
+        <div class="student-search">
+
+              <span class="search-icon">
+                ⌕
+              </span>
+
+          <input
+            id="studentSearch"
+            type="text"
+            [(ngModel)]="studentSearch"
+            (ngModelChange)="onStudentSearch()"
+            placeholder="Search by student name, code, admission no or mobile"
+            autocomplete="off">
+
+        </div>
+
+
+        <!-- Student dropdown -->
+
+        @if (
+        studentSearch.trim() &&
+        !selectedStudent
+        ) {
+
+        <div class="student-dropdown">
+
+          @if (loadingStudents) {
+
+          <div class="dropdown-loading">
+
+            <div class="small-spinner"></div>
+
+            Loading students...
+
+          </div>
+
+          } @else if (
+          filteredStudents.length > 0
+          ) {
+
+          @for (
+          student of filteredStudents;
+          track trackByStudentId($index, student)
+          ) {
+
+          <button
+            type="button"
+            class="student-option"
+            (click)="selectStudent(student)">
+
+            <div class="student-avatar">
+
+              {{ getInitials(student) }}
+
+            </div>
+
+            <div class="student-details">
+
+              <strong>
+                {{
+                getStudentDisplayName(
+                student
+                )
+                }}
+              </strong>
+
+              <span>
+                          {{
+                            getStudentSecondaryText(
+                              student
+                            )
+                          }}
+                        </span>
+
+            </div>
+
+          </button>
+
+          }
+
+          } @else {
+
+          <div class="no-students">
+
+                    <span class="no-students-icon">
+                      🔍
+                    </span>
+
+            <strong>
+              No students found
+            </strong>
+
+            <span>
+                      Try another search term.
+                    </span>
+
+          </div>
+
+          }
+
+        </div>
+
+        }
+
+
+        <!-- Selected student -->
+
+        @if (selectedStudent) {
+
+        <div class="selected-student">
+
+          <div class="student-avatar">
+
+            {{ getInitials(
+            selectedStudent
+            ) }}
+
+          </div>
+
+          <div class="student-details">
+
+            <strong>
+              {{
+              getStudentDisplayName(
+              selectedStudent
+              )
+              }}
+            </strong>
+
+            <span>
+                    {{
+                      getStudentSecondaryText(
+                        selectedStudent
+                      )
+                    }}
+                  </span>
+
+          </div>
+
+          <button
+            type="button"
+            class="remove-student"
+            title="Change student"
+            (click)="clearStudent()">
+
+            ×
+
+          </button>
+
+        </div>
+
+        }
+
+        }
+
+        <div class="field-help">
+
+          The student's active enrollment will be marked
+          as <strong>DROPPED</strong> when the withdrawal
+          is created.
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         WITHDRAWAL INFORMATION
+         ================================================= -->
+
+    <section class="form-section">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          📋
+        </div>
+
+        <div>
+
+          <h2>
+            Withdrawal Information
+          </h2>
+
+          <p>
+            Enter the details related to the student's
+            withdrawal.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- Withdrawal Date -->
+
+        <div class="field">
+
+          <label for="withdrawalDate">
+
+            Withdrawal Date
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+          <input
+            id="withdrawalDate"
+            type="date"
+            [(ngModel)]="form.withdrawalDate"
+            name="withdrawalDate">
+
+          <div class="field-help">
+            Date on which the student officially withdrew.
+          </div>
+
+        </div>
+
+
+        <!-- Reason -->
+
+        <div class="field">
+
+          <label for="reason">
+
+            Withdrawal Reason
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+          <input
+            id="reason"
+            type="text"
+            [(ngModel)]="form.reason"
+            name="reason"
+            maxlength="255"
+            placeholder="Enter withdrawal reason">
+
+          <div class="field-help">
+            Provide the primary reason for withdrawal.
+          </div>
+
+        </div>
+
+
+        <!-- Last Class -->
+
+        <div class="field">
+
+          <label for="lastClassName">
+            Last Class
+          </label>
+
+          <input
+            id="lastClassName"
+            type="text"
+            [(ngModel)]="form.lastClassName"
+            name="lastClassName"
+            maxlength="100"
+            placeholder="e.g. Class 10">
+
+        </div>
+
+
+        <!-- Academic Session -->
+
+        <div class="field">
+
+          <label for="lastAcademicSession">
+            Last Academic Session
+          </label>
+
+          <input
+            id="lastAcademicSession"
+            type="text"
+            [(ngModel)]="form.lastAcademicSession"
+            name="lastAcademicSession"
+            maxlength="100"
+            placeholder="e.g. 2025-2026">
+
+        </div>
+
+
+        <!-- Remarks -->
+
+        <div class="field full-width">
+
+          <label for="remarks">
+            Remarks
+          </label>
+
+          <textarea
+            id="remarks"
+            [(ngModel)]="form.remarks"
+            name="remarks"
+            maxlength="500"
+            rows="5"
+            placeholder="Enter any additional remarks or administrative notes">
+            </textarea>
+
+          <div class="field-footer">
+
+              <span class="field-help">
+                Optional administrative notes.
+              </span>
+
+            <span class="character-count">
+                {{
+                  (form.remarks || '').length
+                }}/500
+              </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         IMPORTANT INFORMATION
+         ================================================= -->
+
+    <section class="information-card">
+
+      <div class="information-icon">
+        !
+      </div>
+
+      <div class="information-content">
+
+        <strong>
+          Important
+        </strong>
+
+        <p>
+          Creating this withdrawal will mark the
+          student's current active enrollment as
+          <strong>DROPPED</strong> and inactive.
+          Please verify the student and withdrawal
+          information before saving.
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         ACTIONS
+         ================================================= -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="button secondary"
+        [disabled]="saving"
+        (click)="cancel()">
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="button"
+        class="button primary"
+        [disabled]="
+            saving ||
+            loadingStudents
+          "
+        (click)="submit()">
+
+        @if (saving) {
+
+        <span class="button-spinner"></span>
+
+        {{
+        isEditMode
+        ? 'Updating...'
+        : 'Saving...'
+        }}
+
+        } @else {
+
+        <span class="button-icon">
+              ✓
+            </span>
+
+        {{
+        isEditMode
+        ? 'Update Withdrawal'
+        : 'Save Withdrawal'
+        }}
+
+        }
+
+      </button>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

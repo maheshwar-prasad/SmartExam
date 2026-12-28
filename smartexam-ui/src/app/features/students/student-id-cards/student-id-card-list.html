@@ -1,0 +1,428 @@
+<div class="page">
+
+  <!-- Header -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+        Students / Student ID Cards
+      </div>
+
+      <h1>Student ID Cards</h1>
+
+      <p>
+        Generate and manage student identification cards.
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- Messages -->
+
+  @if (successMessage) {
+
+  <div class="alert success">
+    {{ successMessage }}
+  </div>
+
+  }
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+    {{ errorMessage }}
+  </div>
+
+  }
+
+
+  <!-- Generation Controls -->
+
+  <div class="card controls">
+
+    <div class="control-group">
+
+      <label>
+        Academic Session *
+      </label>
+
+      <select
+        [(ngModel)]="academicSessionId">
+
+        <option [ngValue]="1">
+          2026 - 2027
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <div class="control-group">
+
+      <label>
+        Template
+      </label>
+
+      <select
+        [(ngModel)]="templateName">
+
+        <option value="DEFAULT">
+          Default
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <div class="control-group search">
+
+      <label>
+        Search Student
+      </label>
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Search by name, code or admission no..."
+      />
+
+    </div>
+
+
+    <div class="actions">
+
+      <button
+        type="button"
+        class="secondary"
+        (click)="clearSelection()">
+
+        Clear
+
+      </button>
+
+
+      <button
+        type="button"
+        class="primary"
+        [disabled]="
+          generating ||
+          selectedStudentIds.size === 0
+        "
+        (click)="generateBulk()">
+
+        @if (generating) {
+        Generating...
+        } @else {
+        Generate Selected
+        }
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- Bulk Result -->
+
+  @if (bulkResult) {
+
+  <div class="card result-summary">
+
+    <div>
+      <strong>
+        Bulk Generation Result
+      </strong>
+    </div>
+
+    <div class="result-items">
+
+        <span class="total">
+          Total: {{ bulkResult.total }}
+        </span>
+
+      <span class="success-count">
+          Success: {{ bulkResult.success }}
+        </span>
+
+      <span class="failed-count">
+          Failed: {{ bulkResult.failed }}
+        </span>
+
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- Student Table -->
+
+  <div class="card">
+
+    <div class="table-header">
+
+      <div>
+        <strong>
+          Students
+        </strong>
+
+        <span>
+          {{ filteredStudents.length }} student(s)
+        </span>
+      </div>
+
+      <label class="select-all">
+
+        <input
+          type="checkbox"
+          [checked]="allSelected"
+          (change)="toggleSelectAll()"
+        />
+
+        Select All
+
+      </label>
+
+    </div>
+
+
+    @if (loading) {
+
+    <div class="loading">
+      Loading students...
+    </div>
+
+    } @else {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th></th>
+
+          <th>Student</th>
+
+          <th>Student Code</th>
+
+          <th>Admission No</th>
+
+          <th>Class</th>
+
+          <th>ID Card</th>
+
+          <th>Status</th>
+
+          <th>Action</th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        student of filteredStudents;
+        track student.id
+        ) {
+
+        <tr>
+
+          <td>
+
+            <input
+              type="checkbox"
+              [checked]="isSelected(student.id)"
+              [disabled]="!student.active"
+              (change)="toggleStudent(student.id)"
+            />
+
+          </td>
+
+
+          <td>
+
+            <div class="student">
+
+              <div class="avatar">
+
+                {{
+                student.firstName
+                ?.charAt(0)
+                ?.toUpperCase()
+                }}
+
+              </div>
+
+              <div>
+
+                <strong>
+                  {{ getStudentName(student) }}
+                </strong>
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <td>
+            {{ student.studentCode || '-' }}
+          </td>
+
+
+          <td>
+            {{ student.admissionNo || '-' }}
+          </td>
+
+
+          <td>
+            {{ student.className || '-' }}
+          </td>
+
+
+          <td>
+
+            @if (idCards.get(student.id); as card) {
+
+            <span class="card-status">
+                      Generated
+                    </span>
+
+            } @else {
+
+            <span class="not-generated">
+                      Not Generated
+                    </span>
+
+            }
+
+          </td>
+
+
+          <td>
+
+            @if (student.active) {
+
+            <span class="status active">
+                      Active
+                    </span>
+
+            } @else {
+
+            <span class="status inactive">
+                      Inactive
+                    </span>
+
+            }
+
+          </td>
+
+
+          <td>
+
+            @if (idCards.get(student.id); as card) {
+
+            <button
+              type="button"
+              class="download"
+              (click)="download(card)">
+
+              Download
+
+            </button>
+
+            }
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    }
+
+  </div>
+
+
+  <!-- Individual Results -->
+
+  @if (bulkResult?.results?.length) {
+
+  <div class="card">
+
+    <div class="section-title">
+      Generation Details
+    </div>
+
+
+    <div class="result-list">
+
+      @for (
+      result of bulkResult!.results;
+      track result.studentId
+      ) {
+
+      <div class="result-row">
+
+        <div>
+
+          <strong>
+            {{ result.studentName || 'Student #' + result.studentId }}
+          </strong>
+
+          <small>
+            Student ID: {{ result.studentId }}
+          </small>
+
+        </div>
+
+
+        @if (result.status === 'SUCCESS') {
+
+        <span class="status active">
+                SUCCESS
+              </span>
+
+        } @else {
+
+        <span class="status inactive">
+                FAILED
+              </span>
+
+        }
+
+
+        <span class="message">
+              {{ result.message }}
+            </span>
+
+      </div>
+
+      }
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

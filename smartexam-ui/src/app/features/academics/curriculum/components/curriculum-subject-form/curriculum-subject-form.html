@@ -1,0 +1,422 @@
+<div class="page-container">
+
+  <div class="page-header">
+
+    <div class="header-left">
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="cancel()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+      </button>
+
+      <div>
+
+        <div class="breadcrumb">
+
+          <span>Academics</span>
+
+          <mat-icon>
+            chevron_right
+          </mat-icon>
+
+          <span>Curriculums</span>
+
+          <mat-icon>
+            chevron_right
+          </mat-icon>
+
+          <span>Add Subject</span>
+
+        </div>
+
+        <h1>
+          Add Curriculum Subject
+        </h1>
+
+        <p>
+          Add a subject to the selected curriculum.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+
+    <mat-icon>
+      error
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  @if (successMessage) {
+
+  <div class="alert success">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    <span>
+        {{ successMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  @if (loading) {
+
+  <div class="loading-card">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <span>
+        Loading curriculum...
+      </span>
+
+  </div>
+
+  }
+
+
+  @if (!loading && curriculum) {
+
+  <div class="card">
+
+    <div class="card-header">
+
+      <h2>
+        Curriculum Information
+      </h2>
+
+      <p>
+        Subject will be added to this curriculum.
+      </p>
+
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+
+          <span class="label">
+            Curriculum
+          </span>
+
+        <span class="value">
+            {{ curriculum.name }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Code
+          </span>
+
+        <span class="value">
+            {{ curriculum.code }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Academic Session
+          </span>
+
+        <span class="value">
+            {{ curriculum.academicSessionName || '-' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Class
+          </span>
+
+        <span class="value">
+
+            {{ curriculum.classRoomName || '-' }}
+
+            @if (curriculum.classRoomCode) {
+              ({{ curriculum.classRoomCode }})
+            }
+
+          </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div class="card">
+
+    <div class="card-header">
+
+      <h2>
+        Subject Details
+      </h2>
+
+      <p>
+        Configure subject sequence and marks.
+      </p>
+
+    </div>
+
+
+    <form
+      class="form"
+      (ngSubmit)="save()">
+
+
+      <!-- SUBJECT -->
+
+      <div class="form-group full-width">
+
+        <label for="classSubjectId">
+
+          Subject
+
+          <span class="required">
+              *
+            </span>
+
+        </label>
+
+        <select
+          id="classSubjectId"
+          name="classSubjectId"
+          [(ngModel)]="form.classSubjectId"
+          required>
+
+          <option
+            [ngValue]="0">
+
+            Select Subject
+
+          </option>
+
+          @for (
+          classSubject of classSubjects;
+          track classSubject.id
+          ) {
+
+          <option
+            [ngValue]="classSubject.id">
+
+            {{ classSubject.subjectName || 'Subject' }}
+
+            @if (classSubject.subjectCode) {
+            — {{ classSubject.subjectCode }}
+            }
+
+          </option>
+
+          }
+
+        </select>
+
+
+        @if (classSubjects.length === 0) {
+
+        <small class="help-text">
+
+          No active subjects are available
+          for this class.
+
+        </small>
+
+        }
+
+      </div>
+
+
+      <!-- SEQUENCE -->
+
+      <div class="form-group">
+
+        <label for="sequenceNo">
+
+          Sequence No.
+
+          <span class="required">
+              *
+            </span>
+
+        </label>
+
+        <input
+          id="sequenceNo"
+          name="sequenceNo"
+          type="number"
+          min="1"
+          step="1"
+          [(ngModel)]="form.sequenceNo"
+          required />
+
+      </div>
+
+
+      <!-- THEORY -->
+
+      <div class="form-group">
+
+        <label for="theoryMarks">
+          Theory Marks
+        </label>
+
+        <input
+          id="theoryMarks"
+          name="theoryMarks"
+          type="number"
+          min="0"
+          step="0.01"
+          [(ngModel)]="form.theoryMarks" />
+
+      </div>
+
+
+      <!-- PRACTICAL -->
+
+      <div class="form-group">
+
+        <label for="practicalMarks">
+          Practical Marks
+        </label>
+
+        <input
+          id="practicalMarks"
+          name="practicalMarks"
+          type="number"
+          min="0"
+          step="0.01"
+          [(ngModel)]="form.practicalMarks" />
+
+      </div>
+
+
+      <!-- PASSING -->
+
+      <div class="form-group">
+
+        <label for="passingMarks">
+          Passing Marks
+        </label>
+
+        <input
+          id="passingMarks"
+          name="passingMarks"
+          type="number"
+          min="0"
+          step="0.01"
+          [(ngModel)]="form.passingMarks" />
+
+      </div>
+
+
+      <!-- ACTIVE -->
+
+      <div class="form-group">
+
+        <label class="checkbox-label">
+
+          <input
+            type="checkbox"
+            name="active"
+            [(ngModel)]="form.active" />
+
+          <span>
+              Active
+            </span>
+
+        </label>
+
+      </div>
+
+
+      <!-- ACTIONS -->
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="btn-secondary"
+          [disabled]="saving"
+          (click)="cancel()">
+
+          <mat-icon>
+            close
+          </mat-icon>
+
+          Cancel
+
+        </button>
+
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="saving || classSubjects.length === 0">
+
+          @if (saving) {
+
+          <mat-icon class="loading-icon">
+            sync
+          </mat-icon>
+
+          Saving...
+
+          } @else {
+
+          <mat-icon>
+            save
+          </mat-icon>
+
+          Add Subject
+
+          }
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  }
+
+</div>

@@ -1,0 +1,116 @@
+<div class="transport-page">
+  <div class="page-heading">
+    <div>
+      <h2>{{ title }}</h2>
+      <p>Manage school transport operations and records.</p>
+    </div>
+    <div class="heading-actions">
+      <button class="btn btn-light" *ngIf="section !== 'reports'" type="button" (click)="exportCsv()">Export CSV</button>
+      <button class="btn btn-primary" *ngIf="section !== 'reports'" type="button" (click)="newRecord()">+ Add {{ title.endsWith('s') ? title.slice(0, -1) : title }}</button>
+    </div>
+  </div>
+
+  <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+  <div class="alert alert-success" *ngIf="success">{{ success }}</div>
+
+  <section class="stats-grid" *ngIf="section === 'reports' && report">
+    <article><span>Vehicles</span><strong>{{ report.vehicles }}</strong></article>
+    <article><span>Drivers</span><strong>{{ report.drivers }}</strong></article>
+    <article><span>Routes</span><strong>{{ report.routes }}</strong></article>
+    <article><span>Stops</span><strong>{{ report.stops }}</strong></article>
+    <article><span>Active Students</span><strong>{{ report.activeAssignments }}</strong></article>
+    <article><span>Outstanding Fees</span><strong>{{ report.feeDue | currency:'INR' }}</strong></article>
+    <article><span>Overdue Fee Records</span><strong>{{ report.overdueFees }}</strong></article>
+  </section>
+
+  <section class="form-card" *ngIf="section !== 'reports'">
+    <div class="card-heading">
+      <h3>{{ editId ? 'Update' : 'Create' }} {{ title.endsWith('s') ? title.slice(0, -1) : title }}</h3>
+      <span *ngIf="editId" class="editing-label">Editing #{{ editId }}</span>
+    </div>
+    <form (ngSubmit)="save()">
+      <div class="form-grid">
+        <label *ngFor="let field of fieldsFor">
+          <span>{{ field.label }} <em *ngIf="field.required">*</em></span>
+          <input
+            [type]="field.type || 'text'"
+            [(ngModel)]="form[field.key]"
+            [name]="field.key"
+            [required]="!!field.required">
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="saving">
+          {{ saving ? 'Saving...' : (editId ? 'Update' : 'Save') }}
+        </button>
+        <button class="btn btn-light" type="button" (click)="newRecord()">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="table-card" *ngIf="section !== 'reports'">
+    <div class="table-heading">
+      <div>
+        <h3>{{ title }} List</h3>
+        <span class="record-count">{{ filteredRows.length }} total records</span>
+      </div>
+      <div class="table-tools">
+        <input class="search-input" type="search" placeholder="Search records..." [(ngModel)]="search" (ngModelChange)="onSearchChange()">
+        <label class="page-size-control">
+          <span>Rows</span>
+          <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
+            <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+          </select>
+          <span>per page</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">Loading {{ title.toLowerCase() }}...</div>
+
+    <div class="table-wrap" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th *ngFor="let key of columns">{{ label(key) }}</th>
+            <th class="actions-column">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of pagedRows">
+            <td *ngFor="let key of columns">{{ value(row, key) ?? '—' }}</td>
+            <td class="row-actions">
+              <button class="btn btn-small btn-light" type="button" (click)="edit(row)">Edit</button>
+              <button class="btn btn-small btn-danger" type="button" (click)="remove(row)" *ngIf="section !== 'fees'">Delete</button>
+              <button class="btn btn-small btn-primary" type="button" (click)="pay(row)" *ngIf="section === 'fees' && row['status'] !== 'PAID'">Record Payment</button>
+            </td>
+          </tr>
+          <tr *ngIf="!pagedRows.length">
+            <td [attr.colspan]="columns.length + 1" class="empty-state">
+              {{ search ? 'No matching records found.' : 'No records found.' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar" *ngIf="!loading">
+      <span class="pagination-summary">
+        Showing {{ firstRecord }}–{{ lastRecord }} of {{ filteredRows.length }} records
+      </span>
+      <div class="pagination-controls">
+        <button class="page-button" type="button" [disabled]="page === 1" (click)="goToPage(page - 1)">Previous</button>
+        <button
+          class="page-button"
+          type="button"
+          *ngFor="let pageNo of pageNumbers"
+          [class.active]="pageNo === page"
+          (click)="goToPage(pageNo)">{{ pageNo }}</button>
+        <button class="page-button" type="button" [disabled]="page === totalPages || !filteredRows.length" (click)="goToPage(page + 1)">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="hint" *ngIf="section === 'students'">Use the existing student, route, stop and vehicle IDs. The API validates that related records belong to this organization.</p>
+  <p class="hint" *ngIf="section === 'fees'">Create monthly fee records against a transport assignment. Partial payments are supported; each fee month is unique per assignment.</p>
+</div>

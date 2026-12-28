@@ -1,0 +1,489 @@
+<div class="page-container">
+
+  <!-- ===================================================== -->
+  <!-- HEADER -->
+  <!-- ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Academics</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>Syllabus</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>View</span>
+
+      </div>
+
+      <h1>
+        Syllabus Details
+      </h1>
+
+      <p>
+        View syllabus, chapter and topic information.
+      </p>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="goBack()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+        Back
+
+      </button>
+
+
+      @if (syllabus) {
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="editSyllabus()">
+
+        <mat-icon>
+          edit
+        </mat-icon>
+
+        Edit
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- SUCCESS -->
+  <!-- ===================================================== -->
+
+  @if (successMessage) {
+
+  <div class="alert success">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    {{ successMessage }}
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- ERROR -->
+  <!-- ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+
+    <mat-icon>
+      error
+    </mat-icon>
+
+    {{ errorMessage }}
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- LOADING -->
+  <!-- ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon class="spin">
+      refresh
+    </mat-icon>
+
+    <span>
+        Loading syllabus...
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- CONTENT -->
+  <!-- ===================================================== -->
+
+  @if (!loading && syllabus) {
+
+  <div class="content-grid">
+
+
+    <!-- ================================================= -->
+    <!-- MAIN INFORMATION -->
+    <!-- ================================================= -->
+
+    <div class="main-card">
+
+      <div class="card-header">
+
+        <div>
+
+          <div class="title-row">
+
+            <h2>
+              {{ syllabus.title }}
+            </h2>
+
+            <span
+              class="status-badge"
+              [class.active]="syllabus.active"
+              [class.inactive]="!syllabus.active">
+
+                {{ syllabus.active
+                  ? 'Active'
+                  : 'Inactive'
+                }}
+
+              </span>
+
+          </div>
+
+          <p>
+            {{ syllabus.description || 'No description available.' }}
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="divider"></div>
+
+
+      <!-- CHAPTER -->
+
+      <div class="detail-section">
+
+        <div class="section-heading">
+
+          <mat-icon>
+            menu_book
+          </mat-icon>
+
+          <h3>
+            Chapter & Topic
+          </h3>
+
+        </div>
+
+
+        <div class="details-grid">
+
+          <div class="detail-item">
+
+              <span class="label">
+                Chapter Name
+              </span>
+
+            <span class="value">
+                {{ syllabus.chapterName }}
+              </span>
+
+          </div>
+
+
+          <div class="detail-item">
+
+              <span class="label">
+                Topic Name
+              </span>
+
+            <span class="value">
+                {{ syllabus.topicName || '-' }}
+              </span>
+
+          </div>
+
+
+          <div class="detail-item">
+
+              <span class="label">
+                Sequence Number
+              </span>
+
+            <span class="value sequence">
+                {{ syllabus.sequenceNo }}
+              </span>
+
+          </div>
+
+
+          <div class="detail-item">
+
+              <span class="label">
+                Estimated Hours
+              </span>
+
+            <span class="value">
+
+                @if (
+                  syllabus.estimatedHours !== null &&
+                  syllabus.estimatedHours !== undefined
+                ) {
+
+                  {{ syllabus.estimatedHours }} hours
+
+                } @else {
+
+                  -
+
+                }
+
+              </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="divider"></div>
+
+
+      <!-- DESCRIPTION -->
+
+      <div class="detail-section">
+
+        <div class="section-heading">
+
+          <mat-icon>
+            description
+          </mat-icon>
+
+          <h3>
+            Description
+          </h3>
+
+        </div>
+
+        <div class="description-box">
+
+          {{ syllabus.description || 'No description available.' }}
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- ACADEMIC INFORMATION -->
+    <!-- ================================================= -->
+
+    <div class="side-card">
+
+      <div class="section-heading">
+
+        <mat-icon>
+          school
+        </mat-icon>
+
+        <h3>
+          Academic Information
+        </h3>
+
+      </div>
+
+
+      <div class="side-details">
+
+        <div class="side-detail">
+
+            <span class="label">
+              Curriculum
+            </span>
+
+          <span class="value">
+              {{ syllabus.curriculumName || '-' }}
+            </span>
+
+          @if (syllabus.curriculumCode) {
+
+          <span class="code">
+                {{ syllabus.curriculumCode }}
+              </span>
+
+          }
+
+        </div>
+
+
+        <div class="side-detail">
+
+            <span class="label">
+              Subject
+            </span>
+
+          <span class="value">
+              {{ syllabus.subjectName || '-' }}
+            </span>
+
+          @if (syllabus.subjectCode) {
+
+          <span class="code">
+                {{ syllabus.subjectCode }}
+              </span>
+
+          }
+
+        </div>
+
+
+        <div class="side-detail">
+
+            <span class="label">
+              Class Subject ID
+            </span>
+
+          <span class="value">
+              {{ syllabus.classSubjectId }}
+            </span>
+
+        </div>
+
+
+        <div class="side-detail">
+
+            <span class="label">
+              Syllabus ID
+            </span>
+
+          <span class="value">
+              {{ syllabus.id }}
+            </span>
+
+        </div>
+
+      </div>
+
+
+      <div class="side-divider"></div>
+
+
+      <!-- STATUS -->
+
+      <div class="status-section">
+
+          <span class="label">
+            Status
+          </span>
+
+        <button
+          type="button"
+          class="status-action"
+          [class.active]="syllabus.active"
+          [class.inactive]="!syllabus.active"
+          (click)="toggleStatus()">
+
+          <mat-icon>
+
+            {{
+            syllabus.active
+            ? 'toggle_on'
+            : 'toggle_off'
+            }}
+
+          </mat-icon>
+
+          {{ syllabus.active
+          ? 'Active'
+          : 'Inactive'
+          }}
+
+        </button>
+
+      </div>
+
+
+      <div class="side-divider"></div>
+
+
+      <!-- DELETE -->
+
+      <button
+        type="button"
+        class="delete-button"
+        (click)="deleteSyllabus()">
+
+        <mat-icon>
+          delete
+        </mat-icon>
+
+        Delete Syllabus
+
+      </button>
+
+    </div>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- NOT FOUND -->
+  <!-- ===================================================== -->
+
+  @if (!loading && !syllabus && !errorMessage) {
+
+  <div class="empty-state">
+
+    <mat-icon>
+      menu_book
+    </mat-icon>
+
+    <h3>
+      Syllabus not found
+    </h3>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="goBack()">
+
+      Back to Syllabus
+
+    </button>
+
+  </div>
+
+  }
+
+</div>

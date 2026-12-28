@@ -1,0 +1,90 @@
+<section class="library-page">
+  <header class="page-head">
+    <div><h2>{{title}}</h2><p>Manage your institution's library operations.</p></div>
+    <button class="btn primary" *ngIf="['books','categories','authors','publishers','issue','reservations'].includes(section)" (click)="newRecord()">+ Add New</button>
+    <button class="btn outline" (click)="load()">Refresh</button>
+  </header>
+  <div class="alert error" *ngIf="error">{{error}}</div><div class="alert success" *ngIf="success">{{success}}</div>
+
+  <ng-container [ngSwitch]="section">
+    <ng-container *ngSwitchCase="'reports'">
+      <div class="stats" *ngIf="report">
+        <article><span>Book Titles</span><strong>{{report.totalBooks}}</strong></article>
+        <article><span>Total Copies</span><strong>{{report.totalCopies}}</strong></article>
+        <article><span>Available Copies</span><strong>{{report.availableCopies}}</strong></article>
+        <article><span>Currently Issued</span><strong>{{report.issuedBooks}}</strong></article>
+        <article><span>Overdue Books</span><strong>{{report.overdueBooks}}</strong></article>
+        <article><span>Active Reservations</span><strong>{{report.activeReservations}}</strong></article>
+        <article><span>Unpaid Fines</span><strong>{{report.unpaidFines}}</strong></article>
+        <article><span>Fine Balance</span><strong>{{report.outstandingFineAmount | currency:'INR'}}</strong></article>
+      </div>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'books'">
+      <div class="toolbar"><input [(ngModel)]="search" placeholder="Search title, ISBN or accession number" (keyup.enter)="load()"><button class="btn outline" (click)="load()">Search</button></div>
+      <div class="form-card" *ngIf="form && (editId!==null || form.totalCopies!==undefined)">
+        <h3>{{editId?'Edit':'Add'}} Book</h3>
+        <div class="form-grid">
+          <label>Title *<input [(ngModel)]="form.title"></label><label>ISBN<input [(ngModel)]="form.isbn"></label>
+          <label>Accession Number *<input [(ngModel)]="form.accessionNumber"></label>
+          <label>Category<select [(ngModel)]="form.categoryId"><option [ngValue]="null">Select category</option><option *ngFor="let x of categories" [ngValue]="x.id">{{x.name}}</option></select></label>
+          <label>Author<select [(ngModel)]="form.authorId"><option [ngValue]="null">Select author</option><option *ngFor="let x of authors" [ngValue]="x.id">{{x.name}}</option></select></label>
+          <label>Publisher<select [(ngModel)]="form.publisherId"><option [ngValue]="null">Select publisher</option><option *ngFor="let x of publishers" [ngValue]="x.id">{{x.name}}</option></select></label>
+          <label>Edition<input [(ngModel)]="form.edition"></label><label>Publication Year<input type="number" [(ngModel)]="form.publicationYear"></label>
+          <label>Shelf Location<input [(ngModel)]="form.shelfLocation"></label><label>Total Copies *<input type="number" min="1" [(ngModel)]="form.totalCopies"></label>
+          <label>Price<input type="number" min="0" [(ngModel)]="form.price"></label><label>Description<input [(ngModel)]="form.description"></label>
+        </div><div class="actions"><button class="btn primary" (click)="save()" [disabled]="saving">Save Book</button><button class="btn outline" (click)="cancelForm()">Cancel</button></div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Title</th><th>ISBN</th><th>Accession</th><th>Category</th><th>Author</th><th>Copies</th><th>Available</th><th>Actions</th></tr></thead><tbody>
+        <tr *ngFor="let x of pagedRows"><td>{{x.title}}</td><td>{{x.isbn||'—'}}</td><td>{{x.accessionNumber}}</td><td>{{x.categoryName||'—'}}</td><td>{{x.authorName||'—'}}</td><td>{{x.totalCopies}}</td><td>{{x.availableCopies}}</td><td><button class="link" (click)="edit(x)">Edit</button><button class="link danger-text" (click)="remove(x)">Delete</button></td></tr>
+        <tr *ngIf="!loading&&!rows.length"><td colspan="8" class="empty">No books found.</td></tr>
+      </tbody></table></div>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'categories'">
+      <div class="form-card" *ngIf="editId!==null || form.name!==undefined"><h3>{{editId?'Edit':'Add'}} Category</h3><div class="form-grid"><label>Name *<input [(ngModel)]="form.name"></label><label>Code *<input [(ngModel)]="form.code"></label><label>Description<input [(ngModel)]="form.description"></label></div><div class="actions"><button class="btn primary" (click)="save()">Save</button><button class="btn outline" (click)="cancelForm()">Cancel</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Code</th><th>Description</th><th>Actions</th></tr></thead><tbody><tr *ngFor="let x of pagedRows"><td>{{x.name}}</td><td>{{x.code}}</td><td>{{x.description}}</td><td><button class="link" (click)="edit(x)">Edit</button><button class="link danger-text" (click)="remove(x)">Delete</button></td></tr><tr *ngIf="!rows.length"><td colspan="4" class="empty">No categories found.</td></tr></tbody></table></div>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'authors'">
+      <div class="tabs"><button class="tab" [class.active]="peopleMode==='authors'" (click)="setPeopleMode('authors')">Authors</button><button class="tab" [class.active]="peopleMode==='publishers'" (click)="setPeopleMode('publishers')">Publishers</button></div>
+      <div class="form-card" *ngIf="editId!==null || form.name!==undefined"><h3>{{editId?'Edit':'Add'}} {{peopleMode==='authors'?'Author':'Publisher'}}</h3><div class="form-grid"><label>Name *<input [(ngModel)]="form.name"></label><label>Email<input [(ngModel)]="form.email"></label><label>Phone<input [(ngModel)]="form.phone"></label><label>{{peopleMode==='authors'?'Biography':'Address'}}<input [(ngModel)]="form.address"></label></div><div class="actions"><button class="btn primary" (click)="save()">Save</button><button class="btn outline" (click)="cancelForm()">Cancel</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Biography</th><th>Actions</th></tr></thead><tbody><tr *ngFor="let x of pagedRows"><td>{{x.name}}</td><td>{{x.email}}</td><td>{{x.phone}}</td><td>{{x.address}}</td><td><button class="link" (click)="edit(x)">Edit</button><button class="link danger-text" (click)="remove(x)">Delete</button></td></tr></tbody></table></div>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'publishers'">
+      <div class="form-card" *ngIf="editId!==null || form.name!==undefined"><h3>{{editId?'Edit':'Add'}} Publisher</h3><div class="form-grid"><label>Name *<input [(ngModel)]="form.name"></label><label>Email<input [(ngModel)]="form.email"></label><label>Phone<input [(ngModel)]="form.phone"></label><label>Address<input [(ngModel)]="form.address"></label></div><div class="actions"><button class="btn primary" (click)="save()">Save</button><button class="btn outline" (click)="cancelForm()">Cancel</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Actions</th></tr></thead><tbody><tr *ngFor="let x of pagedRows"><td>{{x.name}}</td><td>{{x.email}}</td><td>{{x.phone}}</td><td>{{x.address}}</td><td><button class="link" (click)="edit(x)">Edit</button><button class="link danger-text" (click)="remove(x)">Delete</button></td></tr></tbody></table></div>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'issue'">
+      <div class="form-card"><h3>Issue a Book</h3><div class="form-grid"><label>Book *<select [(ngModel)]="form.bookId"><option [ngValue]="null">Select available book</option><option *ngFor="let b of books" [ngValue]="b.id" [disabled]="b.availableCopies<1">{{b.title}} ({{b.availableCopies}} available)</option></select></label><label>Member Type<select [(ngModel)]="form.memberType"><option>STUDENT</option><option>STAFF</option></select></label><label>Member ID *<input type="number" [(ngModel)]="form.memberId"></label><label>Member Name *<input [(ngModel)]="form.memberName"></label><label>Issue Date<input type="date" [(ngModel)]="form.issueDate"></label><label>Due Date<input type="date" [(ngModel)]="form.dueDate"></label></div><div class="actions"><button class="btn primary" (click)="save()">Issue Book</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Book</th><th>Member</th><th>Type</th><th>Issue Date</th><th>Due Date</th><th>Status</th></tr></thead><tbody><tr *ngFor="let x of pagedRows"><td>{{x.bookTitle}}</td><td>{{x.memberName}} (#{{x.memberId}})</td><td>{{x.memberType}}</td><td>{{x.issueDate|date}}</td><td>{{x.dueDate|date}}</td><td>{{x.status}}</td></tr></tbody></table></div>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'return'">
+      <div class="form-card"><h3>Process Book Return</h3><div class="form-grid"><label>Issued Book *<select [(ngModel)]="selectedLoanId"><option [ngValue]="null">Select loan</option><option *ngFor="let x of issuedLoans" [ngValue]="x.id">{{x.bookTitle}} — {{x.memberName}} (Due {{x.dueDate|date}})</option></select></label></div><div class="actions"><button class="btn primary" (click)="returnSelected()">Confirm Return</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Book</th><th>Member</th><th>Due Date</th><th>Returned</th><th>Status</th></tr></thead><tbody><tr *ngFor="let x of pagedRows"><td>{{x.bookTitle}}</td><td>{{x.memberName}}</td><td>{{x.dueDate|date}}</td><td>{{x.returnDate?(x.returnDate|date):'—'}}</td><td>{{x.status}}</td></tr></tbody></table></div>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'reservations'">
+      <div class="form-card" *ngIf="editId!==null || form.bookId!==undefined"><h3>Reserve a Book</h3><div class="form-grid"><label>Book *<select [(ngModel)]="form.bookId"><option [ngValue]="null">Select book</option><option *ngFor="let b of books" [ngValue]="b.id">{{b.title}}</option></select></label><label>Member Type<select [(ngModel)]="form.memberType"><option>STUDENT</option><option>STAFF</option></select></label><label>Member ID *<input type="number" [(ngModel)]="form.memberId"></label><label>Member Name *<input [(ngModel)]="form.memberName"></label><label>Expires On<input type="date" [(ngModel)]="form.expiresOn"></label></div><div class="actions"><button class="btn primary" (click)="save()">Reserve</button><button class="btn outline" (click)="cancelForm()">Cancel</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Book</th><th>Member</th><th>Type</th><th>Reserved</th><th>Expires</th><th>Status</th><th>Action</th></tr></thead><tbody><tr *ngFor="let x of pagedRows"><td>{{x.bookTitle}}</td><td>{{x.memberName}}</td><td>{{x.memberType}}</td><td>{{x.reservedOn|date}}</td><td>{{x.expiresOn|date}}</td><td>{{x.status}}</td><td><button class="link danger-text" (click)="remove(x)">Cancel</button></td></tr></tbody></table></div>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'fines'">
+      <div class="table-wrap"><table><thead><tr><th>Member</th><th>Book</th><th>Overdue Days</th><th>Fine</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody><tr *ngFor="let x of pagedRows"><td>{{x.memberName}}</td><td>{{x.bookTitle}}</td><td>{{x.daysOverdue}}</td><td>{{x.fineAmount|currency:'INR'}}</td><td>{{x.paidAmount|currency:'INR'}}</td><td>{{x.balance|currency:'INR'}}</td><td>{{x.status}}</td><td><button class="link" *ngIf="x.balance>0&&x.status!=='WAIVED'" (click)="payFine(x)">Collect</button><button class="link danger-text" *ngIf="x.status!=='PAID'&&x.status!=='WAIVED'" (click)="waiveFine(x)">Waive</button></td></tr><tr *ngIf="!rows.length"><td colspan="8" class="empty">No fines found.</td></tr></tbody></table></div>
+    </ng-container>
+  </ng-container>
+
+  <nav class="library-pagination" *ngIf="section !== 'reports' && rows.length > 0" aria-label="Library table pagination">
+    <span class="pagination-info">Showing {{pageStart}}–{{pageEnd}} of {{rows.length}} records</span>
+    <div class="pagination-actions">
+      <button type="button" class="btn outline" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Previous</button>
+      <span class="page-indicator">Page {{currentPage}} of {{totalPages}}</span>
+      <button type="button" class="btn outline" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </nav>
+
+  <p class="loading" *ngIf="loading">Loading...</p>
+</section>

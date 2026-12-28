@@ -1,0 +1,99 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h2>Collect Fees</h2>
+      <p>Search outstanding student dues and record fee payments.</p>
+    </div>
+    <div class="outstanding-total">
+      <span>Total outstanding shown</span>
+      <strong>₹{{ totalOutstanding | number:'1.2-2' }}</strong>
+    </div>
+  </header>
+
+  <div class="panel">
+    <h3>Find student dues</h3>
+    <div class="search-row">
+      <input type="search" [(ngModel)]="search" (keyup.enter)="loadDues()"
+             placeholder="Search by student name or roll number">
+      <button class="primary" type="button" (click)="loadDues()" [disabled]="loading">
+        {{ loading ? 'Searching...' : 'Search' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-heading">
+      <div><h3>Outstanding fee dues</h3><p>{{ dues.length }} due(s) found · {{ selectedDueIds.size }} selected</p></div>
+      <button class="secondary" type="button" (click)="loadDues()" [disabled]="loading">Refresh</button>
+    </div>
+    <div class="message error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    <div class="message success" *ngIf="successMessage">{{ successMessage }}</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th><input type="checkbox" [checked]="dues.length > 0 && selectedDueIds.size === dues.length"
+                     (change)="toggleAll($any($event.target).checked)"></th>
+          <th>Student</th><th>Roll No.</th><th>Billing Period</th><th>Fee Structure</th>
+          <th>Due Date</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th>
+        </tr></thead>
+        <tbody>
+          <tr *ngFor="let due of dues; trackBy: trackByDue">
+            <td><input type="checkbox" [checked]="isSelected(due.dueId)"
+                       (change)="toggleDue(due.dueId, $any($event.target).checked)"></td>
+            <td>{{ due.studentName }}</td><td>{{ due.rollNo }}</td><td>{{ due.billingPeriod }}</td>
+            <td>{{ due.feeStructureName }}</td><td>{{ due.dueDate | date:'mediumDate' }}</td>
+            <td>₹{{ due.amount | number:'1.2-2' }}</td><td>₹{{ due.paidAmount | number:'1.2-2' }}</td>
+            <td>₹{{ due.balance | number:'1.2-2' }}</td><td><span class="status">{{ due.status }}</span></td>
+          </tr>
+          <tr *ngIf="!dues.length"><td colspan="10" class="empty">No outstanding dues found.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" *ngIf="selectedDueIds.size">
+    <h3>Payment details</h3>
+    <div class="payment-grid">
+      <label>Selected outstanding
+        <input [value]="(selectedBalance | number:'1.2-2')" readonly>
+      </label>
+      <label>Payment amount (₹)
+        <input type="number" min="0.01" step="0.01" [max]="selectedBalance" [(ngModel)]="amount">
+      </label>
+      <label>Payment method
+        <select [(ngModel)]="paymentMethod">
+          <option value="CASH">Cash</option><option value="UPI">UPI</option>
+          <option value="BANK_TRANSFER">Bank Transfer</option><option value="CHEQUE">Cheque</option>
+          <option value="CARD">Card</option>
+        </select>
+      </label>
+      <label>Transaction reference (optional)
+        <input [(ngModel)]="transactionReference" placeholder="UPI / bank / cheque reference">
+      </label>
+      <label class="wide">Remarks (optional)
+        <input [(ngModel)]="remarks" placeholder="Payment notes">
+      </label>
+    </div>
+    <div class="payment-footer">
+      <span>Balance after this payment is allocated automatically to selected dues by due date.</span>
+      <button class="primary" type="button" (click)="collect()" [disabled]="collecting">
+        {{ collecting ? 'Processing...' : 'Collect Payment' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="panel receipt" *ngIf="receipt">
+    <div class="panel-heading"><div><h3>Payment receipt</h3><p>Payment recorded successfully.</p></div>
+      <strong>{{ receipt.receiptNumber }}</strong></div>
+    <div class="receipt-grid">
+      <div><span>Amount received</span><strong>₹{{ receipt.amount | number:'1.2-2' }}</strong></div>
+      <div><span>Payment method</span><strong>{{ receipt.paymentMethod }}</strong></div>
+      <div><span>Paid on</span><strong>{{ receipt.paidAt | date:'medium' }}</strong></div>
+    </div>
+    <h4>Payment allocation</h4>
+    <div *ngFor="let item of receipt.allocations" class="allocation-row">
+      <span>{{ item.feeStructureName }} · {{ item.billingPeriod }}</span>
+      <strong>₹{{ item.allocatedAmount | number:'1.2-2' }}</strong>
+    </div>
+  </div>
+</section>

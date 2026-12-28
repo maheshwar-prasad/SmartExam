@@ -1,0 +1,457 @@
+<div class="page-container">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        <span>Staff</span>
+        <span>/</span>
+        <span>Staff Directory</span>
+      </div>
+
+      <h1>Staff Directory</h1>
+
+      <p>
+        Manage teaching, non-teaching and administrative staff.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="goToCreate()"
+    >
+      <span>+</span>
+      Add Staff
+    </button>
+
+  </div>
+
+
+  <!-- Summary Card -->
+  <div class="summary-card">
+
+    <div class="summary-icon">
+      👥
+    </div>
+
+    <div>
+      <span class="summary-label">
+        Total Staff
+      </span>
+
+      <strong class="summary-value">
+        {{ totalElements }}
+      </strong>
+    </div>
+
+  </div>
+
+
+  <!-- Search and Filters -->
+  <div class="filter-card">
+
+    <!-- Search -->
+    <div class="search-wrapper">
+
+      <label for="staffSearch">
+        Search Staff
+      </label>
+
+      <div class="search-box">
+
+        <span class="search-icon">
+          ⌕
+        </span>
+
+        <input
+          id="staffSearch"
+          type="text"
+          class="search-input"
+          placeholder="Search by name, code, email..."
+          [(ngModel)]="searchText"
+        />
+
+      </div>
+
+    </div>
+
+
+    <!-- Status Filter -->
+    <div class="filter-field">
+
+      <label for="statusFilter">
+        Status
+      </label>
+
+      <select
+        id="statusFilter"
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="onFilterChange()"
+      >
+
+        <option value="ALL">
+          All Statuses
+        </option>
+
+        <option
+          *ngFor="let status of staffStatuses"
+          [value]="status"
+        >
+          {{ status.replace('_', ' ') }}
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- Active Filter -->
+    <div class="filter-field">
+
+      <label for="activeFilter">
+        Active
+      </label>
+
+      <select
+        id="activeFilter"
+        [(ngModel)]="activeFilter"
+        (ngModelChange)="onFilterChange()"
+      >
+
+        <option value="ALL">
+          All
+        </option>
+
+        <option value="ACTIVE">
+          Active
+        </option>
+
+        <option value="INACTIVE">
+          Inactive
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- Clear -->
+    <button
+      type="button"
+      class="clear-button"
+      (click)="clearFilters()"
+    >
+      Clear
+    </button>
+
+  </div>
+
+
+  <!-- Error Message -->
+  <div
+    *ngIf="errorMessage"
+    class="error-message"
+  >
+    {{ errorMessage }}
+  </div>
+
+
+  <!-- Table Card -->
+  <div class="table-card">
+
+    <!-- Loading -->
+    <div
+      *ngIf="loading"
+      class="loading-state"
+    >
+      Loading staff...
+    </div>
+
+
+    <!-- No Staff Loaded From Backend -->
+    <div
+      *ngIf="
+        !loading &&
+        staffList.length === 0
+      "
+      class="empty-state"
+    >
+
+      <div class="empty-icon">
+        👥
+      </div>
+
+      <h3>
+        No staff found
+      </h3>
+
+      <p>
+        No staff records are available.
+      </p>
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="goToCreate()"
+      >
+        Add First Staff
+      </button>
+
+    </div>
+
+
+    <!-- Staff Table -->
+    <div
+      *ngIf="
+        !loading &&
+        staffList.length > 0
+      "
+      class="table-wrapper"
+    >
+
+      <table>
+
+        <thead>
+        <tr>
+          <th>Staff</th>
+          <th>Staff Code</th>
+          <th>Designation</th>
+          <th>Staff Type</th>
+          <th>Employment</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+
+
+        <tbody>
+
+        <!-- Filtered Staff Rows -->
+        <tr
+          *ngFor="
+            let staff of filteredStaff;
+            trackBy: trackByStaffId
+          "
+        >
+
+          <!-- Staff Information -->
+          <td>
+
+            <div class="staff-info">
+
+              <div class="avatar">
+
+                <img
+                  *ngIf="staff.profilePhotoUrl"
+                  [src]="staff.profilePhotoUrl"
+                  [alt]="getFullName(staff)"
+                />
+
+                <span
+                  *ngIf="!staff.profilePhotoUrl"
+                >
+                  {{ getInitials(staff) }}
+                </span>
+
+              </div>
+
+              <div>
+
+                <strong>
+                  {{ getFullName(staff) }}
+                </strong>
+
+                <small>
+                  {{ staff.email || '-' }}
+                </small>
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- Staff Code -->
+          <td>
+
+            <span class="code-text">
+              {{ staff.staffCode }}
+            </span>
+
+          </td>
+
+
+          <!-- Designation -->
+          <td>
+            {{ staff.designation || '-' }}
+          </td>
+
+
+          <!-- Staff Type -->
+          <td>
+            {{ staff.staffType.replace('_', ' ') }}
+          </td>
+
+
+          <!-- Employment Type -->
+          <td>
+            {{ staff.employmentType.replace('_', ' ') }}
+          </td>
+
+
+          <!-- Status -->
+          <td>
+
+            <span
+              class="status-badge"
+              [class.active]="staff.status === 'ACTIVE'"
+              [class.inactive]="staff.status === 'INACTIVE'"
+              [class.leave]="staff.status === 'ON_LEAVE'"
+              [class.resigned]="staff.status === 'RESIGNED'"
+              [class.terminated]="staff.status === 'TERMINATED'"
+            >
+              {{ staff.status.replace('_', ' ') }}
+            </span>
+
+          </td>
+
+
+          <!-- Actions -->
+          <td>
+
+            <div class="action-buttons">
+
+              <button
+                type="button"
+                class="icon-button view"
+                title="View Staff"
+                (click)="goToView(staff.id)"
+              >
+                👁
+              </button>
+
+              <button
+                type="button"
+                class="icon-button edit"
+                title="Edit Staff"
+                (click)="goToEdit(staff.id)"
+              >
+                ✎
+              </button>
+
+              <button
+                *ngIf="staff.active"
+                type="button"
+                class="icon-button deactivate"
+                title="Deactivate Staff"
+                (click)="deactivateStaff(staff)"
+              >
+                ⏸
+              </button>
+
+              <button
+                *ngIf="!staff.active"
+                type="button"
+                class="icon-button activate"
+                title="Activate Staff"
+                (click)="activateStaff(staff)"
+              >
+                ▶
+              </button>
+
+              <button
+                type="button"
+                class="icon-button delete"
+                title="Delete Staff"
+                (click)="deleteStaff(staff)"
+              >
+                🗑
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+
+        <!-- No Search Result -->
+        <tr
+          *ngIf="
+            filteredStaff.length === 0
+          "
+        >
+
+          <td
+            colspan="7"
+            class="empty-state"
+          >
+
+            <div class="empty-icon">
+              🔍
+            </div>
+
+            <h3>
+              No matching staff found
+            </h3>
+
+            <p>
+              Try changing your search or filter criteria.
+            </p>
+
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- Pagination -->
+    <div
+      *ngIf="
+        !loading &&
+        staffList.length > 0
+      "
+      class="pagination"
+    >
+
+      <span>
+        Page {{ currentPage + 1 }} of {{ totalPages }}
+      </span>
+
+      <div class="pagination-actions">
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="currentPage === 0"
+          (click)="goToPreviousPage()"
+        >
+          Previous
+        </button>
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="
+            currentPage >= totalPages - 1
+          "
+          (click)="goToNextPage()"
+        >
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

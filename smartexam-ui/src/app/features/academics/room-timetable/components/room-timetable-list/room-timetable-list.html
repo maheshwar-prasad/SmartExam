@@ -1,0 +1,170 @@
+<div class="page-container">
+  <header class="page-header">
+    <div>
+      <div class="breadcrumb">
+        <span>Academics</span>
+        <span class="separator">›</span>
+        <span>Room Timetable</span>
+      </div>
+      <h1>Room Timetable</h1>
+      <p>View timetable schedules by room, day, class and teacher.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-secondary" (click)="refresh()" [disabled]="loading">
+        <span class="material-symbol">refresh</span>
+        Refresh
+      </button>
+      <button type="button" class="btn-primary" (click)="createTimetable()">
+        <span class="material-symbol">add</span>
+        Add Timetable
+      </button>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+  <div class="alert-error" role="alert">
+    {{ errorMessage }}
+  </div>
+  }
+
+  <section class="filter-card">
+    <div class="filter-grid">
+      <label class="search-field">
+        <span>Search</span>
+        <input
+          type="search"
+          [(ngModel)]="searchText"
+          (ngModelChange)="applyFilters()"
+          placeholder="Search room, class, subject or teacher">
+      </label>
+
+      <label>
+        <span>Room</span>
+        <select [(ngModel)]="roomFilter" (ngModelChange)="applyFilters()">
+          <option value="ALL">All rooms</option>
+          @for (room of roomOptions; track room) {
+          <option [value]="room">{{ room }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        <span>Day</span>
+        <select [(ngModel)]="dayFilter" (ngModelChange)="applyFilters()">
+          @for (day of days; track day.value) {
+          <option [value]="day.value">{{ day.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        <span>Status</span>
+        <select [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()">
+          <option value="ALL">All statuses</option>
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive</option>
+        </select>
+      </label>
+
+      <button type="button" class="btn-clear" (click)="clearFilters()">Clear filters</button>
+    </div>
+  </section>
+
+  @if (loading) {
+  <div class="loading-state">
+    <span class="spinner"></span>
+    <p>Loading room timetables...</p>
+  </div>
+  } @else if (displayedTimetables.length > 0) {
+  <section class="table-card">
+    <div class="table-heading">
+      <div>
+        <h2>Room Schedules</h2>
+        <p>{{ filteredTimetables.length }} timetable record(s) found</p>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>#</th>
+          <th>Room</th>
+          <th>Day &amp; Time</th>
+          <th>Class / Section</th>
+          <th>Subject</th>
+          <th>Teacher</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        @for (item of displayedTimetables; track item.id; let i = $index) {
+        <tr>
+          <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+          <td>
+            <span class="room-name">{{ item.roomNumber || 'Not assigned' }}</span>
+            <span class="secondary-text">Timetable #{{ item.id }}</span>
+          </td>
+          <td>
+            <strong>{{ formatDay(item.dayOfWeek) }}</strong>
+            <span class="secondary-text">{{ getTimeRange(item) }}</span>
+          </td>
+          <td>
+            <strong>{{ item.classRoomName || item.classRoomCode || '—' }}</strong>
+            <span class="secondary-text">{{ item.sectionName || item.sectionCode || '—' }}</span>
+          </td>
+          <td>{{ item.subjectName || item.subjectCode || '—' }}</td>
+          <td>{{ item.teacherName || item.teacherCode || '—' }}</td>
+          <td>
+                  <span class="status-badge" [class.active]="item.active" [class.inactive]="!item.active">
+                    {{ item.active ? 'Active' : 'Inactive' }}
+                  </span>
+          </td>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="icon-button" title="View" aria-label="View timetable"
+                      (click)="viewTimetable(item.id)">visibility</button>
+              <button type="button" class="icon-button" title="Edit" aria-label="Edit timetable"
+                      (click)="editTimetable(item.id)">edit</button>
+              <button type="button" class="icon-button"
+                      [title]="item.active ? 'Deactivate' : 'Activate'"
+                      [attr.aria-label]="item.active ? 'Deactivate timetable' : 'Activate timetable'"
+                      (click)="toggleStatus(item)">{{ item.active ? 'toggle_on' : 'toggle_off' }}</button>
+            </div>
+          </td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="pagination">
+      <span>Showing {{ displayedStartIndex }}–{{ displayedEndIndex }} of {{ filteredTimetables.length }}</span>
+      <div class="pagination-actions">
+        <button type="button" (click)="previousPage()" [disabled]="currentPage === 1">Previous</button>
+        @for (page of pageNumbers; track page) {
+        <button type="button" [class.current]="page === currentPage" (click)="goToPage(page)">{{ page }}</button>
+        }
+        <button type="button" (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
+      </div>
+    </footer>
+  </section>
+  } @else {
+  <section class="empty-state">
+    <div class="empty-icon">▦</div>
+    <h2>No room timetable records found</h2>
+    <p>
+      @if (searchText || roomFilter !== 'ALL' || dayFilter !== 'ALL' || statusFilter !== 'ALL') {
+      Try changing your search or filters.
+      } @else {
+      Create a timetable entry and assign a room number to it.
+      }
+    </p>
+    @if (!searchText && roomFilter === 'ALL' && dayFilter === 'ALL' && statusFilter === 'ALL') {
+    <button type="button" class="btn-primary" (click)="createTimetable()">Add Timetable</button>
+    }
+  </section>
+  }
+</div>

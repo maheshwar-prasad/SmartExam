@@ -1,0 +1,376 @@
+<div class="page-container">
+
+  <!-- ==================== PAGE HEADER ==================== -->
+  <div class="page-header">
+    <div>
+      <h1>Teacher Subject Assignments</h1>
+      <p>Manage teacher, subject, class and section assignments.</p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-btn"
+      (click)="createAssignment()">
+      Add Assignment
+    </button>
+  </div>
+
+
+  <!-- ==================== FILTER SECTION ==================== -->
+  <div class="filter-card">
+
+    <div class="filter-group search-group">
+      <label for="assignmentSearch">Search</label>
+
+      <div class="search-box">
+        <input
+          id="assignmentSearch"
+          type="text"
+          [(ngModel)]="searchTerm"
+          (input)="onSearchInput()"
+          placeholder="Search teacher, subject, class, section..."
+          autocomplete="off"
+        />
+      </div>
+    </div>
+
+
+    <div class="filter-group">
+      <label for="statusFilter">Status</label>
+
+      <select
+        id="statusFilter"
+        [(ngModel)]="statusFilter"
+        (change)="onStatusChange()">
+
+        <option value="ALL">All</option>
+        <option value="ACTIVE">Active</option>
+        <option value="INACTIVE">Inactive</option>
+
+      </select>
+    </div>
+
+
+    <div class="filter-actions">
+      <button
+        type="button"
+        class="secondary-btn"
+        (click)="refresh()">
+        Refresh
+      </button>
+    </div>
+
+  </div>
+
+
+  <!-- ==================== ERROR MESSAGE ==================== -->
+  @if (errorMessage) {
+  <div class="error-message">
+    <span class="material-symbols-outlined">error</span>
+    <span>{{ errorMessage }}</span>
+  </div>
+  }
+
+
+  <!-- ==================== LOADING ==================== -->
+  @if (loading) {
+
+  <div class="loading-container">
+    <div class="spinner"></div>
+    <span>Loading teacher subject assignments...</span>
+  </div>
+
+  } @else {
+
+
+  <!-- ==================== TABLE ==================== -->
+  <div class="table-card">
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+        <tr>
+
+          <th>Teacher</th>
+
+          <th>Subject</th>
+
+          <th>Class</th>
+
+          <th>Section</th>
+
+          <th>Academic Session</th>
+
+          <th>Class Teacher</th>
+
+          <th>Status</th>
+
+          <th class="actions-column">Actions</th>
+
+        </tr>
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        assignment of assignments;
+        track assignment.id
+        ) {
+
+        <tr>
+
+          <!-- Teacher -->
+          <td>
+            <div class="teacher-info">
+              <div class="teacher-avatar">
+                {{ getTeacherName(assignment).charAt(0).toUpperCase() }}
+              </div>
+
+              <div class="teacher-details">
+                      <span class="teacher-name">
+                        {{ getTeacherName(assignment) }}
+                      </span>
+
+                <span class="assignment-id">
+                        ID: {{ assignment.id }}
+                      </span>
+              </div>
+            </div>
+          </td>
+
+
+          <!-- Subject -->
+          <td>
+                  <span class="primary-text">
+                    {{ getSubjectName(assignment) }}
+                  </span>
+          </td>
+
+
+          <!-- Class -->
+          <td>
+                  <span class="primary-text">
+                    {{ getClassRoomName(assignment) }}
+                  </span>
+          </td>
+
+
+          <!-- Section -->
+          <td>
+                  <span class="section-badge">
+                    {{ getSectionName(assignment) }}
+                  </span>
+          </td>
+
+
+          <!-- Academic Session -->
+          <td>
+                  <span class="session-text">
+                    {{ getAcademicSessionName(assignment) }}
+                  </span>
+          </td>
+
+
+          <!-- Class Teacher -->
+          <td>
+            @if (assignment.classTeacher) {
+
+            <span class="yes-badge">
+                      Yes
+                    </span>
+
+            } @else {
+
+            <span class="no-badge">
+                      No
+                    </span>
+
+            }
+          </td>
+
+
+          <!-- Status -->
+          <td>
+
+            @if (assignment.active) {
+
+            <span class="status-badge active">
+                      Active
+                    </span>
+
+            } @else {
+
+            <span class="status-badge inactive">
+                      Inactive
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- Actions -->
+          <td class="actions-column">
+
+            <div class="actions">
+
+              <!-- View -->
+              <button
+                type="button"
+                class="action-btn view"
+                title="View Assignment"
+                aria-label="View Assignment"
+                (click)="viewAssignment(assignment.id)">
+
+                <mat-icon>visibility</mat-icon>
+
+              </button>
+
+
+              <!-- Edit -->
+              <button
+                type="button"
+                class="action-btn edit"
+                title="Edit Assignment"
+                aria-label="Edit Assignment"
+                (click)="editAssignment(assignment.id)">
+
+                <mat-icon>edit</mat-icon>
+
+              </button>
+
+
+              <!-- Activate / Deactivate -->
+              <button
+                type="button"
+                [class]="assignment.active
+                        ? 'action-btn deactivate'
+                        : 'action-btn activate'"
+                [title]="assignment.active
+                        ? 'Deactivate Assignment'
+                        : 'Activate Assignment'"
+                [attr.aria-label]="assignment.active
+                        ? 'Deactivate Assignment'
+                        : 'Activate Assignment'"
+                (click)="toggleStatus(assignment)">
+
+                <mat-icon>
+                        {{ assignment.active ? 'delete' : 'history' }}
+                  </mat-icon>
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        } @empty {
+
+        <!-- ==================== EMPTY STATE ==================== -->
+        <tr>
+
+          <td
+            colspan="8"
+            class="empty-cell">
+
+            <div class="empty-state">
+              <h3>No teacher subject assignments found</h3>
+
+              @if (searchTerm || statusFilter !== 'ALL') {
+
+              <p>
+                No assignments match your current filters.
+              </p>
+
+              } @else {
+
+              <p>
+                No teacher subject assignments have been created yet.
+              </p>
+
+              }
+
+              <button
+                type="button"
+                class="primary-btn"
+                (click)="createAssignment()">
+
+                Add Assignment
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- ==================== PAGINATION ==================== -->
+    <!-- ===================================================== -->
+    <!-- PAGINATION -->
+    <!-- ===================================================== -->
+
+    <div class="pagination">
+
+
+      <!-- PREVIOUS -->
+
+      <button
+        type="button"
+        class="pagination-btn"
+        [disabled]="currentPage === 0"
+        (click)="previousPage()">
+
+        Previous
+
+      </button>
+
+
+      <!-- PAGE -->
+
+      <span class="page-info">
+
+          Page
+          {{ currentPage + 1 }}
+          of
+          {{ totalPages || 1 }}
+
+        </span>
+
+
+      <!-- NEXT -->
+
+      <button
+        type="button"
+        class="pagination-btn"
+        [disabled]="
+            totalPages === 0 ||
+            currentPage >= totalPages - 1
+          "
+        (click)="nextPage()">
+
+        Next
+
+      </button>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

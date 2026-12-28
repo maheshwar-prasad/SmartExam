@@ -1,0 +1,264 @@
+
+<div class="payment-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Payment History</h2>
+      <p>View and manage all collected student fee payments.</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="loadPayments()">
+        ↻ Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="summary-card">
+    <div>
+      <span>Total Payments</span>
+      <h2>{{ totalElements }}</h2>
+    </div>
+    <div class="summary-icon">₹</div>
+  </div>
+
+  <div class="filter-card">
+    <div class="filter-grid">
+
+      <div class="form-group">
+        <label>Search</label>
+        <input
+          type="text"
+          [(ngModel)]="search"
+          placeholder="Student name, roll no or receipt..."
+          (keyup.enter)="searchPayments()">
+      </div>
+
+      <div class="form-group">
+        <label>From Date</label>
+        <input type="date" [(ngModel)]="fromDate">
+      </div>
+
+      <div class="form-group">
+        <label>To Date</label>
+        <input type="date" [(ngModel)]="toDate">
+      </div>
+
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select [(ngModel)]="method">
+          <option value="">All Methods</option>
+          <option value="CASH">Cash</option>
+          <option value="UPI">UPI</option>
+          <option value="BANK_TRANSFER">Bank Transfer</option>
+          <option value="CHEQUE">Cheque</option>
+          <option value="CARD">Card</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="filter-actions">
+      <button class="btn btn-primary" (click)="searchPayments()">
+        Search
+      </button>
+      <button class="btn btn-outline" (click)="resetFilters()">
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <div class="table-card">
+
+    <div class="table-header">
+      <h3>Collected Payments</h3>
+      <span>{{ totalElements }} records</span>
+    </div>
+
+    <div *ngIf="loading" class="message">
+      Loading payment records...
+    </div>
+
+    <div *ngIf="errorMessage" class="alert-error">
+      {{ errorMessage }}
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading">
+      <table>
+        <thead>
+        <tr>
+          <th>Receipt No.</th>
+          <th>Student</th>
+          <th>Roll No.</th>
+          <th>Fee Details</th>
+          <th>Amount</th>
+          <th>Payment Method</th>
+          <th>Payment Date</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let payment of payments">
+
+          <td>
+            <strong>{{ payment.receiptNumber }}</strong>
+          </td>
+
+          <td>{{ payment.studentName }}</td>
+
+          <td>{{ payment.rollNo || '-' }}</td>
+
+          <td>
+            <div *ngFor="let allocation of payment.allocations">
+              <strong>{{ allocation.feeStructureName }}</strong>
+              <small>{{ allocation.billingPeriod }}</small>
+            </div>
+          </td>
+
+          <td class="amount">
+            {{ payment.amount | currency:'INR':'symbol':'1.2-2' }}
+          </td>
+
+          <td>
+              <span class="method-badge">
+                {{ payment.paymentMethod }}
+              </span>
+          </td>
+
+          <td>{{ payment.paidAt | date:'dd MMM yyyy, hh:mm a' }}</td>
+
+          <td>
+            <button
+              class="action-btn"
+              (click)="viewPayment(payment)">
+              View
+            </button>
+
+            <button
+              class="action-btn print-btn"
+              (click)="printReceipt(payment)">
+              Print
+            </button>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="payments.length === 0 && !errorMessage">
+          <td colspan="8" class="empty-state">
+            No payment records found.
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="totalElements > 0">
+
+      <span>
+        Showing {{ startRecord }}–{{ endRecord }}
+        of {{ totalElements }}
+      </span>
+
+      <div>
+        <button
+          class="btn btn-outline"
+          [disabled]="page === 0 || loading"
+          (click)="previousPage()">
+          Previous
+        </button>
+
+        <span>Page {{ page + 1 }} of {{ totalPages }}</span>
+
+        <button
+          class="btn btn-outline"
+          [disabled]="page + 1 >= totalPages || loading"
+          (click)="nextPage()">
+          Next
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Payment Details -->
+  <div class="modal-backdrop" *ngIf="selectedPayment"
+       (click)="closeDetails()">
+
+    <div class="details-modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h3>Payment Details</h3>
+        <button (click)="closeDetails()">✕</button>
+      </div>
+
+      <div class="receipt-content" id="receipt-content">
+
+        <h2>MEDHA Technologies</h2>
+        <p>Student Fee Payment Receipt</p>
+
+        <hr>
+
+        <div class="detail-row">
+          <span>Receipt Number</span>
+          <strong>{{ selectedPayment.receiptNumber }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Student Name</span>
+          <strong>{{ selectedPayment.studentName }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Roll Number</span>
+          <strong>{{ selectedPayment.rollNo }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Payment Date</span>
+          <strong>{{ selectedPayment.paidAt | date:'dd MMM yyyy, hh:mm a' }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Payment Method</span>
+          <strong>{{ selectedPayment.paymentMethod }}</strong>
+        </div>
+
+        <hr>
+
+        <div *ngFor="let allocation of selectedPayment.allocations">
+          <div class="detail-row">
+            <span>{{ allocation.feeStructureName }}</span>
+            <strong>
+              {{ allocation.allocatedAmount | currency:'INR' }}
+            </strong>
+          </div>
+          <small>Billing period: {{ allocation.billingPeriod }}</small>
+        </div>
+
+        <hr>
+
+        <div class="detail-row total-row">
+          <span>Total Paid</span>
+          <strong>
+            {{ selectedPayment.amount | currency:'INR' }}
+          </strong>
+        </div>
+
+        <p class="thank-you">Thank you for your payment.</p>
+
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-outline" (click)="closeDetails()">
+          Close
+        </button>
+        <button class="btn btn-primary" (click)="printReceipt(selectedPayment)">
+          Print Receipt
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

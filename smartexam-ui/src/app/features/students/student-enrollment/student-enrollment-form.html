@@ -1,0 +1,528 @@
+<div class="enrollment-form-page">
+
+  <!-- =====================================================
+       PAGE HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div class="page-header-left">
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="cancel()">
+
+        <mat-icon>arrow_back</mat-icon>
+
+      </button>
+
+      <div class="page-icon">
+
+        <mat-icon>
+          {{ isEditMode ? 'edit_note' : 'person_add' }}
+        </mat-icon>
+
+      </div>
+
+      <div>
+
+        <h1>
+          {{ pageTitle }}
+        </h1>
+
+        <p>
+          {{ pageDescription }}
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       ALERTS
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert alert-error">
+
+    <mat-icon>error_outline</mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+    <button
+      type="button"
+      class="alert-close"
+      (click)="errorMessage = ''">
+
+      <mat-icon>close</mat-icon>
+
+    </button>
+
+  </div>
+
+  }
+
+
+  @if (successMessage) {
+
+  <div class="alert alert-success">
+
+    <mat-icon>check_circle</mat-icon>
+
+    <span>
+        {{ successMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-card">
+
+    <div class="loading-spinner"></div>
+
+    <p>
+      Loading enrollment details...
+    </p>
+
+  </div>
+
+  }
+
+
+  @else {
+
+  <!-- ===================================================
+       FORM
+       =================================================== -->
+
+  <form
+    class="form-card"
+    (ngSubmit)="save()"
+    #enrollmentForm="ngForm">
+
+
+    <!-- ================================================
+         FORM HEADER
+         ================================================ -->
+
+    <div class="form-card-header">
+
+      <div>
+
+        <h2>
+          Enrollment Information
+        </h2>
+
+        <p>
+          {{
+          isEditMode
+          ? 'Update the student academic enrollment information.'
+          : 'Select the student and assign the academic enrollment.'
+          }}
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================
+         FORM BODY
+         ================================================ -->
+
+    <div class="form-body">
+
+
+      <!-- ==============================================
+           STUDENT
+           ============================================== -->
+
+      <div class="form-section">
+
+        <div class="section-title">
+
+          <mat-icon>
+            person
+          </mat-icon>
+
+          <span>
+              Student Information
+            </span>
+
+        </div>
+
+
+        <div class="form-grid">
+
+
+          <!-- Student -->
+
+          <div class="form-field full-width">
+
+            <label>
+              Student
+              <span class="required">*</span>
+            </label>
+
+            @if (isEditMode && enrollment.studentName) {
+
+            <div class="readonly-student">
+
+              <div class="student-avatar">
+
+                {{
+                enrollment.studentName
+                .charAt(0)
+                .toUpperCase()
+                }}
+
+              </div>
+
+              <div class="student-details">
+
+                <strong>
+                  {{ enrollment.studentName }}
+                </strong>
+
+                @if (enrollment.admissionNo) {
+
+                <span>
+                        Admission No:
+                        {{ enrollment.admissionNo }}
+                      </span>
+
+                }
+
+                @if (enrollment.studentCode) {
+
+                <span>
+                        Student Code:
+                        {{ enrollment.studentCode }}
+                      </span>
+
+                }
+
+              </div>
+
+              <mat-icon>
+                lock
+              </mat-icon>
+
+            </div>
+
+            }
+
+            @else {
+
+            <select
+              name="studentId"
+              [(ngModel)]="enrollment.studentId"
+              required>
+
+              <option [ngValue]="0">
+                Select Student
+              </option>
+
+              @for (student of students; track student.id) {
+
+              <option [ngValue]="student.id">
+
+                {{ student.firstName }}
+                {{ student.lastName }}
+
+                —
+                {{ student.studentCode }}
+
+                —
+                {{ student.admissionNo }}
+              </option>
+              }
+            </select>
+
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ==============================================
+           ACADEMIC INFORMATION
+           ============================================== -->
+
+      <div class="form-section">
+
+        <div class="section-title">
+
+          <mat-icon>
+            school
+          </mat-icon>
+
+          <span>
+              Academic Information
+            </span>
+
+        </div>
+
+
+        <div class="form-grid">
+
+
+          <!-- Academic Session -->
+
+          <div class="form-field">
+
+            <label>
+              Academic Session
+              <span class="required">*</span>
+            </label>
+
+            <select
+              name="academicSessionId"
+              [(ngModel)]="enrollment.academicSessionId"
+              required>
+
+              <option [ngValue]="0">
+                Select Academic Session
+              </option>
+
+              @for (
+              session of academicSessions;
+              track session.id
+              ) {
+
+              <option [ngValue]="session.id">
+                {{ session.name }}
+              </option>
+
+              }
+            </select>
+          </div>
+
+
+          <!-- Class -->
+
+          <div class="form-field">
+
+            <label>
+              Class
+              <span class="required">*</span>
+            </label>
+
+            <select
+              name="classId"
+              [(ngModel)]="enrollment.classRoomId"
+              required
+              (ngModelChange)="onClassChange($event)">
+
+              <option [ngValue]="0">
+                Select Class
+              </option>
+
+              @for (
+              classRoom of classRooms;
+              track classRoom.id
+              ) {
+
+              <option [ngValue]="classRoom.id">
+                {{ classRoom.name }}
+              </option>
+
+              }
+
+            </select>
+
+          </div>
+
+
+          <!-- Section -->
+
+          <div class="form-field">
+
+            <label>
+              Section
+              <span class="required">*</span>
+            </label>
+
+            <select
+              name="sectionId"
+              [(ngModel)]="enrollment.sectionId"
+              required>
+
+              <option [ngValue]="0">
+                Select Section
+              </option>
+
+              @for (
+              section of sections;
+              track section.id
+              ) {
+
+              <option [ngValue]="section.id">
+                {{ section.name }}
+              </option>
+
+              }
+
+            </select>
+
+          </div>
+
+
+          <!-- Roll Number -->
+
+          <div class="form-field">
+
+            <label>
+              Roll Number
+              <span class="required">*</span>
+            </label>
+
+            <input
+              type="text"
+              name="rollNo"
+              [(ngModel)]="enrollment.rollNo"
+              placeholder="Enter roll number"
+              maxlength="20"
+              required />
+
+          </div>
+
+
+          <!-- Admission Date -->
+
+          <div class="form-field">
+
+            <label>
+              Admission Date
+              <span class="required">*</span>
+            </label>
+
+            <input
+              type="date"
+              name="admissionDate"
+              [(ngModel)]="enrollment.admissionDate"
+              required />
+
+          </div>
+
+
+          <!-- Status -->
+
+          <div class="form-field">
+
+            <label>
+              Status
+            </label>
+
+
+            <select
+              name="enrollmentStatus"
+              [(ngModel)]="enrollment.enrollmentStatus"
+              required>
+
+              <option [ngValue]="'ACTIVE'">
+                Active
+              </option>
+
+              <option [ngValue]="'PROMOTED'">
+                Promoted
+              </option>
+
+              <option [ngValue]="'TRANSFERRED'">
+                Transferred
+              </option>
+
+              <option [ngValue]="'PASSED'">
+                Passed
+              </option>
+
+              <option [ngValue]="'FAILED'">
+                Failed
+              </option>
+
+              <option [ngValue]="'DROPPED'">
+                Dropped
+              </option>
+
+            </select>
+
+          </div>
+
+
+        </div>
+
+      </div>
+
+
+    </div>
+
+
+    <!-- ================================================
+         FORM FOOTER
+         ================================================ -->
+
+    <div class="form-card-footer">
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="saving"
+        (click)="cancel()">
+
+        <mat-icon>
+          close
+        </mat-icon>
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="saving || enrollmentForm.invalid">
+
+        @if (saving) {
+
+        <span class="button-spinner"></span>
+
+        }
+        @else {
+
+        <mat-icon>
+          {{ isEditMode ? 'save' : 'person_add' }}
+        </mat-icon>
+
+        }
+
+        {{ submitButtonText }}
+
+      </button>
+
+    </div>
+
+
+  </form>
+
+  }
+
+</div>

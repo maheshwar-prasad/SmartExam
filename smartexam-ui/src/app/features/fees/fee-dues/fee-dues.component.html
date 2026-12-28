@@ -1,0 +1,194 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h2>Monthly Fee Dues Generation</h2>
+      <p>Preview and generate monthly dues from student fee assignments.</p>
+    </div>
+  </header>
+
+  <div class="panel">
+    <h3>Generation criteria</h3>
+
+    <div class="filters">
+      <label>
+        Academic Session
+        <select [(ngModel)]="academicSessionId" [disabled]="loadingSessions">
+          <option [ngValue]="null">Select academic session</option>
+          <option *ngFor="let session of sessions" [ngValue]="session.id">
+            {{ session.name }}
+          </option>
+        </select>
+      </label>
+
+      <label>
+        Billing Month
+        <input type="month" [(ngModel)]="billingMonth">
+      </label>
+
+      <div class="actions">
+        <button
+          type="button"
+          class="secondary"
+          (click)="preview()"
+          [disabled]="previewing || loadingSessions">
+          {{ previewing ? 'Preparing...' : 'Preview Dues' }}
+        </button>
+
+        <button
+          type="button"
+          class="primary"
+          (click)="generate()"
+          [disabled]="generating || !previewData || !previewData.rows.length">
+          {{ generating ? 'Generating...' : 'Generate Dues' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="message error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="message success" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+  </div>
+
+  <div class="summary" *ngIf="previewData">
+    <div class="metric">
+      <span>New dues to generate</span>
+      <strong>{{ previewData.eligibleAssignments }}</strong>
+    </div>
+
+    <div class="metric">
+      <span>Already generated</span>
+      <strong>{{ previewData.alreadyGenerated }}</strong>
+    </div>
+
+    <div class="metric">
+      <span>New payable amount</span>
+      <strong>₹{{ previewData.totalAmount | number:'1.2-2' }}</strong>
+    </div>
+  </div>
+
+  <!-- Preview dues -->
+  <div class="panel" *ngIf="previewData">
+    <div class="panel-heading">
+      <div>
+        <h3>Preview</h3>
+        <p>
+          {{ previewData.billingMonth }} ·
+          {{ previewData.rows.length }} new student dues
+        </p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr>
+          <th>Student</th>
+          <th>Roll No.</th>
+          <th>Fee Structure</th>
+          <th>Category</th>
+          <th>Due Date</th>
+          <th>Original Fee</th>
+          <th>Discount / Scholarship</th>
+          <th>Payable Amount</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let row of previewData.rows; trackBy: trackByAssignment">
+          <td>{{ row.studentName }}</td>
+          <td>{{ row.rollNo }}</td>
+          <td>{{ row.feeStructureName }}</td>
+          <td>{{ row.feeCategoryName }}</td>
+          <td>{{ row.dueDate | date:'mediumDate' }}</td>
+          <td>₹{{ row.originalAmount | number:'1.2-2' }}</td>
+          <td class="concession">
+            - ₹{{ row.concessionAmount | number:'1.2-2' }}
+          </td>
+          <td class="payable">
+            ₹{{ row.amount | number:'1.2-2' }}
+          </td>
+        </tr>
+
+        <tr *ngIf="!previewData.rows.length">
+          <td colspan="8" class="empty">
+            No new dues. They may already have been generated for this month.
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Generated dues -->
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <h3>Generated dues</h3>
+        <p>Existing dues for the selected session and billing month.</p>
+      </div>
+
+      <button
+        type="button"
+        class="secondary"
+        (click)="loadDues()"
+        [disabled]="loadingDues || !academicSessionId || !billingMonth">
+        {{ loadingDues ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr>
+          <th>Student</th>
+          <th>Roll No.</th>
+          <th>Fee Structure</th>
+          <th>Billing Period</th>
+          <th>Due Date</th>
+          <th>Original Fee</th>
+          <th>Discount / Scholarship</th>
+          <th>Payable Amount</th>
+          <th>Status</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let row of dues; trackBy: trackByAssignment">
+          <td>{{ row.studentName }}</td>
+          <td>{{ row.rollNo }}</td>
+          <td>{{ row.feeStructureName }}</td>
+          <td>{{ row.billingPeriod }}</td>
+          <td>{{ row.dueDate | date:'mediumDate' }}</td>
+          <td>₹{{ row.originalAmount | number:'1.2-2' }}</td>
+          <td class="concession">
+            - ₹{{ row.concessionAmount | number:'1.2-2' }}
+          </td>
+          <td class="payable">
+            ₹{{ row.amount | number:'1.2-2' }}
+          </td>
+          <td>
+              <span class="status" [class.paid]="row.status === 'PAID'">
+                {{ row.status }}
+              </span>
+          </td>
+        </tr>
+
+        <tr *ngIf="!dues.length">
+          <td colspan="9" class="empty">
+            No generated dues loaded for this period.
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="total" *ngIf="dues.length">
+      Total generated:
+      <strong>₹{{ totalGenerated | number:'1.2-2' }}</strong>
+    </div>
+  </div>
+</section>

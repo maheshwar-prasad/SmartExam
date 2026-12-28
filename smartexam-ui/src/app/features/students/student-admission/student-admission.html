@@ -1,0 +1,724 @@
+<div class="admission-page">
+
+  <!-- =====================================================
+       HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <a routerLink="/students">
+          Students
+        </a>
+
+        <span>/</span>
+
+        <span>
+          {{ editMode ? 'Edit Student' : 'Admission' }}
+        </span>
+
+      </div>
+
+      <h1>
+        {{ editMode ? 'Edit Student' : 'Student Admission' }}
+      </h1>
+
+      <p>
+        {{
+        editMode
+        ? 'Update student information'
+        : 'Add a new student to SmartExam'
+        }}
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="error-message">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       FORM
+       ===================================================== -->
+
+  <form
+    class="admission-form"
+    (ngSubmit)="submit()"
+    #studentForm="ngForm">
+
+
+    <!-- ===================================================
+         PERSONAL INFORMATION
+         =================================================== -->
+
+    <div class="form-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          <mat-icon>person</mat-icon>
+        </div>
+
+        <div>
+
+          <h2>
+            Personal Information
+          </h2>
+
+          <p>
+            Enter the student's basic information
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- First Name -->
+
+        <div class="form-field">
+
+          <label>
+            First Name
+            <span>*</span>
+          </label>
+
+          <input
+            type="text"
+            name="firstName"
+            [(ngModel)]="student.firstName"
+            placeholder="Enter first name"
+            maxlength="100"
+            required>
+
+        </div>
+
+
+        <!-- Last Name -->
+
+        <div class="form-field">
+
+          <label>
+            Last Name
+            <span>*</span>
+          </label>
+
+          <input
+            type="text"
+            name="lastName"
+            [(ngModel)]="student.lastName"
+            placeholder="Enter last name"
+            maxlength="100"
+            required>
+
+        </div>
+
+
+        <!-- Date of Birth -->
+
+        <div class="form-field">
+
+          <label>
+            Date of Birth
+            <span>*</span>
+          </label>
+
+          <input
+            type="date"
+            name="dateOfBirth"
+            [(ngModel)]="student.dateOfBirth"
+            required>
+
+        </div>
+
+
+        <!-- Gender -->
+
+        <div class="form-field">
+
+          <label>
+            Gender
+            <span>*</span>
+          </label>
+
+          <select
+            name="gender"
+            [(ngModel)]="student.gender"
+            required>
+
+            <option value="">
+              Select gender
+            </option>
+
+            <option value="MALE">
+              Male
+            </option>
+
+            <option value="FEMALE">
+              Female
+            </option>
+
+            <option value="OTHER">
+              Other
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- Blood Group -->
+
+        <div class="form-field">
+
+          <label>
+            Blood Group
+          </label>
+
+          <select
+            name="bloodGroup"
+            [(ngModel)]="student.bloodGroup">
+
+            <option value="">
+              Select blood group
+            </option>
+
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+
+          </select>
+
+        </div>
+
+
+        <!-- Mobile -->
+
+        <div class="form-field">
+
+          <label>
+            Mobile
+            <span>*</span>
+          </label>
+
+          <input
+            type="tel"
+            name="mobile"
+            [(ngModel)]="student.mobile"
+            placeholder="10 digit mobile number"
+            maxlength="10"
+            required>
+
+        </div>
+
+
+        <!-- Email -->
+
+        <div class="form-field">
+
+          <label>
+            Email
+          </label>
+
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="student.email"
+            placeholder="student@example.com">
+
+        </div>
+
+
+        <!-- Student Photo -->
+
+        <div class="photo-section">
+
+          <div class="photo-preview">
+
+            @if (photoPreview) {
+
+            <img
+              [src]="photoPreview"
+              alt="Student photo">
+
+            } @else {
+
+            <mat-icon>
+              person
+            </mat-icon>
+
+            }
+
+          </div>
+
+          <div class="photo-content">
+
+            <label>
+              Student Photo
+            </label>
+
+            <p>
+              Upload a recent passport-size photograph.
+            </p>
+
+            <label
+              for="studentPhoto"
+              class="photo-upload-button">
+
+              <mat-icon>
+                upload
+              </mat-icon>
+
+              Choose Photo
+
+            </label>
+
+            <input
+              id="studentPhoto"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="onPhotoSelected($event)"
+              hidden>
+
+            <small>
+              JPG, PNG or WEBP · Maximum 2 MB
+            </small>
+
+          </div>
+
+        </div>
+
+
+        <!-- Address -->
+
+        <div class="form-field full-width">
+
+          <label>
+            Address
+          </label>
+
+          <textarea
+            name="address"
+            [(ngModel)]="student.address"
+            placeholder="Enter complete address"
+            rows="3">
+          </textarea>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         PARENT INFORMATION
+         =================================================== -->
+
+    <div class="form-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          <mat-icon>
+            family_restroom
+          </mat-icon>
+        </div>
+
+        <div>
+
+          <h2>
+            Parent / Guardian Information
+          </h2>
+
+          <p>
+            Enter parent or guardian details
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- Father -->
+
+        <div class="form-field">
+
+          <label>
+            Father Name
+            <span>*</span>
+          </label>
+
+          <input
+            type="text"
+            name="fatherName"
+            [(ngModel)]="student.fatherName"
+            placeholder="Enter father name"
+            required>
+
+        </div>
+
+
+        <!-- Mother -->
+
+        <div class="form-field">
+
+          <label>
+            Mother Name
+          </label>
+
+          <input
+            type="text"
+            name="motherName"
+            [(ngModel)]="student.motherName"
+            placeholder="Enter mother name">
+
+        </div>
+
+
+        <!-- Guardian -->
+
+        <div class="form-field">
+
+          <label>
+            Guardian Name
+          </label>
+
+          <input
+            type="text"
+            name="guardianName"
+            [(ngModel)]="student.guardianName"
+            placeholder="Enter guardian name">
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         ACADEMIC INFORMATION
+         =================================================== -->
+
+    <div class="form-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+          <mat-icon>
+            school
+          </mat-icon>
+        </div>
+
+        <div>
+
+          <h2>
+            Academic Information
+          </h2>
+
+          <p>
+            Assign the student to an organization, class and section
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- =================================================
+             ORGANIZATION
+             ================================================= -->
+
+        <div class="form-field">
+
+          <label>
+            Organization
+            <span>*</span>
+          </label>
+
+          <select
+            name="organizationId"
+            [(ngModel)]="student.organizationId"
+            (ngModelChange)="onOrganizationChange()"
+            [disabled]="loadingOrganizations"
+            required>
+
+            <option [ngValue]="null">
+
+              {{
+              loadingOrganizations
+              ? 'Loading organizations...'
+              : 'Select organization'
+              }}
+
+            </option>
+
+            @for (
+            organization of organizations;
+            track organization.id
+            ) {
+
+            <option
+              [ngValue]="organization.id">
+
+              {{ organization.name }}
+
+            </option>
+
+            }
+
+          </select>
+
+        </div>
+
+
+        <!-- =================================================
+             CLASS
+             ================================================= -->
+
+        <div class="form-field">
+
+          <label>
+            Class
+            <span>*</span>
+          </label>
+
+          <select
+            name="classId"
+            [(ngModel)]="student.classId"
+            (ngModelChange)="onClassChange()"
+            [disabled]="
+              loadingClasses ||
+              !student.organizationId
+            "
+            required>
+
+            <option [ngValue]="null">
+
+              {{
+              loadingClasses
+              ? 'Loading classes...'
+              : !student.organizationId
+              ? 'Select organization first'
+              : 'Select class'
+              }}
+
+            </option>
+
+            @for (
+            classRoom of filteredClassRooms;
+            track classRoom.id
+            ) {
+
+            <option
+              [ngValue]="classRoom.id">
+
+              {{ classRoom.name }}
+
+            </option>
+
+            }
+
+          </select>
+
+        </div>
+
+
+        <!-- =================================================
+             SECTION
+             ================================================= -->
+
+        <div class="form-field">
+
+          <label>
+            Section
+            <span>*</span>
+          </label>
+
+          <select
+            name="sectionId"
+            [(ngModel)]="student.sectionId"
+            [disabled]="
+              loadingSections ||
+              !student.classId
+            "
+            required>
+
+            <option [ngValue]="null">
+
+              {{
+              loadingSections
+              ? 'Loading sections...'
+              : !student.classId
+              ? 'Select class first'
+              : 'Select section'
+              }}
+
+            </option>
+
+            @for (
+            section of filteredSections;
+            track section.id
+            ) {
+
+            <option
+              [ngValue]="section.id">
+
+              {{ section.name }}
+
+            </option>
+
+            }
+
+          </select>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         SYSTEM GENERATED INFORMATION
+         =================================================== -->
+
+    <div class="info-card">
+
+      <mat-icon>
+        info_outline
+      </mat-icon>
+
+      <div>
+
+        <strong>
+          System generated information
+        </strong>
+
+        <p>
+
+          Student Code, Admission Number, Roll Number,
+          Admission Date and User Account will be generated
+          automatically by the system.
+
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         ACTIONS
+         =================================================== -->
+
+    <div class="form-actions">
+
+
+      <!-- Cancel -->
+
+      <button
+        type="button"
+        class="cancel-button"
+        (click)="cancel()">
+
+        Cancel
+
+      </button>
+
+
+      <!-- Submit -->
+
+<!--      <button-->
+<!--        type="submit"-->
+<!--        class="save-button"-->
+<!--        [disabled]="-->
+<!--          loading ||-->
+<!--          loadingOrganizations ||-->
+<!--          loadingClasses ||-->
+<!--          loadingSections-->
+<!--        ">-->
+
+<!--        @if (loading) {-->
+
+<!--        <span class="button-spinner"></span>-->
+
+<!--        {{-->
+<!--        editMode-->
+<!--        ? 'Updating...'-->
+<!--        : 'Creating...'-->
+<!--        }}-->
+
+<!--        } @else {-->
+
+<!--        <mat-icon>-->
+<!--          {{ editMode ? 'save' : 'person_add' }}-->
+<!--        </mat-icon>-->
+
+<!--        {{-->
+<!--        editMode-->
+<!--        ? 'Update Student'-->
+<!--        : 'Create Student'-->
+<!--        }}-->
+
+<!--        }-->
+
+<!--      </button>-->
+      <button
+        type="submit"
+        class="primary-button"
+        [disabled]="loading">
+
+        @if (loading) {
+        <span class="spinner"></span>
+        {{ editMode ? 'Updating...' : 'Creating...' }}
+        } @else {
+        {{ editMode ? 'Update Student' : 'Create Student' }}
+        }
+
+      </button>
+
+    </div>
+
+
+  </form>
+
+</div>

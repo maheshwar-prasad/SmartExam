@@ -1,0 +1,406 @@
+<div class="container-fluid timetable-generator">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2>Timetable Generator</h2>
+      <p>Generate, review and publish the academic timetable.</p>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Success Message -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- Configuration -->
+  <div class="card mb-4 configuration-card">
+    <div class="card-header">
+      <h5 class="mb-0">Generate Timetable</h5>
+    </div>
+
+    <div class="card-body">
+      <div class="row align-items-end">
+
+        <div class="col-md-5">
+          <label for="academicSession" class="form-label">
+            Academic Session <span class="text-danger">*</span>
+          </label>
+
+          <select
+            id="academicSession"
+            class="form-select"
+            [(ngModel)]="selectedAcademicSessionId"
+            (ngModelChange)="onSessionChange()"
+            [disabled]="loadingSessions || generating || publishing">
+
+            <option [ngValue]="null">
+              Select Academic Session
+            </option>
+
+            <option
+              *ngFor="let session of academicSessions"
+              [ngValue]="session.id">
+              {{ session.name }}
+              {{ session.currentSession ? '(Current)' : '' }}
+            </option>
+
+          </select>
+        </div>
+
+        <div class="col-md-7 mt-3 mt-md-0">
+
+          <button
+            type="button"
+            class="btn btn-primary me-2"
+            (click)="generatePreview()"
+            [disabled]="
+              !selectedAcademicSessionId ||
+              loadingSessions ||
+              generating ||
+              publishing">
+
+            <span
+              *ngIf="generating"
+              class="spinner-border spinner-border-sm me-2">
+            </span>
+
+            {{ generating ? 'Generating...' : 'Generate Preview' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="loadAcademicSessions()"
+            [disabled]="loadingSessions || generating || publishing">
+
+            Refresh Sessions
+
+          </button>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Sessions -->
+  <div class="text-center py-3" *ngIf="loadingSessions">
+    <div class="spinner-border text-primary"></div>
+    <p class="mt-2">Loading academic sessions...</p>
+  </div>
+
+  <!-- No Sessions -->
+  <div
+    class="alert alert-warning"
+    *ngIf="!loadingSessions && academicSessions.length === 0">
+
+    No academic sessions found.
+
+  </div>
+
+  <!-- Timetable Result -->
+  <ng-container *ngIf="result as timetable">
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+      <div class="col-md-3">
+        <div class="summary-card">
+          <span>Total Required</span>
+          <h3>{{ timetable.totalRequiredPeriods }}</h3>
+          <small>Periods per week</small>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="summary-card">
+          <span>Scheduled</span>
+          <h3 class="text-success">
+            {{ timetable.scheduledPeriods }}
+          </h3>
+          <small>Existing + generated periods</small>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="summary-card">
+          <span>Unscheduled</span>
+          <h3 class="text-danger">
+            {{ timetable.unscheduledPeriods }}
+          </h3>
+          <small>Periods remaining</small>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="summary-card">
+          <span>Status</span>
+          <h3>{{ timetable.status }}</h3>
+          <small>Generation status</small>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Warnings -->
+    <div
+      class="alert alert-warning"
+      *ngFor="let warning of timetable.warnings">
+
+      {{ warning }}
+
+    </div>
+
+    <!-- All Requirements Satisfied -->
+    <div
+      class="alert alert-success"
+      *ngIf="
+        timetable.unscheduledPeriods === 0 &&
+        timetable.slots.length > 0 &&
+        timetable.slots.every(slot => slot.source === 'EXISTING')">
+
+      <div class="d-flex align-items-start gap-2">
+        <i class="bi bi-check-circle-fill"></i>
+        <div>
+          <strong>Weekly requirements satisfied!</strong>
+          <div>
+            All required periods are already scheduled.
+            No additional periods need to be generated.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Timetable Preview -->
+    <div class="card mb-4">
+
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Timetable Preview</h5>
+
+        <span class="badge bg-primary">
+          {{ timetable.slots.length }} slots
+        </span>
+      </div>
+
+      <div class="card-body p-0">
+
+        <div class="table-responsive">
+
+          <table class="table table-hover table-striped mb-0">
+
+            <thead>
+            <tr>
+              <th>#</th>
+              <th>Day</th>
+              <th>Time</th>
+              <th>Class</th>
+              <th>Section</th>
+              <th>Subject</th>
+              <th>Teacher</th>
+              <th>Room</th>
+              <th>Source</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr
+              *ngFor="
+                  let slot of paginatedSlots;
+                  let i = index;
+                  trackBy: trackBySlot
+                ">
+
+              <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+
+              <td>
+                {{ slot.dayOfWeek }}
+              </td>
+
+              <td class="text-nowrap">
+                {{ slot.startTime }} - {{ slot.endTime }}
+              </td>
+
+              <td>
+                {{ slot.classRoomName }}
+              </td>
+
+              <td>
+                {{ slot.sectionName }}
+              </td>
+
+              <td>
+                {{ slot.subjectName }}
+              </td>
+
+              <td>
+                {{ slot.teacherName }}
+              </td>
+
+              <td>
+                {{ slot.roomNumber || '-' }}
+              </td>
+
+              <td>
+                  <span
+                    class="badge"
+                    [ngClass]="{
+                      'bg-secondary': slot.source === 'EXISTING',
+                      'bg-primary': slot.source === 'GENERATED'
+                    }">
+
+                    {{ slot.source }}
+
+                  </span>
+              </td>
+
+            </tr>
+
+            <!-- Empty State -->
+            <tr *ngIf="timetable.slots.length === 0">
+
+              <td colspan="9" class="text-center py-4">
+
+                <div class="text-muted">
+                  <i class="bi bi-calendar-x fs-3 d-block mb-2"></i>
+                  No timetable slots available.
+                </div>
+
+              </td>
+
+            </tr>
+
+            </tbody>
+
+          </table>
+          <div
+            class="pagination-container"
+            *ngIf="timetable.slots.length > pageSize">
+
+            <div class="pagination-info">
+              Showing
+              {{ (currentPage - 1) * pageSize + 1 }}
+              to
+              {{ Math.min(currentPage * pageSize, timetable.slots.length) }}
+              of {{ timetable.slots.length }} entries
+            </div>
+
+            <div class="pagination-controls">
+
+              <button
+                type="button"
+                class="pagination-btn"
+                [disabled]="currentPage === 1"
+                (click)="changePage(currentPage - 1)">
+                Previous
+              </button>
+
+              <button
+                type="button"
+                class="pagination-btn page-number"
+                *ngFor="let page of pageNumbers"
+                [class.active]="currentPage === page"
+                (click)="changePage(page)">
+                {{ page }}
+              </button>
+
+              <button
+                type="button"
+                class="pagination-btn"
+                [disabled]="currentPage === totalPages"
+                (click)="changePage(currentPage + 1)">
+                Next
+              </button>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Unscheduled Requirements -->
+    <div
+      class="card mb-4"
+      *ngIf="timetable.unscheduledRequirements.length > 0">
+
+      <div class="card-header bg-warning-subtle">
+        <h5 class="mb-0">Unscheduled Requirements</h5>
+      </div>
+
+      <div class="table-responsive">
+
+        <table class="table table-hover mb-0">
+          <thead>
+          <tr>
+            <th>Class</th>
+            <th>Section</th>
+            <th>Subject</th>
+            <th>Teacher</th>
+            <th>Required</th>
+            <th>Scheduled</th>
+            <th>Unscheduled</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          <tr *ngFor="let item of timetable.unscheduledRequirements">
+            <td>{{ item.classRoomName }}</td>
+            <td>{{ item.sectionName }}</td>
+            <td>{{ item.subjectName }}</td>
+            <td>{{ item.teacherName }}</td>
+            <td>{{ item.requiredPeriods }}</td>
+            <td>{{ item.scheduledPeriods }}</td>
+            <td class="text-danger fw-bold">
+              {{ item.unscheduledPeriods }}
+            </td>
+          </tr>
+          </tbody>
+        </table>
+
+      </div>
+
+    </div>
+
+    <!-- Publish Section -->
+    <div class="publish-section d-flex justify-content-end mb-4">
+
+      <button
+        type="button"
+        class="btn btn-success btn-lg"
+        (click)="publishTimetable()"
+        [disabled]="
+          timetable.unscheduledPeriods > 0 ||
+          timetable.status === 'PUBLISHED' ||
+          publishing ||
+          generating">
+
+        <span
+          *ngIf="publishing"
+          class="spinner-border spinner-border-sm me-2">
+        </span>
+
+        {{
+        publishing
+        ? 'Publishing...'
+        : timetable.status === 'PUBLISHED'
+        ? 'Published'
+        : 'Publish Timetable'
+        }}
+
+      </button>
+
+    </div>
+
+  </ng-container>
+
+</div>

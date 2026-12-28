@@ -1,0 +1,230 @@
+
+<div class="page-container">
+
+  <div class="breadcrumb">
+    <span>Academics</span>
+    <mat-icon>chevron_right</mat-icon>
+    <strong>Academic Structure</strong>
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h1>Academic Structure</h1>
+      <p>Manage classes, sections and academic structures.</p>
+    </div>
+
+    <button class="btn-primary" (click)="create()">
+      <mat-icon>add</mat-icon>
+      Add Academic Structure
+    </button>
+  </div>
+
+  @if (errorMessage) {
+  <div class="error-message">
+    <mat-icon>error_outline</mat-icon>
+    {{ errorMessage }}
+  </div>
+  }
+
+  <div class="filter-card">
+
+    <div class="filter-field search-field">
+      <label>Search</label>
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (ngModelChange)="applyFilters()"
+          placeholder="Search name, code, class..." />
+      </div>
+    </div>
+
+    <div class="filter-field">
+      <label>Academic Session</label>
+      <select
+        [(ngModel)]="selectedSessionId"
+        (ngModelChange)="applyFilters()">
+        <option value="">All Sessions</option>
+        @for (session of sessions; track session.id) {
+        <option [value]="session.id">{{ session.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label>Class</label>
+      <select
+        [(ngModel)]="selectedClassId"
+        (ngModelChange)="applyFilters()">
+        <option value="">All Classes</option>
+        @for (classRoom of classes; track classRoom.id) {
+        <option [value]="classRoom.id">{{ classRoom.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label>Section</label>
+      <select
+        [(ngModel)]="selectedSectionId"
+        (ngModelChange)="applyFilters()">
+        <option value="">All Sections</option>
+        @for (section of sections; track section.id) {
+        <option [value]="section.id">{{ section.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-field status-filter">
+      <label>Status</label>
+      <select
+        [(ngModel)]="selectedStatus"
+        (ngModelChange)="applyFilters()">
+        <option value="">All Status</option>
+        <option value="true">Active</option>
+        <option value="false">Inactive</option>
+      </select>
+    </div>
+
+    <button class="btn-clear" (click)="clearFilters()">
+      <mat-icon>filter_alt_off</mat-icon>
+      Clear
+    </button>
+
+  </div>
+
+  <div class="table-card">
+
+    @if (loading) {
+    <div class="loading-state">
+      <mat-icon>hourglass_empty</mat-icon>
+      Loading academic structures...
+    </div>
+    } @else {
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+        <tr>
+          <th>#</th>
+          <th>ACADEMIC SESSION</th>
+          <th>CLASS</th>
+          <th>SECTION</th>
+          <th>STRUCTURE</th>
+          <th>CODE</th>
+          <th>STATUS</th>
+          <th>ACTIONS</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (item of paginatedStructures; track item.id; let i = $index) {
+        <tr>
+          <td>{{ startRecord + i }}</td>
+
+          <td>
+            <strong>{{ item.academicSessionName || '-' }}</strong>
+          </td>
+
+          <td>
+            <strong>{{ item.classRoomName || '-' }}</strong>
+            @if (item.classRoomCode) {
+            <small>{{ item.classRoomCode }}</small>
+            }
+          </td>
+
+          <td>
+            <strong>{{ item.sectionName || '-' }}</strong>
+            @if (item.sectionCode) {
+            <small>{{ item.sectionCode }}</small>
+            }
+          </td>
+
+          <td>
+            <strong>{{ item.name }}</strong>
+          </td>
+
+          <td>
+            <span class="code-badge">{{ item.code }}</span>
+          </td>
+
+          <td>
+                  <span
+                    class="status-badge"
+                    [class.active]="item.active"
+                    [class.inactive]="!item.active">
+                    {{ item.active ? 'Active' : 'Inactive' }}
+                  </span>
+          </td>
+
+          <td>
+            <div class="actions">
+              <button title="View" (click)="view(item.id)">
+                <mat-icon>visibility</mat-icon>
+              </button>
+
+              <button title="Edit" (click)="edit(item.id)">
+                <mat-icon>edit</mat-icon>
+              </button>
+
+              <button
+                [title]="item.active ? 'Deactivate' : 'Activate'"
+                (click)="toggleStatus(item)">
+                <mat-icon>
+                  {{ item.active ? 'toggle_on' : 'toggle_off' }}
+                </mat-icon>
+              </button>
+
+              <button
+                class="delete-action"
+                title="Delete"
+                (click)="delete(item.id)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="8" class="empty-state">
+            <mat-icon>account_tree</mat-icon>
+            <strong>No Academic Structures Found</strong>
+            <span>Try changing your filters or add a structure.</span>
+          </td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+        <span>
+          Showing <strong>{{ startRecord }} - {{ endRecord }}</strong>
+          of <strong>{{ filteredStructures.length }}</strong>
+        </span>
+
+      <div class="pagination">
+        <button
+          title="Previous page"
+          [disabled]="currentPage <= 1"
+          (click)="previousPage()">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+
+        <span>Page {{ currentPage }} of {{ totalPages }}</span>
+
+        <button
+          title="Next page"
+          [disabled]="currentPage >= totalPages"
+          (click)="nextPage()">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    }
+
+  </div>
+
+</div>

@@ -1,0 +1,1644 @@
+<!--
+<div class="page-container">
+
+  &lt;!&ndash; =====================================================
+       PAGE HEADER
+       ===================================================== &ndash;&gt;
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>{{ isClassTimetableMode ? 'Academics' : 'Staff' }}</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>
+          {{ isClassTimetableMode ? 'Class Timetable' : 'Teacher Timetable' }}
+        </span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>
+          {{ isEditMode ? 'Edit' : 'Create' }}
+        </span>
+
+      </div>
+
+
+      <h1>
+        {{ pageTitle }}
+      </h1>
+
+
+      <p>
+        {{ pageDescription }}
+      </p>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="btn-back"
+      [disabled]="submitting"
+      (click)="cancel()">
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Back
+
+    </button>
+
+  </div>
+
+
+  &lt;!&ndash; =====================================================
+       ALERTS
+       ===================================================== &ndash;&gt;
+
+  @if (errorMessage) {
+
+  <div class="alert-error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+    <button
+      type="button"
+      class="alert-close"
+      (click)="errorMessage = ''">
+
+      <mat-icon>
+        close
+      </mat-icon>
+
+    </button>
+
+  </div>
+
+  }
+
+
+  @if (successMessage) {
+
+  <div class="alert-success">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    <span>
+        {{ successMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  &lt;!&ndash; =====================================================
+       LOADING
+       ===================================================== &ndash;&gt;
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon>
+      sync
+    </mat-icon>
+
+    <p>
+      {{ isClassTimetableMode ? 'Loading class timetable...' : 'Loading teacher timetable...' }}
+    </p>
+
+  </div>
+
+  }
+
+
+  &lt;!&ndash; =====================================================
+       FORM
+       ===================================================== &ndash;&gt;
+
+  @if (!loading) {
+
+  <form
+    [formGroup]="timetableForm"
+    (ngSubmit)="onSubmit()"
+    novalidate>
+
+
+    &lt;!&ndash; =================================================
+         ASSIGNMENT SECTION
+         ================================================= &ndash;&gt;
+
+    <div class="form-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+
+          <mat-icon>
+            assignment_ind
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+          <h2>
+            {{ isClassTimetableMode ? 'Class & Teacher Assignment' : 'Teacher Assignment' }}
+          </h2>
+
+          <p>
+            {{ isClassTimetableMode
+            ? 'Select the class, section, subject and assigned teacher for this timetable entry.'
+            : 'Select the teacher subject assignment for this timetable entry.' }}
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        &lt;!&ndash; =============================================
+             TEACHER SUBJECT ASSIGNMENT
+             ============================================= &ndash;&gt;
+
+        <div class="form-group full-width">
+
+          <label
+            for="teacherSubjectAssignmentId">
+
+            Teacher Subject Assignment
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <select
+            id="teacherSubjectAssignmentId"
+            formControlName="teacherSubjectAssignmentId"
+            (change)="onAssignmentChange()"
+            [class.invalid]="
+    isFieldInvalid('teacherSubjectAssignmentId')
+  ">
+
+            <option [ngValue]="null">
+              Select Teacher Subject Assignment
+            </option>
+
+            @for (
+            assignment of activeAssignments;
+            track assignment.id
+            ) {
+
+            <option [ngValue]="assignment.id">
+
+              {{ getTeacherName(assignment) }}
+              -
+              {{ getSubjectName(assignment) }}
+              -
+              {{ getClassName(assignment) }}
+              /
+              {{ getSectionName(assignment) }}
+
+              @if (!assignment.active) {
+              - Inactive
+              }
+
+            </option>
+
+            }
+
+          </select>
+
+
+          @if (
+          isFieldInvalid(
+          'teacherSubjectAssignmentId'
+          )
+          ) {
+
+          <span class="field-error">
+
+                {{ getFieldError(
+                  'teacherSubjectAssignmentId'
+                ) }}
+
+              </span>
+
+          }
+
+
+          &lt;!&ndash; CREATE MODE WARNING &ndash;&gt;
+
+          @if (
+          !isEditMode &&
+          activeAssignments.length === 0
+          ) {
+
+          <span class="field-hint warning">
+
+                No active Teacher Subject Assignments are available.
+
+              </span>
+
+          }
+
+
+          &lt;!&ndash; EDIT MODE WARNING &ndash;&gt;
+
+          @if (
+          isEditMode &&
+          activeAssignments.length === 0 &&
+          !getSelectedAssignment()
+          ) {
+
+          <span class="field-hint warning">
+
+                The Teacher Subject Assignment for this timetable
+                could not be loaded.
+
+              </span>
+
+          }
+
+        </div>
+
+      </div>
+
+
+      &lt;!&ndash; ===============================================
+           SELECTED ASSIGNMENT SUMMARY
+           =============================================== &ndash;&gt;
+
+      @if (
+      getSelectedAssignment();
+      as assignment
+      ) {
+
+      <div class="assignment-summary">
+
+        <div class="summary-title">
+
+          <mat-icon>
+            info
+          </mat-icon>
+
+          Selected Assignment
+
+        </div>
+
+
+        <div class="summary-grid">
+
+
+          &lt;!&ndash; TEACHER &ndash;&gt;
+
+          <div class="summary-item">
+
+                <span class="summary-label">
+                  Teacher
+                </span>
+
+            <span class="summary-value">
+                  {{ getTeacherName(assignment) }}
+                </span>
+
+          </div>
+
+
+          &lt;!&ndash; SUBJECT &ndash;&gt;
+
+          <div class="summary-item">
+
+                <span class="summary-label">
+                  Subject
+                </span>
+
+            <span class="summary-value">
+
+                  {{ getSubjectName(assignment) }}
+
+                  @if (assignment.subjectId) {
+
+                    <small>
+                      (ID: {{ assignment.subjectId }})
+                    </small>
+
+                  }
+
+                </span>
+
+          </div>
+
+
+          &lt;!&ndash; ACADEMIC SESSION &ndash;&gt;
+
+          <div class="summary-item">
+
+                <span class="summary-label">
+                  Academic Session
+                </span>
+
+            <span class="summary-value">
+                  {{ getAcademicSessionName(assignment) }}
+                </span>
+
+          </div>
+
+
+          &lt;!&ndash; CLASS &ndash;&gt;
+
+          <div class="summary-item">
+
+                <span class="summary-label">
+                  Class
+                </span>
+
+            <span class="summary-value">
+                  {{ getClassName(assignment) }}
+                </span>
+
+          </div>
+
+
+          &lt;!&ndash; SECTION &ndash;&gt;
+
+          <div class="summary-item">
+
+                <span class="summary-label">
+                  Section
+                </span>
+
+            <span class="summary-value">
+                  {{ getSectionName(assignment) }}
+                </span>
+
+          </div>
+
+
+          &lt;!&ndash; CLASS TEACHER &ndash;&gt;
+
+          <div class="summary-item">
+
+                <span class="summary-label">
+                  Class Teacher
+                </span>
+
+            <span
+              class="class-teacher-badge"
+              [class.yes]="assignment.classTeacher">
+
+                  {{
+                    assignment.classTeacher
+                      ? 'Yes'
+                      : 'No'
+                  }}
+
+                </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      }
+
+    </div>
+
+
+    &lt;!&ndash; =================================================
+         SCHEDULE SECTION
+         ================================================= &ndash;&gt;
+
+    <div class="form-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+
+          <mat-icon>
+            calendar_month
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+          <h2>
+            Schedule
+          </h2>
+
+          <p>
+            Configure the day and time for this timetable entry.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        &lt;!&ndash; =============================================
+             DAY
+             ============================================= &ndash;&gt;
+
+        <div class="form-group">
+
+          <label
+            for="dayOfWeek">
+
+            Day
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <select
+            id="dayOfWeek"
+            formControlName="dayOfWeek"
+            [class.invalid]="
+                isFieldInvalid('dayOfWeek')
+              ">
+
+            <option
+              [ngValue]="null">
+
+              Select Day
+
+            </option>
+
+
+            @for (
+            day of days;
+            track day.value
+            ) {
+
+            <option
+              [ngValue]="day.value">
+
+              {{ day.label }}
+
+            </option>
+
+            }
+
+          </select>
+
+
+          @if (
+          isFieldInvalid('dayOfWeek')
+          ) {
+
+          <span class="field-error">
+
+                {{ getFieldError('dayOfWeek') }}
+
+              </span>
+
+          }
+
+        </div>
+
+
+        &lt;!&ndash; =============================================
+             START TIME
+             ============================================= &ndash;&gt;
+
+        <div class="form-group">
+
+          <label
+            for="startTime">
+
+            Start Time
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <div class="input-with-icon">
+
+            <mat-icon>
+              schedule
+            </mat-icon>
+
+            <input
+              id="startTime"
+              type="time"
+              formControlName="startTime"
+              [class.invalid]="
+                  isFieldInvalid('startTime') ||
+                  isTimeRangeInvalid()
+                "
+            />
+
+          </div>
+
+
+          @if (
+          isFieldInvalid('startTime')
+          ) {
+
+          <span class="field-error">
+
+                {{ getFieldError('startTime') }}
+
+              </span>
+
+          }
+
+        </div>
+
+
+        &lt;!&ndash; =============================================
+             END TIME
+             ============================================= &ndash;&gt;
+
+        <div class="form-group">
+
+          <label
+            for="endTime">
+
+            End Time
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <div class="input-with-icon">
+
+            <mat-icon>
+              schedule
+            </mat-icon>
+
+            <input
+              id="endTime"
+              type="time"
+              formControlName="endTime"
+              [class.invalid]="
+                  isFieldInvalid('endTime') ||
+                  isTimeRangeInvalid()
+                "
+            />
+
+          </div>
+
+
+          @if (
+          isFieldInvalid('endTime')
+          ) {
+
+          <span class="field-error">
+
+                {{ getFieldError('endTime') }}
+
+              </span>
+
+          }
+
+
+          @if (
+          !isFieldInvalid('endTime') &&
+          isTimeRangeInvalid()
+          ) {
+
+          <span class="field-error">
+
+                End time must be later than start time.
+
+              </span>
+
+          }
+
+        </div>
+
+
+        &lt;!&ndash; =============================================
+             ROOM
+             ============================================= &ndash;&gt;
+
+        <div class="form-group">
+
+          <label
+            for="roomNumber">
+
+            Room Number
+
+          </label>
+
+
+          <div class="input-with-icon">
+
+            <mat-icon>
+              meeting_room
+            </mat-icon>
+
+            <input
+              id="roomNumber"
+              type="text"
+              formControlName="roomNumber"
+              maxlength="50"
+              placeholder="e.g. Room 101"
+              [class.invalid]="
+                  isFieldInvalid('roomNumber')
+                "
+            />
+
+          </div>
+
+
+          @if (
+          isFieldInvalid('roomNumber')
+          ) {
+
+          <span class="field-error">
+
+                {{ getFieldError('roomNumber') }}
+
+              </span>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    &lt;!&ndash; =================================================
+         STATUS SECTION
+         ================================================= &ndash;&gt;
+
+    @if (isEditMode) {
+
+    <div class="form-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+
+          <mat-icon>
+            toggle_on
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+          <h2>
+            Status
+          </h2>
+
+          <p>
+            Control whether this timetable entry is active.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <label
+        class="checkbox-container">
+
+        <input
+          type="checkbox"
+          formControlName="active"
+        />
+
+        <span class="checkbox-custom"></span>
+
+        <span class="checkbox-content">
+
+              <strong>
+                Active Timetable
+              </strong>
+
+              <small>
+                Active timetable entries are available for scheduling and display.
+              </small>
+
+            </span>
+
+      </label>
+
+    </div>
+
+    }
+
+
+    &lt;!&ndash; =================================================
+         FORM ACTIONS
+         ================================================= &ndash;&gt;
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn-cancel"
+        [disabled]="submitting"
+        (click)="cancel()">
+
+        <mat-icon>
+          close
+        </mat-icon>
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="submit"
+        class="btn-submit"
+        [disabled]="
+            submitting ||
+            loading ||
+            timetableForm.invalid ||
+            !getSelectedAssignment()
+          ">
+
+        @if (submitting) {
+
+        <mat-icon class="spinning">
+          sync
+        </mat-icon>
+
+        }
+        @else {
+
+        <mat-icon>
+          save
+        </mat-icon>
+
+        }
+
+        {{ submitButtonText }}
+
+      </button>
+
+    </div>
+
+  </form>
+
+  }
+
+</div>
+-->
+<div class="page-container">
+
+  <!-- =====================================================
+       PAGE HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>{{ isRoomTimetableMode || isClassTimetableMode ? 'Academics' : 'Staff' }}</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>
+          {{ timetableModeLabel }}
+        </span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>
+          {{ isEditMode ? 'Edit' : 'Create' }}
+        </span>
+
+      </div>
+
+
+      <h1>
+        {{ pageTitle }}
+      </h1>
+
+
+      <p>
+        {{ pageDescription }}
+      </p>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="btn-back"
+      [disabled]="submitting"
+      (click)="cancel()">
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Back
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       ALERTS
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert-error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+    <button
+      type="button"
+      class="alert-close"
+      (click)="errorMessage = ''">
+
+      <mat-icon>
+        close
+      </mat-icon>
+
+    </button>
+
+  </div>
+
+  }
+
+
+  @if (successMessage) {
+
+  <div class="alert-success">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    <span>
+        {{ successMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon>
+      sync
+    </mat-icon>
+
+    <p>
+      {{ 'Loading ' + timetableModeLabel.toLowerCase() + '...' }}
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       FORM
+       ===================================================== -->
+
+  @if (!loading) {
+
+  <form
+    [formGroup]="timetableForm"
+    (ngSubmit)="onSubmit()"
+    novalidate>
+
+
+    <!-- =================================================
+         ASSIGNMENT SECTION
+         ================================================= -->
+
+    <div class="form-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+
+          <mat-icon>
+            assignment_ind
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+          <h2>
+            {{ isClassTimetableMode ? 'Class & Teacher Assignment' : (isRoomTimetableMode ? 'Room & Teacher Assignment' : 'Teacher Assignment') }}
+          </h2>
+
+          <p>
+            {{ isClassTimetableMode
+            ? 'Select the class, section, subject and assigned teacher for this timetable entry.'
+            : (isRoomTimetableMode ? 'Select the assigned teacher, subject, class and room for this timetable entry.' : 'Select the teacher subject assignment for this timetable entry.') }}
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- =============================================
+             TEACHER SUBJECT ASSIGNMENT
+             ============================================= -->
+
+        <div class="form-group full-width">
+
+          <label
+            for="teacherSubjectAssignmentId">
+
+            Teacher Subject Assignment
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <select
+            id="teacherSubjectAssignmentId"
+            formControlName="teacherSubjectAssignmentId"
+            (change)="onAssignmentChange()"
+            [class.invalid]="
+    isFieldInvalid('teacherSubjectAssignmentId')
+  ">
+
+            <option [ngValue]="null">
+              Select Teacher Subject Assignment
+            </option>
+
+            @for (
+            assignment of activeAssignments;
+            track assignment.id
+            ) {
+
+            <option [ngValue]="assignment.id">
+
+              {{ getTeacherName(assignment) }}
+              -
+              {{ getSubjectName(assignment) }}
+              -
+              {{ getClassName(assignment) }}
+              /
+              {{ getSectionName(assignment) }}
+
+              @if (!assignment.active) {
+              - Inactive
+              }
+
+            </option>
+
+            }
+
+          </select>
+
+
+          @if (
+          isFieldInvalid(
+          'teacherSubjectAssignmentId'
+          )
+          ) {
+
+          <span class="field-error">
+
+                {{ getFieldError(
+                  'teacherSubjectAssignmentId'
+                ) }}
+
+              </span>
+
+          }
+
+
+          <!-- CREATE MODE WARNING -->
+
+          @if (
+          !isEditMode &&
+          activeAssignments.length === 0
+          ) {
+
+          <span class="field-hint warning">
+
+                No active Teacher Subject Assignments are available.
+
+              </span>
+
+          }
+
+
+          <!-- EDIT MODE WARNING -->
+
+          @if (
+          isEditMode &&
+          activeAssignments.length === 0 &&
+          !getSelectedAssignment()
+          ) {
+
+          <span class="field-hint warning">
+
+                The Teacher Subject Assignment for this timetable
+                could not be loaded.
+
+              </span>
+
+          }
+
+        </div>
+
+      </div>
+
+
+      <!-- ===============================================
+           SELECTED ASSIGNMENT SUMMARY
+           =============================================== -->
+
+      @if (
+      getSelectedAssignment();
+      as assignment
+      ) {
+
+      <div class="assignment-summary">
+
+        <div class="summary-title">
+
+          <mat-icon>
+            info
+          </mat-icon>
+
+          Selected Assignment
+
+        </div>
+
+
+        <div class="summary-grid">
+
+
+          <!-- TEACHER -->
+
+          <div class="summary-item">
+
+                <span class="summary-label">
+                  Teacher
+                </span>
+
+            <span class="summary-value">
+                  {{ getTeacherName(assignment) }}
+                </span>
+
+          </div>
+
+
+          <!-- SUBJECT -->
+
+          <div class="summary-item">
+
+                <span class="summary-label">
+                  Subject
+                </span>
+
+            <span class="summary-value">
+
+                  {{ getSubjectName(assignment) }}
+
+                  @if (assignment.subjectId) {
+
+                    <small>
+                      (ID: {{ assignment.subjectId }})
+                    </small>
+
+                  }
+
+                </span>
+
+          </div>
+
+
+          <!-- ACADEMIC SESSION -->
+
+          <div class="summary-item">
+
+                <span class="summary-label">
+                  Academic Session
+                </span>
+
+            <span class="summary-value">
+                  {{ getAcademicSessionName(assignment) }}
+                </span>
+
+          </div>
+
+
+          <!-- CLASS -->
+
+          <div class="summary-item">
+
+                <span class="summary-label">
+                  Class
+                </span>
+
+            <span class="summary-value">
+                  {{ getClassName(assignment) }}
+                </span>
+
+          </div>
+
+
+          <!-- SECTION -->
+
+          <div class="summary-item">
+
+                <span class="summary-label">
+                  Section
+                </span>
+
+            <span class="summary-value">
+                  {{ getSectionName(assignment) }}
+                </span>
+
+          </div>
+
+
+          <!-- CLASS TEACHER -->
+
+          <div class="summary-item">
+
+                <span class="summary-label">
+                  Class Teacher
+                </span>
+
+            <span
+              class="class-teacher-badge"
+              [class.yes]="assignment.classTeacher">
+
+                  {{
+                    assignment.classTeacher
+                      ? 'Yes'
+                      : 'No'
+                  }}
+
+                </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      }
+
+    </div>
+
+
+    <!-- =================================================
+         SCHEDULE SECTION
+         ================================================= -->
+
+    <div class="form-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+
+          <mat-icon>
+            calendar_month
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+          <h2>
+            Schedule
+          </h2>
+
+          <p>
+            Configure the day and time for this timetable entry.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- =============================================
+             DAY
+             ============================================= -->
+
+        <div class="form-group">
+
+          <label
+            for="dayOfWeek">
+
+            Day
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <select
+            id="dayOfWeek"
+            formControlName="dayOfWeek"
+            [class.invalid]="
+                isFieldInvalid('dayOfWeek')
+              ">
+
+            <option
+              [ngValue]="null">
+
+              Select Day
+
+            </option>
+
+
+            @for (
+            day of days;
+            track day.value
+            ) {
+
+            <option
+              [ngValue]="day.value">
+
+              {{ day.label }}
+
+            </option>
+
+            }
+
+          </select>
+
+
+          @if (
+          isFieldInvalid('dayOfWeek')
+          ) {
+
+          <span class="field-error">
+
+                {{ getFieldError('dayOfWeek') }}
+
+              </span>
+
+          }
+
+        </div>
+
+
+        <!-- =============================================
+             START TIME
+             ============================================= -->
+
+        <div class="form-group">
+
+          <label
+            for="startTime">
+
+            Start Time
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <div class="input-with-icon">
+
+            <mat-icon>
+              schedule
+            </mat-icon>
+
+            <input
+              id="startTime"
+              type="time"
+              formControlName="startTime"
+              [class.invalid]="
+                  isFieldInvalid('startTime') ||
+                  isTimeRangeInvalid()
+                "
+            />
+
+          </div>
+
+
+          @if (
+          isFieldInvalid('startTime')
+          ) {
+
+          <span class="field-error">
+
+                {{ getFieldError('startTime') }}
+
+              </span>
+
+          }
+
+        </div>
+
+
+        <!-- =============================================
+             END TIME
+             ============================================= -->
+
+        <div class="form-group">
+
+          <label
+            for="endTime">
+
+            End Time
+
+            <span class="required">
+                *
+              </span>
+
+          </label>
+
+
+          <div class="input-with-icon">
+
+            <mat-icon>
+              schedule
+            </mat-icon>
+
+            <input
+              id="endTime"
+              type="time"
+              formControlName="endTime"
+              [class.invalid]="
+                  isFieldInvalid('endTime') ||
+                  isTimeRangeInvalid()
+                "
+            />
+
+          </div>
+
+
+          @if (
+          isFieldInvalid('endTime')
+          ) {
+
+          <span class="field-error">
+
+                {{ getFieldError('endTime') }}
+
+              </span>
+
+          }
+
+
+          @if (
+          !isFieldInvalid('endTime') &&
+          isTimeRangeInvalid()
+          ) {
+
+          <span class="field-error">
+
+                End time must be later than start time.
+
+              </span>
+
+          }
+
+        </div>
+
+
+        <!-- =============================================
+             ROOM
+             ============================================= -->
+
+        <div class="form-group">
+
+          <label
+            for="roomNumber">
+
+            Room Number
+
+          </label>
+
+
+          <div class="input-with-icon">
+
+            <mat-icon>
+              meeting_room
+            </mat-icon>
+
+            <input
+              id="roomNumber"
+              type="text"
+              formControlName="roomNumber"
+              maxlength="50"
+              placeholder="e.g. Room 101"
+              [class.invalid]="
+                  isFieldInvalid('roomNumber')
+                "
+            />
+
+          </div>
+
+
+          @if (
+          isFieldInvalid('roomNumber')
+          ) {
+
+          <span class="field-error">
+
+                {{ getFieldError('roomNumber') }}
+
+              </span>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         STATUS SECTION
+         ================================================= -->
+
+    @if (isEditMode) {
+
+    <div class="form-card">
+
+      <div class="section-header">
+
+        <div class="section-icon">
+
+          <mat-icon>
+            toggle_on
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+          <h2>
+            Status
+          </h2>
+
+          <p>
+            Control whether this timetable entry is active.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <label
+        class="checkbox-container">
+
+        <input
+          type="checkbox"
+          formControlName="active"
+        />
+
+        <span class="checkbox-custom"></span>
+
+        <span class="checkbox-content">
+
+              <strong>
+                Active Timetable
+              </strong>
+
+              <small>
+                Active timetable entries are available for scheduling and display.
+              </small>
+
+            </span>
+
+      </label>
+
+    </div>
+
+    }
+
+
+    <!-- =================================================
+         FORM ACTIONS
+         ================================================= -->
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn-cancel"
+        [disabled]="submitting"
+        (click)="cancel()">
+
+        <mat-icon>
+          close
+        </mat-icon>
+
+        Cancel
+
+      </button>
+
+
+      <button
+        type="submit"
+        class="btn-submit"
+        [disabled]="
+            submitting ||
+            loading ||
+            timetableForm.invalid ||
+            !getSelectedAssignment()
+          ">
+
+        @if (submitting) {
+
+        <mat-icon class="spinning">
+          sync
+        </mat-icon>
+
+        }
+        @else {
+
+        <mat-icon>
+          save
+        </mat-icon>
+
+        }
+
+        {{ submitButtonText }}
+
+      </button>
+
+    </div>
+
+  </form>
+
+  }
+
+</div>

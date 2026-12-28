@@ -1,0 +1,1232 @@
+<!--
+<div class="page-container">
+
+  &lt;!&ndash; =====================================================
+       PAGE HEADER
+       ===================================================== &ndash;&gt;
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>{{ isClassTimetableMode ? 'Academics' : 'Staff' }}</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>{{ pageTitle }}</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>View</span>
+
+      </div>
+
+      <h1>
+        {{ pageTitle }}
+      </h1>
+
+      <p>
+        {{ pageDescription }}
+      </p>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="goBack()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+        Back
+
+      </button>
+
+
+      @if (timetable) {
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="editTimetable()">
+
+        <mat-icon>
+          edit
+        </mat-icon>
+
+        Edit Timetable
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  &lt;!&ndash; =====================================================
+       ERROR
+       ===================================================== &ndash;&gt;
+
+  @if (errorMessage) {
+
+  <div class="alert-error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  &lt;!&ndash; =====================================================
+       LOADING
+       ===================================================== &ndash;&gt;
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon>
+      sync
+    </mat-icon>
+
+    <p>
+      {{ loadingMessage }}
+    </p>
+
+  </div>
+
+  }
+
+
+  &lt;!&ndash; =====================================================
+       CONTENT
+       ===================================================== &ndash;&gt;
+
+  @if (!loading && timetable) {
+
+
+  &lt;!&ndash; ===================================================
+       STATUS
+       =================================================== &ndash;&gt;
+
+  <div class="status-card">
+
+    <div class="status-left">
+
+      <div class="status-icon">
+
+        <mat-icon>
+          calendar_month
+        </mat-icon>
+
+      </div>
+
+      <div>
+
+        <h2>
+          Timetable #{{ timetable.id }}
+        </h2>
+
+        <p>
+          Teacher timetable schedule
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <span
+      class="status-badge"
+      [class.active]="timetable.active"
+      [class.inactive]="!timetable.active">
+
+        <span class="status-dot"></span>
+
+        {{
+          timetable.active
+            ? 'Active'
+            : 'Inactive'
+        }}
+
+      </span>
+
+  </div>
+
+
+  &lt;!&ndash; ===================================================
+       ASSIGNMENT INFORMATION
+       =================================================== &ndash;&gt;
+
+  <div class="detail-card">
+
+    <div class="section-header">
+
+      <div class="section-icon">
+
+        <mat-icon>
+          assignment_ind
+        </mat-icon>
+
+      </div>
+
+      <div>
+
+        <h2>
+          Teacher Assignment
+        </h2>
+
+        <p>
+          Assignment details associated with this timetable.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="detail-grid">
+
+
+      &lt;!&ndash; TEACHER &ndash;&gt;
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Teacher
+          </span>
+
+        <span class="detail-value">
+            {{ getTeacherName() }}
+          </span>
+
+        @if (timetable.teacherCode) {
+
+        <span class="detail-secondary">
+              {{ timetable.teacherCode }}
+            </span>
+
+        }
+
+      </div>
+
+
+      &lt;!&ndash; SUBJECT &ndash;&gt;
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Subject
+          </span>
+
+        <span class="detail-value">
+            {{ getSubjectName() }}
+          </span>
+
+        @if (timetable.subjectCode) {
+
+        <span class="detail-secondary">
+              {{ timetable.subjectCode }}
+            </span>
+
+        }
+
+      </div>
+
+
+      &lt;!&ndash; ACADEMIC SESSION &ndash;&gt;
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Academic Session
+          </span>
+
+        <span class="detail-value">
+            {{ timetable.academicSessionName || 'N/A' }}
+          </span>
+
+      </div>
+
+
+      &lt;!&ndash; CLASS &ndash;&gt;
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Class
+          </span>
+
+        <span class="detail-value">
+            {{ getClassName() }}
+          </span>
+
+        @if (timetable.classRoomCode) {
+
+        <span class="detail-secondary">
+              {{ timetable.classRoomCode }}
+            </span>
+
+        }
+
+      </div>
+
+
+      &lt;!&ndash; SECTION &ndash;&gt;
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Section
+          </span>
+
+        <span class="detail-value">
+            {{ getSectionName() }}
+          </span>
+
+        @if (timetable.sectionCode) {
+
+        <span class="detail-secondary">
+              {{ timetable.sectionCode }}
+            </span>
+
+        }
+
+      </div>
+
+
+      &lt;!&ndash; ASSIGNMENT ID &ndash;&gt;
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Assignment ID
+          </span>
+
+        <span class="detail-value">
+            #{{ timetable.teacherSubjectAssignmentId }}
+          </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  &lt;!&ndash; ===================================================
+       SCHEDULE INFORMATION
+       =================================================== &ndash;&gt;
+
+  <div class="detail-card">
+
+    <div class="section-header">
+
+      <div class="section-icon">
+
+        <mat-icon>
+          schedule
+        </mat-icon>
+
+      </div>
+
+      <div>
+
+        <h2>
+          Schedule
+        </h2>
+
+        <p>
+          Day and timing information for this timetable.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="schedule-grid">
+
+
+      &lt;!&ndash; DAY &ndash;&gt;
+
+      <div class="schedule-item">
+
+        <div class="schedule-item-icon">
+
+          <mat-icon>
+            event
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+            <span class="detail-label">
+              Day
+            </span>
+
+          <span class="schedule-value">
+              {{ formatDay(timetable.dayOfWeek) }}
+            </span>
+
+        </div>
+
+      </div>
+
+
+      &lt;!&ndash; START TIME &ndash;&gt;
+
+      <div class="schedule-item">
+
+        <div class="schedule-item-icon">
+
+          <mat-icon>
+            access_time
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+            <span class="detail-label">
+              Start Time
+            </span>
+
+          <span class="schedule-value">
+              {{ formatTime(timetable.startTime) }}
+            </span>
+
+        </div>
+
+      </div>
+
+
+      &lt;!&ndash; END TIME &ndash;&gt;
+
+      <div class="schedule-item">
+
+        <div class="schedule-item-icon">
+
+          <mat-icon>
+            access_time
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+            <span class="detail-label">
+              End Time
+            </span>
+
+          <span class="schedule-value">
+              {{ formatTime(timetable.endTime) }}
+            </span>
+
+        </div>
+
+      </div>
+
+
+      &lt;!&ndash; TIME RANGE &ndash;&gt;
+
+      <div class="schedule-item highlight">
+
+        <div class="schedule-item-icon">
+
+          <mat-icon>
+            schedule
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+            <span class="detail-label">
+              Time Range
+            </span>
+
+          <span class="schedule-value">
+              {{ getTimeRange() }}
+            </span>
+
+        </div>
+
+      </div>
+
+
+      &lt;!&ndash; ROOM &ndash;&gt;
+
+      <div class="schedule-item">
+
+        <div class="schedule-item-icon">
+
+          <mat-icon>
+            meeting_room
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+            <span class="detail-label">
+              Room Number
+            </span>
+
+          <span class="schedule-value">
+              {{ timetable.roomNumber || 'Not assigned' }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  &lt;!&ndash; ===================================================
+       QUICK SUMMARY
+       =================================================== &ndash;&gt;
+
+  <div class="summary-card">
+
+    <div class="summary-icon">
+
+      <mat-icon>
+        info
+      </mat-icon>
+
+    </div>
+
+    <div class="summary-content">
+
+      <h3>
+        Timetable Summary
+      </h3>
+
+      <p>
+
+        <strong>
+          {{ getTeacherName() }}
+        </strong>
+
+        teaches
+
+        <strong>
+          {{ getSubjectName() }}
+        </strong>
+
+        for
+
+        <strong>
+          {{ getClassName() }}
+        </strong>
+
+        -
+
+        <strong>
+          {{ getSectionName() }}
+        </strong>
+
+        every
+
+        <strong>
+          {{ formatDay(timetable.dayOfWeek) }}
+        </strong>
+
+        from
+
+        <strong>
+          {{ formatTime(timetable.startTime) }}
+        </strong>
+
+        to
+
+        <strong>
+          {{ formatTime(timetable.endTime) }}
+        </strong>.
+
+      </p>
+
+    </div>
+
+  </div>
+
+
+  &lt;!&ndash; ===================================================
+       BOTTOM ACTIONS
+       =================================================== &ndash;&gt;
+
+  <div class="bottom-actions">
+
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="goBack()">
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Back to Timetable
+
+    </button>
+
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="editTimetable()">
+
+      <mat-icon>
+        edit
+      </mat-icon>
+
+      Edit Timetable
+
+    </button>
+
+  </div>
+
+  }
+
+</div>
+-->
+<div class="page-container">
+
+  <!-- =====================================================
+       PAGE HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>{{ isRoomTimetableMode || isClassTimetableMode ? 'Academics' : 'Staff' }}</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>{{ pageTitle }}</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>View</span>
+
+      </div>
+
+      <h1>
+        {{ pageTitle }}
+      </h1>
+
+      <p>
+        {{ pageDescription }}
+      </p>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="goBack()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+        Back
+
+      </button>
+
+
+      @if (timetable) {
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="editTimetable()">
+
+        <mat-icon>
+          edit
+        </mat-icon>
+
+        Edit Timetable
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert-error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon>
+      sync
+    </mat-icon>
+
+    <p>
+      {{ loadingMessage }}
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       CONTENT
+       ===================================================== -->
+
+  @if (!loading && timetable) {
+
+
+  <!-- ===================================================
+       STATUS
+       =================================================== -->
+
+  <div class="status-card">
+
+    <div class="status-left">
+
+      <div class="status-icon">
+
+        <mat-icon>
+          calendar_month
+        </mat-icon>
+
+      </div>
+
+      <div>
+
+        <h2>
+          Timetable #{{ timetable.id }}
+        </h2>
+
+        <p>
+          Teacher timetable schedule
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <span
+      class="status-badge"
+      [class.active]="timetable.active"
+      [class.inactive]="!timetable.active">
+
+        <span class="status-dot"></span>
+
+        {{
+          timetable.active
+            ? 'Active'
+            : 'Inactive'
+        }}
+
+      </span>
+
+  </div>
+
+
+  <!-- ===================================================
+       ASSIGNMENT INFORMATION
+       =================================================== -->
+
+  <div class="detail-card">
+
+    <div class="section-header">
+
+      <div class="section-icon">
+
+        <mat-icon>
+          assignment_ind
+        </mat-icon>
+
+      </div>
+
+      <div>
+
+        <h2>
+          Teacher Assignment
+        </h2>
+
+        <p>
+          Assignment details associated with this timetable.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="detail-grid">
+
+
+      <!-- TEACHER -->
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Teacher
+          </span>
+
+        <span class="detail-value">
+            {{ getTeacherName() }}
+          </span>
+
+        @if (timetable.teacherCode) {
+
+        <span class="detail-secondary">
+              {{ timetable.teacherCode }}
+            </span>
+
+        }
+
+      </div>
+
+
+      <!-- SUBJECT -->
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Subject
+          </span>
+
+        <span class="detail-value">
+            {{ getSubjectName() }}
+          </span>
+
+        @if (timetable.subjectCode) {
+
+        <span class="detail-secondary">
+              {{ timetable.subjectCode }}
+            </span>
+
+        }
+
+      </div>
+
+
+      <!-- ACADEMIC SESSION -->
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Academic Session
+          </span>
+
+        <span class="detail-value">
+            {{ timetable.academicSessionName || 'N/A' }}
+          </span>
+
+      </div>
+
+
+      <!-- CLASS -->
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Class
+          </span>
+
+        <span class="detail-value">
+            {{ getClassName() }}
+          </span>
+
+        @if (timetable.classRoomCode) {
+
+        <span class="detail-secondary">
+              {{ timetable.classRoomCode }}
+            </span>
+
+        }
+
+      </div>
+
+
+      <!-- SECTION -->
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Section
+          </span>
+
+        <span class="detail-value">
+            {{ getSectionName() }}
+          </span>
+
+        @if (timetable.sectionCode) {
+
+        <span class="detail-secondary">
+              {{ timetable.sectionCode }}
+            </span>
+
+        }
+
+      </div>
+
+
+      <!-- ASSIGNMENT ID -->
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Assignment ID
+          </span>
+
+        <span class="detail-value">
+            #{{ timetable.teacherSubjectAssignmentId }}
+          </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       SCHEDULE INFORMATION
+       =================================================== -->
+
+  <div class="detail-card">
+
+    <div class="section-header">
+
+      <div class="section-icon">
+
+        <mat-icon>
+          schedule
+        </mat-icon>
+
+      </div>
+
+      <div>
+
+        <h2>
+          Schedule
+        </h2>
+
+        <p>
+          Day and timing information for this timetable.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="schedule-grid">
+
+
+      <!-- DAY -->
+
+      <div class="schedule-item">
+
+        <div class="schedule-item-icon">
+
+          <mat-icon>
+            event
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+            <span class="detail-label">
+              Day
+            </span>
+
+          <span class="schedule-value">
+              {{ formatDay(timetable.dayOfWeek) }}
+            </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- START TIME -->
+
+      <div class="schedule-item">
+
+        <div class="schedule-item-icon">
+
+          <mat-icon>
+            access_time
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+            <span class="detail-label">
+              Start Time
+            </span>
+
+          <span class="schedule-value">
+              {{ formatTime(timetable.startTime) }}
+            </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- END TIME -->
+
+      <div class="schedule-item">
+
+        <div class="schedule-item-icon">
+
+          <mat-icon>
+            access_time
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+            <span class="detail-label">
+              End Time
+            </span>
+
+          <span class="schedule-value">
+              {{ formatTime(timetable.endTime) }}
+            </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- TIME RANGE -->
+
+      <div class="schedule-item highlight">
+
+        <div class="schedule-item-icon">
+
+          <mat-icon>
+            schedule
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+            <span class="detail-label">
+              Time Range
+            </span>
+
+          <span class="schedule-value">
+              {{ getTimeRange() }}
+            </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- ROOM -->
+
+      <div class="schedule-item">
+
+        <div class="schedule-item-icon">
+
+          <mat-icon>
+            meeting_room
+          </mat-icon>
+
+        </div>
+
+        <div>
+
+            <span class="detail-label">
+              Room Number
+            </span>
+
+          <span class="schedule-value">
+              {{ timetable.roomNumber || 'Not assigned' }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       QUICK SUMMARY
+       =================================================== -->
+
+  <div class="summary-card">
+
+    <div class="summary-icon">
+
+      <mat-icon>
+        info
+      </mat-icon>
+
+    </div>
+
+    <div class="summary-content">
+
+      <h3>
+        Timetable Summary
+      </h3>
+
+      <p>
+
+        <strong>
+          {{ getTeacherName() }}
+        </strong>
+
+        teaches
+
+        <strong>
+          {{ getSubjectName() }}
+        </strong>
+
+        for
+
+        <strong>
+          {{ getClassName() }}
+        </strong>
+
+        -
+
+        <strong>
+          {{ getSectionName() }}
+        </strong>
+
+        every
+
+        <strong>
+          {{ formatDay(timetable.dayOfWeek) }}
+        </strong>
+
+        from
+
+        <strong>
+          {{ formatTime(timetable.startTime) }}
+        </strong>
+
+        to
+
+        <strong>
+          {{ formatTime(timetable.endTime) }}
+        </strong>.
+
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       BOTTOM ACTIONS
+       =================================================== -->
+
+  <div class="bottom-actions">
+
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="goBack()">
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Back to Timetable
+
+    </button>
+
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="editTimetable()">
+
+      <mat-icon>
+        edit
+      </mat-icon>
+
+      Edit Timetable
+
+    </button>
+
+  </div>
+
+  }
+
+</div>

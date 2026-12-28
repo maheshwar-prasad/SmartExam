@@ -1,0 +1,755 @@
+<div class="page-container">
+
+  <!-- =====================================================
+       PAGE HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Staff</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>
+          Teacher Timetable
+        </span>
+
+      </div>
+
+      <h1>
+        Teacher Timetable
+      </h1>
+
+      <p>
+        Manage teacher schedules and class periods.
+      </p>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="createTimetable()">
+
+      <mat-icon>
+        add
+      </mat-icon>
+
+      Create Timetable
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR MESSAGE
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert-error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+    <button
+      type="button"
+      class="alert-close"
+      (click)="errorMessage = ''">
+
+      <mat-icon>
+        close
+      </mat-icon>
+
+    </button>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       FILTER CARD
+       ===================================================== -->
+
+  <div class="filter-card">
+
+    <div class="filter-row">
+
+      <!-- SEARCH -->
+
+      <div class="search-box">
+
+        <mat-icon>
+          search
+        </mat-icon>
+
+        <input
+          type="text"
+          placeholder="Search teacher, subject, class, section or room..."
+          [(ngModel)]="searchText"
+          (input)="onSearch()"
+        />
+
+      </div>
+
+
+      <!-- DAY -->
+
+      <div class="filter-control">
+
+        <label for="dayFilter">
+          Day
+        </label>
+
+        <select
+          id="dayFilter"
+          [(ngModel)]="dayFilter"
+          (change)="onDayChange()">
+
+          <option [ngValue]="'ALL'">
+            All Days
+          </option>
+
+          @for (day of days; track day) {
+
+          <option [ngValue]="day">
+            {{ formatDay(day) }}
+          </option>
+
+          }
+
+        </select>
+
+      </div>
+
+
+      <!-- STATUS -->
+
+      <div class="filter-control">
+
+        <label for="statusFilter">
+          Status
+        </label>
+
+        <select
+          id="statusFilter"
+          [(ngModel)]="statusFilter"
+          (change)="onStatusChange()">
+
+          <option [ngValue]="'ALL'">
+            All Status
+          </option>
+
+          <option [ngValue]="'ACTIVE'">
+            Active
+          </option>
+
+          <option [ngValue]="'INACTIVE'">
+            Inactive
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- CLEAR -->
+
+      @if (
+      searchText ||
+      statusFilter !== 'ALL' ||
+      dayFilter !== 'ALL'
+      ) {
+
+      <button
+        type="button"
+        class="btn-clear"
+        (click)="clearFilters()">
+
+        <mat-icon>
+          filter_alt_off
+        </mat-icon>
+
+        Clear
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       CONTENT STATE
+       ===================================================== -->
+
+  @if (loading) {
+
+  <!-- ===================================================
+       LOADING
+       =================================================== -->
+
+  <div class="loading-container">
+
+    <mat-icon>
+      sync
+    </mat-icon>
+
+    <p>
+      Loading teacher timetable...
+    </p>
+
+  </div>
+
+  }
+
+  @else if (filteredTimetables.length > 0) {
+
+  <!-- ===================================================
+       TABLE
+       =================================================== -->
+
+  <div class="table-card">
+
+    <!-- TABLE HEADER -->
+
+    <div class="table-header">
+
+      <div>
+
+        <h2>
+          Timetable
+        </h2>
+
+        <p>
+
+          {{ filteredTimetables.length }}
+
+          {{
+          filteredTimetables.length === 1
+          ? 'entry'
+          : 'entries'
+          }}
+
+          found
+
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- TABLE -->
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>
+            Teacher
+          </th>
+
+          <th>
+            Subject
+          </th>
+
+          <th>
+            Class
+          </th>
+
+          <th>
+            Section
+          </th>
+
+          <th>
+            Day
+          </th>
+
+          <th>
+            Time
+          </th>
+
+          <th>
+            Room
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        timetable of displayedTimetables;
+        track timetable.id
+        ) {
+
+        <tr>
+
+          <!-- =====================================
+               TEACHER
+               ===================================== -->
+
+          <td>
+
+            <div class="primary-text">
+              {{ getTeacherName(timetable) }}
+            </div>
+
+            @if (timetable.teacherCode) {
+
+            <div class="secondary-text">
+              {{ timetable.teacherCode }}
+            </div>
+
+            }
+
+          </td>
+
+
+          <!-- =====================================
+               SUBJECT
+               ===================================== -->
+
+          <td>
+
+            <div class="primary-text">
+              {{ timetable.subjectName || 'N/A' }}
+            </div>
+
+            @if (timetable.subjectCode) {
+
+            <div class="secondary-text">
+              {{ timetable.subjectCode }}
+            </div>
+
+            }
+
+          </td>
+
+
+          <!-- =====================================
+               CLASS
+               ===================================== -->
+
+          <td>
+
+            <div class="primary-text">
+              {{ getClassName(timetable) }}
+            </div>
+
+            @if (timetable.classRoomCode) {
+
+            <div class="secondary-text">
+              {{ timetable.classRoomCode }}
+            </div>
+
+            }
+
+          </td>
+
+
+          <!-- =====================================
+               SECTION
+               ===================================== -->
+
+          <td>
+
+            <div class="primary-text">
+              {{ getSectionName(timetable) }}
+            </div>
+
+            @if (timetable.sectionCode) {
+
+            <div class="secondary-text">
+              {{ timetable.sectionCode }}
+            </div>
+
+            }
+
+          </td>
+
+
+          <!-- =====================================
+               DAY
+               ===================================== -->
+
+          <td>
+
+                  <span class="day-badge">
+                    {{ formatDay(timetable.dayOfWeek) }}
+                  </span>
+
+          </td>
+
+
+          <!-- =====================================
+               TIME
+               ===================================== -->
+
+          <td>
+
+            <div class="time-value">
+
+              <mat-icon>
+                schedule
+              </mat-icon>
+
+              {{ formatTimeRange(timetable) }}
+
+            </div>
+
+          </td>
+
+
+          <!-- =====================================
+               ROOM
+               ===================================== -->
+
+          <td>
+
+            @if (timetable.roomNumber) {
+
+            <div class="room-value">
+
+              <mat-icon>
+                meeting_room
+              </mat-icon>
+
+              {{ timetable.roomNumber }}
+
+            </div>
+
+            }
+            @else {
+
+            <span class="muted-text">
+                      —
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- =====================================
+               STATUS
+               ===================================== -->
+
+          <td>
+
+            @if (timetable.active) {
+
+            <span class="status-badge active">
+                      Active
+                    </span>
+
+            }
+            @else {
+
+            <span class="status-badge inactive">
+                      Inactive
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- =====================================
+               ACTIONS
+               ===================================== -->
+
+          <td class="actions-column">
+
+            <div class="action-buttons">
+
+              <!-- VIEW -->
+
+              <button
+                type="button"
+                class="icon-button view"
+                title="View"
+                (click)="viewTimetable(timetable.id)">
+
+                <mat-icon>
+                  visibility
+                </mat-icon>
+
+              </button>
+
+
+              <!-- EDIT -->
+
+              <button
+                type="button"
+                class="icon-button edit"
+                title="Edit"
+                (click)="editTimetable(timetable.id)">
+
+                <mat-icon>
+                  edit
+                </mat-icon>
+
+              </button>
+
+
+              <!-- ACTIVATE -->
+
+              @if (!timetable.active) {
+
+              <button
+                type="button"
+                class="icon-button activate"
+                title="Activate"
+                (click)="activateTimetable(timetable)">
+
+                <mat-icon>
+                  check_circle
+                </mat-icon>
+
+              </button>
+
+              }
+
+
+              <!-- DEACTIVATE -->
+
+              @if (timetable.active) {
+
+              <button
+                type="button"
+                class="icon-button deactivate"
+                title="Deactivate"
+                (click)="deactivateTimetable(timetable)">
+
+                <mat-icon>
+                  block
+                </mat-icon>
+
+              </button>
+
+              }
+
+
+              <!-- DELETE -->
+
+              <button
+                type="button"
+                class="icon-button delete"
+                title="Delete"
+                (click)="deleteTimetable(timetable)">
+
+                <mat-icon>
+                  delete
+                </mat-icon>
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- =================================================
+         PAGINATION
+         ================================================= -->
+
+    <div class="pagination">
+
+      <div class="pagination-info">
+
+        Showing
+
+        <strong>
+          {{ displayedStartIndex }}
+        </strong>
+
+        -
+
+        <strong>
+          {{ displayedEndIndex }}
+        </strong>
+
+        of
+
+        <strong>
+          {{ filteredTimetables.length }}
+        </strong>
+
+      </div>
+
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="!hasPreviousPage"
+          (click)="previousPage()">
+
+          <mat-icon>
+            chevron_left
+          </mat-icon>
+
+        </button>
+
+
+        <span class="page-number">
+
+            Page
+            {{ currentPage + 1 }}
+
+            of
+
+            {{ totalPages }}
+
+          </span>
+
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="!hasNextPage"
+          (click)="nextPage()">
+
+          <mat-icon>
+            chevron_right
+          </mat-icon>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+  @else {
+
+  <!-- ===================================================
+       EMPTY STATE
+       =================================================== -->
+
+  <div class="table-card">
+
+    <div class="empty-state">
+
+      <div class="empty-icon">
+
+        <mat-icon>
+          calendar_month
+        </mat-icon>
+
+      </div>
+
+      <h3>
+        No timetable entries found
+      </h3>
+
+      <p>
+
+        @if (
+        searchText ||
+        statusFilter !== 'ALL' ||
+        dayFilter !== 'ALL'
+        ) {
+
+        Try changing your search or filters.
+
+        }
+        @else {
+
+        No teacher timetable has been created yet.
+
+        }
+
+      </p>
+
+
+      @if (
+      searchText ||
+      statusFilter !== 'ALL' ||
+      dayFilter !== 'ALL'
+      ) {
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="clearFilters()">
+
+        <mat-icon>
+          filter_alt_off
+        </mat-icon>
+
+        Clear Filters
+
+      </button>
+
+      }
+      @else {
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="createTimetable()">
+
+        <mat-icon>
+          add
+        </mat-icon>
+
+        Create Timetable
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

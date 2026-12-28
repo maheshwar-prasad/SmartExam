@@ -1,0 +1,271 @@
+<div class="page-container">
+
+  <div class="breadcrumb">
+    <span>Institution</span>
+    <span>/</span>
+    <span>Courses</span>
+    <span>/</span>
+    <strong>
+      {{ isEditMode ? 'Edit Course' : 'Add Course' }}
+    </strong>
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h1>
+        {{ isEditMode ? 'Edit Course' : 'Add Course' }}
+      </h1>
+
+      <p>
+        {{
+        isEditMode
+        ? 'Update course information'
+        : 'Create a new academic course'
+        }}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="cancel()">
+
+      ← Back
+
+    </button>
+  </div>
+
+  <div
+    class="error-card"
+    *ngIf="errorMessage">
+
+    {{ errorMessage }}
+
+  </div>
+
+  <div
+    class="loading-card"
+    *ngIf="loading">
+
+    Loading course details...
+
+  </div>
+
+  <form
+    class="form-card"
+    [formGroup]="form"
+    (ngSubmit)="saveCourse()"
+    *ngIf="!loading">
+
+    <div class="form-section">
+      <h2>Course Information</h2>
+      <p>Enter the basic course details.</p>
+    </div>
+
+    <div class="form-grid">
+
+      <div class="form-field">
+        <label for="name">
+          Course Name <span>*</span>
+        </label>
+
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          placeholder="Enter course name" />
+
+        <small *ngIf="isInvalid('name')">
+          Course name is required.
+        </small>
+      </div>
+
+      <div class="form-field">
+        <label for="code">
+          Course Code <span>*</span>
+        </label>
+
+        <input
+          id="code"
+          type="text"
+          formControlName="code"
+          placeholder="Example: DSA101" />
+
+        <small *ngIf="isInvalid('code')">
+          Course code is required.
+        </small>
+      </div>
+      <div class="form-field">
+        <label for="campusId">
+          Campus ID <span>*</span>
+        </label>
+
+        <input
+          id="campusId"
+          type="number"
+          formControlName="campusId"
+          min="1"
+          placeholder="Enter campus ID" />
+
+        <small *ngIf="isInvalid('campusId')">
+          Enter a valid campus ID.
+        </small>
+      </div>
+      <div class="form-field">
+        <label for="departmentId">
+          Department ID <span>*</span>
+        </label>
+
+        <input
+          id="departmentId"
+          type="number"
+          formControlName="departmentId"
+          min="1"
+          placeholder="Enter department ID" />
+
+        <small *ngIf="isInvalid('departmentId')">
+          Enter a valid department ID.
+        </small>
+      </div>
+
+      <div class="form-field">
+        <label for="programId">
+          Program ID <span>*</span>
+        </label>
+
+        <input
+          id="programId"
+          type="number"
+          formControlName="programId"
+          min="1"
+          placeholder="Enter program ID" />
+
+        <small *ngIf="isInvalid('programId')">
+          Enter a valid program ID.
+        </small>
+      </div>
+
+      <div class="form-field">
+        <label for="credits">
+          Credits <span>*</span>
+        </label>
+
+        <input
+          id="credits"
+          type="number"
+          formControlName="credits"
+          min="1"
+          max="20"
+          placeholder="Enter credits" />
+
+        <small *ngIf="isInvalid('credits')">
+          Credits must be between 1 and 20.
+        </small>
+      </div>
+      <div class="form-field">
+        <label for="semester">
+          Semester <span>*</span>
+        </label>
+
+        <input
+          id="semester"
+          type="number"
+          formControlName="semester"
+          min="1"
+          max="20"
+          placeholder="Enter semester" />
+
+        <small *ngIf="isInvalid('semester')">
+          Semester must be between 1 and 20.
+        </small>
+      </div>
+      <div class="form-field">
+        <label for="courseType">
+          Course Type <span>*</span>
+        </label>
+
+        <select
+          id="courseType"
+          formControlName="courseType">
+
+          <option value="CORE">Core</option>
+          <option value="ELECTIVE">Elective</option>
+          <option value="PRACTICAL">Practical</option>
+          <option value="LAB">Lab</option>
+          <option value="PROJECT">Project</option>
+          <option value="OTHER">Other</option>
+
+        </select>
+
+        <small *ngIf="isInvalid('courseType')">
+          Course type is required.
+        </small>
+      </div>
+
+      <div class="form-field full-width">
+        <label for="description">
+          Description
+        </label>
+
+        <textarea
+          id="description"
+          formControlName="description"
+          rows="4"
+          placeholder="Enter course description">
+        </textarea>
+      </div>
+
+      <div class="form-field">
+        <label for="active">
+          Status
+        </label>
+
+        <label class="toggle-field">
+          <input
+            id="active"
+            type="checkbox"
+            formControlName="active" />
+
+          <span>
+            {{
+              form.controls.active.value
+                ? 'Active'
+                : 'Inactive'
+            }}
+          </span>
+        </label>
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="cancel()">
+
+        Cancel
+
+      </button>
+
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="saving">
+
+        {{
+        saving
+        ? 'Saving...'
+        : isEditMode
+        ? 'Update Course'
+        : 'Create Course'
+        }}
+
+      </button>
+
+    </div>
+
+  </form>
+
+</div>

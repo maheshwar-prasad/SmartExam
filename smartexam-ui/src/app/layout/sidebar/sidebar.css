@@ -1,0 +1,504 @@
+/* =====================================================
+   SIDEBAR HOST AND CONTAINER
+===================================================== */
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar-container {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #07183e 0%, #081a43 100%);
+  color: #ffffff;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   ORGANIZATION BRANDING - TOP
+   Layout: logo first, organization name and tagline below
+===================================================== */
+
+.sidebar-brand {
+  width: 100%;
+  height: 132px;
+  min-height: 132px;
+  flex: 0 0 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.organization-brand-layout {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+
+/* Uploaded organization symbol/logo.
+   Keep it compact so name and tagline fit below it. */
+.organization-full-logo {
+ display: block;
+     width: 59px;
+     height: 59px;
+     max-width: 100%;
+     object-fit: contain;
+     object-position: center;
+     border: 0;
+     border-radius: 30px;
+     background: transparent;
+     box-sizing: border-box;
+}
+
+.organization-brand-name {
+  display: block;
+  max-width: 100%;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.organization-brand-tagline {
+  display: block;
+  max-width: 100%;
+  color: #b6c4e2;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Fallback when organization logo is unavailable */
+.organization-logo-fallback {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #5155e9, #1ca9dd);
+}
+
+.organization-logo-fallback mat-icon {
+  width: 32px;
+  height: 32px;
+  font-size: 32px;
+}
+
+.organization-logo-fallback strong {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.organization-logo-fallback small {
+  color: #b6c4e2;
+  font-size: 9px;
+}
+
+/* Retained only if used by another existing template section */
+.organization-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+
+.organization-brand-text strong {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.organization-brand-text span {
+  color: #b6c4e2;
+  font-size: 9px;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+/* =====================================================
+   SIDEBAR DIVIDER
+===================================================== */
+
+.sidebar-divider {
+  width: calc(100% - 34px);
+  height: 1px;
+  flex: 0 0 auto;
+  margin: 0 auto;
+  background: #ffffff1b;
+}
+
+/* =====================================================
+   SIDEBAR NAVIGATION
+===================================================== */
+
+.sidebar-nav {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  padding: 15px 12px 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #53648b transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: #53648b;
+  border-radius: 10px;
+}
+
+/* =====================================================
+   MAIN MENU ITEMS
+===================================================== */
+
+.menu-item {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  margin: 0 0 5px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #d6def0;
+  text-decoration: none;
+  border-radius: 12px;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.menu-item:hover {
+  background: #ffffff12;
+  color: #ffffff;
+}
+
+.menu-item.active {
+  background: linear-gradient(105deg, #5155e9, #6960ef);
+  color: #ffffff;
+  box-shadow: 0 7px 18px #0002;
+}
+
+.menu-item > mat-icon:first-child {
+  width: 23px;
+  height: 23px;
+  font-size: 23px;
+  flex-shrink: 0;
+  margin-right: 14px;
+  color: #b9c8e6;
+}
+
+.menu-item.active > mat-icon:first-child {
+  color: #ffffff;
+}
+
+.menu-label {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.expand-icon {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px;
+  margin-left: auto !important;
+  margin-right: 0 !important;
+  font-size: 20px !important;
+  color: #9eafd0;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* =====================================================
+   SUBMENU
+===================================================== */
+
+.submenu {
+  margin: 0 0 7px 26px;
+  padding: 3px 0 3px 17px;
+  border-left: 1px solid #ffffff2a;
+}
+
+.submenu-item {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 9px;
+  color: #b9c7e1;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 8px;
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.submenu-item:hover,
+.submenu-item.active {
+  background: #ffffff12;
+  color: #ffffff;
+}
+
+.submenu-item.active {
+  font-weight: 700;
+}
+
+.submenu-dot {
+  width: 5px;
+  height: 5px;
+  min-width: 5px;
+  border-radius: 50%;
+  background: #7183aa;
+}
+
+.submenu-item.active .submenu-dot {
+  background: #8c9bff;
+}
+
+/* =====================================================
+   SIDEBAR BOTTOM ORGANIZATION BRANDING
+===================================================== */
+
+.sidebar-school-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 5px 5px;
+  text-align: center;
+}
+
+.school-illustration {
+  position: relative;
+  width: 130px;
+  height: 82px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  border-radius: 50% 50% 12px 12px;
+  background: radial-gradient(
+    circle at 50% 55%,
+    #284f9c 0%,
+    #173775 65%,
+    transparent 66%
+  );
+  color: #d7eaff;
+}
+
+.school-illustration mat-icon {
+  font-size: 70px;
+  width: 70px;
+  height: 70px;
+  filter: drop-shadow(0 5px 5px #0005);
+}
+
+.sidebar-bottom-logo {
+  width: 75px;
+  height: 75px;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 50%;
+  background: #ffffff;
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+.school-initial {
+  width: 75px;
+  height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 38px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #5155e9, #1ca9dd);
+}
+
+.school-illustration:has(.sidebar-bottom-logo),
+.school-illustration:has(.school-initial) {
+  background: #173775;
+  overflow: hidden;
+}
+
+.sidebar-school-card > strong {
+  font-size: 13px;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.tenant-pill {
+  margin-top: 8px;
+  padding: 7px 15px;
+  border-radius: 22px;
+  background: #263f78;
+  color: #e6edff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* =====================================================
+   TABLET RESPONSIVENESS
+===================================================== */
+
+@media (max-width: 900px) {
+  .sidebar-brand {
+    height: 125px;
+    min-height: 125px;
+    flex-basis: 125px;
+    padding: 8px 8px;
+  }
+
+  .organization-full-logo {
+    width: 68px;
+    height: 52px;
+  }
+
+  .organization-brand-name {
+    font-size: 15px;
+  }
+
+  .organization-brand-tagline {
+    font-size: 8px;
+  }
+
+  .sidebar-nav {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .menu-item {
+    padding: 0 10px;
+  }
+
+  .menu-label {
+    font-size: 12px;
+  }
+
+  .sidebar-school-card {
+    padding-bottom: 14px;
+  }
+
+  .school-illustration {
+    width: 95px;
+    height: 65px;
+  }
+
+  .school-illustration mat-icon {
+    font-size: 56px;
+  }
+}
+
+/* =====================================================
+   COLLAPSED SIDEBAR / MOBILE
+===================================================== */
+
+@media (max-width: 700px) {
+  .sidebar-brand {
+    height: 105px;
+    min-height: 105px;
+    flex-basis: 105px;
+    padding: 6px 4px;
+  }
+
+  .organization-full-logo {
+    width: 58px;
+    height: 48px;
+  }
+
+  .organization-brand-name {
+    font-size: 12px;
+  }
+
+  .organization-brand-tagline {
+    font-size: 7px;
+  }
+
+  .sidebar-divider,
+  .menu-label,
+  .expand-icon,
+  .submenu,
+  .sidebar-school-card {
+    display: none;
+  }
+
+  .menu-item {
+    justify-content: center;
+    padding: 0;
+    margin-bottom: 7px;
+  }
+
+  .menu-item > mat-icon:first-child {
+    margin: 0;
+  }
+
+  .sidebar-nav {
+    padding: 12px 8px;
+  }
+}
+.sidebar-live-clock {
+  margin-top: 9px;
+  padding: 8px 10px;
+  width: calc(100% - 12px);
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: #263f78;
+  border: 1px solid #ffffff20;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+}

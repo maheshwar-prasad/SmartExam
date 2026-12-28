@@ -1,0 +1,394 @@
+
+<div class="exam-subject-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2>Exam Subject Scheduling</h2>
+      <p>Manage examination dates, subjects and time slots.</p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="btn btn-outline"
+        (click)="refresh()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="openCreateForm()">
+        <mat-icon>add</mat-icon>
+        Add Schedule
+      </button>
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    <mat-icon>check_circle</mat-icon>
+    <span>{{ successMessage }}</span>
+    <button type="button" (click)="successMessage = ''">×</button>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="errorMessage = ''">×</button>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-icon blue">
+        <mat-icon>event_note</mat-icon>
+      </div>
+      <div>
+        <span>Total Schedules</span>
+        <h3>{{ schedules.length }}</h3>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">
+        <mat-icon>menu_book</mat-icon>
+      </div>
+      <div>
+        <span>Available Subjects</span>
+        <h3>{{ subjects.length }}</h3>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon orange">
+        <mat-icon>school</mat-icon>
+      </div>
+      <div>
+        <span>Examinations</span>
+        <h3>{{ exams.length }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule Form -->
+  <section class="form-card" *ngIf="showForm">
+
+    <div class="form-header">
+      <div>
+        <h3>{{ editingId ? 'Edit Exam Schedule' : 'Create Exam Schedule' }}</h3>
+        <p>Enter examination and subject scheduling details.</p>
+      </div>
+
+      <button
+        type="button"
+        class="close-btn"
+        (click)="cancelForm()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <form #scheduleForm="ngForm" (ngSubmit)="saveSchedule()">
+
+      <div class="form-section-title">
+        <mat-icon>school</mat-icon>
+        Examination Details
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Examination <span>*</span></label>
+
+          <select
+            name="examId"
+            [(ngModel)]="form.examId"
+            required>
+
+            <option [ngValue]="0" disabled>
+              Select examination
+            </option>
+
+            <option
+              *ngFor="let exam of exams"
+              [ngValue]="exam.id">
+              {{ exam.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Subject <span>*</span></label>
+
+          <select
+            name="subjectId"
+            [(ngModel)]="form.subjectId"
+            required>
+
+            <option [ngValue]="0" disabled>
+              Select subject
+            </option>
+
+            <option
+              *ngFor="let subject of subjects"
+              [ngValue]="subject.id">
+              {{ subject.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Examination Date <span>*</span></label>
+
+          <input
+            type="date"
+            name="examDate"
+            [(ngModel)]="form.examDate"
+            [min]="minimumExamDate"
+            [max]="maximumExamDate"
+            required />
+        </div>
+
+      </div>
+
+      <div class="selected-exam-info" *ngIf="selectedExam">
+        <div>
+          <span>Class</span>
+          <strong>{{ selectedExam.classRoomName || '—' }}</strong>
+        </div>
+
+        <div>
+          <span>Section</span>
+          <strong>{{ selectedExam.sectionName || '—' }}</strong>
+        </div>
+
+        <div>
+          <span>Academic Session</span>
+          <strong>{{ selectedExam.academicSessionName || '—' }}</strong>
+        </div>
+
+        <div>
+          <span>Exam Period</span>
+          <strong>
+            {{ selectedExam.startDate | date:'dd MMM yyyy' }}
+            -
+            {{ selectedExam.endDate | date:'dd MMM yyyy' }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="form-section-title">
+        <mat-icon>schedule</mat-icon>
+        Time and Marks
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Start Time <span>*</span></label>
+
+          <input
+            type="time"
+            name="startTime"
+            [(ngModel)]="form.startTime"
+            required />
+        </div>
+
+        <div class="form-group">
+          <label>End Time <span>*</span></label>
+
+          <input
+            type="time"
+            name="endTime"
+            [(ngModel)]="form.endTime"
+            required />
+        </div>
+
+        <div class="form-group">
+          <label>Maximum Marks <span>*</span></label>
+
+          <input
+            type="number"
+            name="maximumMarks"
+            [(ngModel)]="form.maximumMarks"
+            min="1"
+            required />
+        </div>
+
+        <div class="form-group">
+          <label>Passing Marks <span>*</span></label>
+
+          <input
+            type="number"
+            name="passingMarks"
+            [(ngModel)]="form.passingMarks"
+            min="0"
+            [max]="form.maximumMarks"
+            required />
+        </div>
+
+      </div>
+
+      <div class="form-group remarks-group">
+        <label>Remarks</label>
+
+        <textarea
+          name="remarks"
+          [(ngModel)]="form.remarks"
+          rows="3"
+          placeholder="Enter optional remarks">
+        </textarea>
+      </div>
+
+      <div class="form-footer">
+        <button
+          type="button"
+          class="btn btn-outline"
+          (click)="cancelForm()">
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="saving || scheduleForm.invalid">
+
+          <mat-icon *ngIf="!saving">save</mat-icon>
+          <span>
+            {{ saving ? 'Saving...' : (editingId ? 'Update Schedule' : 'Save Schedule') }}
+          </span>
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <!-- Schedule List -->
+  <section class="table-card">
+
+    <div class="table-header">
+      <div>
+        <h3>Examination Schedules</h3>
+        <p>View and manage scheduled examination subjects.</p>
+      </div>
+
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          placeholder="Search exam, subject or class..." />
+      </div>
+    </div>
+
+    <div class="loading-container" *ngIf="loading">
+      <mat-icon class="spin">sync</mat-icon>
+      <span>Loading schedules...</span>
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading">
+
+      <table>
+        <thead>
+        <tr>
+          <th>#</th>
+          <th>Examination</th>
+          <th>Class / Section</th>
+          <th>Subject</th>
+          <th>Exam Date</th>
+          <th>Time</th>
+          <th>Marks</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr *ngFor="let schedule of filteredSchedules; let i = index">
+
+          <td>{{ i + 1 }}</td>
+
+          <td>
+            <strong>{{ getExamName(schedule.examId) }}</strong>
+          </td>
+
+          <td>{{ getClassName(schedule.examId) }}</td>
+
+          <td>{{ getSubjectName(schedule.subjectId) }}</td>
+
+          <td>
+            {{ schedule.examDate | date:'dd MMM yyyy' }}
+          </td>
+
+          <td>
+              <span class="time-value">
+                {{ schedule.startTime || '—' }}
+                -
+                {{ schedule.endTime || '—' }}
+              </span>
+          </td>
+
+          <td>
+            <div class="marks-value">
+              <strong>{{ schedule.maximumMarks }}</strong>
+              <small>Pass: {{ schedule.passingMarks }}</small>
+            </div>
+          </td>
+
+          <td>
+              <span
+                class="status-badge"
+                [class.active]="schedule.active"
+                [class.inactive]="!schedule.active">
+                {{ schedule.active ? 'Active' : 'Inactive' }}
+              </span>
+          </td>
+
+          <td>
+            <div class="action-buttons">
+
+              <button
+                type="button"
+                class="icon-btn edit"
+                title="Edit"
+                (click)="editSchedule(schedule)">
+                <mat-icon>edit</mat-icon>
+              </button>
+
+              <button
+                type="button"
+                class="icon-btn delete"
+                title="Delete"
+                (click)="deleteSchedule(schedule)">
+                <mat-icon>delete</mat-icon>
+              </button>
+
+            </div>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="filteredSchedules.length === 0">
+          <td colspan="9" class="empty-state">
+            <mat-icon>event_busy</mat-icon>
+            <strong>No examination schedules found</strong>
+            <span>Create a schedule to get started.</span>
+          </td>
+        </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+    <div class="table-footer" *ngIf="!loading">
+      Showing {{ filteredSchedules.length }} of {{ schedules.length }} schedules
+    </div>
+
+  </section>
+
+</div>

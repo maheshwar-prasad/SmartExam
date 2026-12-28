@@ -1,0 +1,503 @@
+<div class="page-container">
+
+  <!-- ===================================================== -->
+  <!-- HEADER -->
+  <!-- ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Academics</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>Syllabus</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>
+          {{ isEditMode ? 'Edit' : 'Create' }}
+        </span>
+
+      </div>
+
+      <h1>
+        {{ pageTitle }}
+      </h1>
+
+      <p>
+        {{ isEditMode
+        ? 'Update syllabus information.'
+        : 'Create a new syllabus chapter and topic.'
+        }}
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- ALERTS -->
+  <!-- ===================================================== -->
+
+  @if (successMessage) {
+
+  <div class="alert success">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    {{ successMessage }}
+
+  </div>
+
+  }
+
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+
+    <mat-icon>
+      error
+    </mat-icon>
+
+    {{ errorMessage }}
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- LOADING -->
+  <!-- ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon class="spin">
+      refresh
+    </mat-icon>
+
+    <span>
+        Loading syllabus...
+      </span>
+
+  </div>
+
+  }
+
+
+  @if (!loading) {
+
+  <form
+    [formGroup]="syllabusForm"
+    (ngSubmit)="save()">
+
+    <div class="form-card">
+
+      <!-- ================================================= -->
+      <!-- ACADEMIC INFORMATION -->
+      <!-- ================================================= -->
+
+      <div class="section-title">
+
+        <mat-icon>
+          school
+        </mat-icon>
+
+        <div>
+
+          <h2>
+            Academic Information
+          </h2>
+
+          <p>
+            Select the curriculum and subject.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- CURRICULUM -->
+
+        <div class="form-field">
+
+          <label>
+            Curriculum
+            <span>*</span>
+          </label>
+
+          <select
+            formControlName="curriculumId"
+            (change)="onCurriculumChange()">
+
+            <option [ngValue]="null">
+              Select Curriculum
+            </option>
+
+            @for (
+            curriculum of curriculums;
+            track curriculum.id
+            ) {
+
+            <option
+              [ngValue]="curriculum.id">
+
+              {{ curriculum.name }}
+
+              @if (curriculum.code) {
+              ({{ curriculum.code }})
+              }
+
+            </option>
+
+            }
+
+          </select>
+
+          @if (isInvalid('curriculumId')) {
+
+          <small class="field-error">
+            Curriculum is required.
+          </small>
+
+          }
+
+        </div>
+
+
+        <!-- CLASS SUBJECT -->
+
+        <div class="form-field">
+
+          <label>
+            Class Subject
+            <span>*</span>
+          </label>
+
+          <select
+            formControlName="classSubjectId">
+
+            <option [ngValue]="null">
+              Select Class Subject
+            </option>
+
+            @for (
+            item of filteredClassSubjects;
+            track item.id
+            ) {
+
+            <option
+              [ngValue]="item.id">
+
+              {{ item.subjectName || 'Subject' }}
+
+              @if (item.subjectCode) {
+              ({{ item.subjectCode }})
+              }
+
+            </option>
+
+            }
+
+          </select>
+
+          @if (
+          filteredClassSubjects.length === 0 &&
+          syllabusForm.get('curriculumId')?.value
+          ) {
+
+          <small class="helper-text">
+            No class subjects are available
+            for this curriculum's class.
+          </small>
+
+          }
+
+          @if (isInvalid('classSubjectId')) {
+
+          <small class="field-error">
+            Class Subject is required.
+          </small>
+
+          }
+
+        </div>
+
+      </div>
+
+
+      <!-- ================================================= -->
+      <!-- SYLLABUS INFORMATION -->
+      <!-- ================================================= -->
+
+      <div class="section-title second-section">
+
+        <mat-icon>
+          menu_book
+        </mat-icon>
+
+        <div>
+
+          <h2>
+            Syllabus Information
+          </h2>
+
+          <p>
+            Define the chapter and topic details.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-grid">
+
+
+        <!-- TITLE -->
+
+        <div class="form-field full-width">
+
+          <label>
+            Syllabus Title
+            <span>*</span>
+          </label>
+
+          <input
+            type="text"
+            formControlName="title"
+            maxlength="200"
+            placeholder="Enter syllabus title" />
+
+          <div class="field-footer">
+
+            @if (isInvalid('title')) {
+
+            <small class="field-error">
+              Title is required.
+            </small>
+
+            } @else {
+
+            <small>
+              Maximum 200 characters.
+            </small>
+
+            }
+
+          </div>
+
+        </div>
+
+
+        <!-- CHAPTER -->
+
+        <div class="form-field">
+
+          <label>
+            Chapter Name
+            <span>*</span>
+          </label>
+
+          <input
+            type="text"
+            formControlName="chapterName"
+            maxlength="200"
+            placeholder="e.g. Real Numbers" />
+
+          @if (isInvalid('chapterName')) {
+
+          <small class="field-error">
+            Chapter name is required.
+          </small>
+
+          }
+
+        </div>
+
+
+        <!-- TOPIC -->
+
+        <div class="form-field">
+
+          <label>
+            Topic Name
+          </label>
+
+          <input
+            type="text"
+            formControlName="topicName"
+            maxlength="300"
+            placeholder="e.g. Euclid's Division Lemma" />
+
+        </div>
+
+
+        <!-- SEQUENCE -->
+
+        <div class="form-field">
+
+          <label>
+            Sequence No.
+            <span>*</span>
+          </label>
+
+          <input
+            type="number"
+            min="1"
+            formControlName="sequenceNo"
+            placeholder="1" />
+
+          @if (isInvalid('sequenceNo')) {
+
+          <small class="field-error">
+            Sequence must be at least 1.
+          </small>
+
+          }
+
+        </div>
+
+
+        <!-- HOURS -->
+
+        <div class="form-field">
+
+          <label>
+            Estimated Hours
+          </label>
+
+          <input
+            type="number"
+            min="0"
+            step="0.5"
+            formControlName="estimatedHours"
+            placeholder="e.g. 8" />
+
+          <small>
+            Estimated teaching hours.
+          </small>
+
+        </div>
+
+
+        <!-- DESCRIPTION -->
+
+        <div class="form-field full-width">
+
+          <label>
+            Description
+          </label>
+
+          <textarea
+            rows="5"
+            maxlength="1000"
+            formControlName="description"
+            placeholder="Enter syllabus description...">
+            </textarea>
+
+          <small>
+            Maximum 1000 characters.
+          </small>
+
+        </div>
+
+
+        <!-- ACTIVE -->
+
+        <div class="form-field">
+
+          <label>
+            Status
+          </label>
+
+          <label class="checkbox-label">
+
+            <input
+              type="checkbox"
+              formControlName="active" />
+
+            <span>
+                Active
+              </span>
+
+          </label>
+
+        </div>
+
+      </div>
+
+
+      <!-- ================================================= -->
+      <!-- ACTIONS -->
+      <!-- ================================================= -->
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="cancel()"
+          [disabled]="saving">
+
+          <mat-icon>
+            close
+          </mat-icon>
+
+          Cancel
+
+        </button>
+
+
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="saving">
+
+          @if (saving) {
+
+          <mat-icon class="spin">
+            refresh
+          </mat-icon>
+
+          Saving...
+
+          } @else {
+
+          <mat-icon>
+            save
+          </mat-icon>
+
+          {{ submitLabel }}
+
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </form>
+
+  }
+
+</div>

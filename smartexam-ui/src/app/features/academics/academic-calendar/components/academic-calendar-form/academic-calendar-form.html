@@ -1,0 +1,293 @@
+<div class="form-page">
+
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb">
+        <a routerLink="/academics/academic-calendar">Academic Calendar</a>
+        <mat-icon>chevron_right</mat-icon>
+        <span>{{ isEditMode ? 'Edit Event' : 'Create Event' }}</span>
+      </div>
+
+      <h1>{{ pageTitle }}</h1>
+      <p>{{ pageDescription }}</p>
+    </div>
+
+    <button type="button" class="secondary-btn" (click)="cancel()">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Calendar
+    </button>
+  </div>
+
+  <div class="alert error-alert" *ngIf="errorMessage">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="errorMessage = ''" aria-label="Dismiss">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="loading-card" *ngIf="loading">
+    <mat-icon class="spin">sync</mat-icon>
+    <p>Loading event details...</p>
+  </div>
+
+  <form
+    *ngIf="!loading"
+    [formGroup]="form"
+    (ngSubmit)="save()"
+    novalidate>
+
+    <div class="form-layout">
+
+      <div class="main-column">
+
+        <section class="form-card">
+          <div class="section-heading">
+            <div class="section-icon">
+              <mat-icon>event_note</mat-icon>
+            </div>
+            <div>
+              <h2>Event Information</h2>
+              <p>Enter the basic details of the calendar event.</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+
+            <div class="form-field full-width">
+              <label for="title">Event Title <span>*</span></label>
+              <input
+                id="title"
+                type="text"
+                formControlName="title"
+                placeholder="e.g. Midterm Examination"
+                maxlength="200">
+
+              <small class="field-error" *ngIf="isInvalid('title')">
+                <span *ngIf="form.get('title')?.hasError('required')">
+                  Event title is required.
+                </span>
+                <span *ngIf="form.get('title')?.hasError('maxlength')">
+                  Maximum 200 characters allowed.
+                </span>
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="academicSessionId">
+                Academic Session <span>*</span>
+              </label>
+
+              <select
+                id="academicSessionId"
+                formControlName="academicSessionId">
+
+                <option [ngValue]="null">Select academic session</option>
+
+                <option
+                  *ngFor="let session of academicSessions; trackBy: trackBySession"
+                  [ngValue]="session.id">
+                  {{ session.name || session.sessionName || session.title }}
+                </option>
+              </select>
+
+              <small class="field-error" *ngIf="isInvalid('academicSessionId')">
+                Please select an academic session.
+              </small>
+
+              <small
+                class="field-error"
+                *ngIf="!academicSessions.length && !errorMessage">
+                No academic sessions available. Please create a session first.
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="eventType">Event Type <span>*</span></label>
+
+              <select id="eventType" formControlName="eventType">
+                <option
+                  *ngFor="let type of eventTypes"
+                  [value]="type.value">
+                  {{ type.label }}
+                </option>
+              </select>
+            </div>
+
+            <div class="form-field full-width">
+              <label for="description">Description</label>
+              <textarea
+                id="description"
+                formControlName="description"
+                rows="4"
+                maxlength="1000"
+                placeholder="Enter event details or instructions...">
+              </textarea>
+
+              <small class="field-hint">
+                Optional · Maximum 1000 characters
+              </small>
+            </div>
+
+          </div>
+        </section>
+
+        <section class="form-card">
+          <div class="section-heading">
+            <div class="section-icon date-icon">
+              <mat-icon>calendar_month</mat-icon>
+            </div>
+            <div>
+              <h2>Schedule</h2>
+              <p>Specify when this event starts and ends.</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+
+            <div class="form-field">
+              <label for="startDate">Start Date <span>*</span></label>
+              <input
+                id="startDate"
+                type="date"
+                formControlName="startDate">
+
+              <small class="field-error" *ngIf="isInvalid('startDate')">
+                Start date is required.
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="endDate">End Date <span>*</span></label>
+              <input
+                id="endDate"
+                type="date"
+                formControlName="endDate"
+                [attr.min]="form.get('startDate')?.value || null">
+
+              <small class="field-error" *ngIf="isInvalid('endDate')">
+                <span *ngIf="form.get('endDate')?.hasError('required')">
+                  End date is required.
+                </span>
+                <span *ngIf="isDateRangeInvalid">
+                  End date must be on or after the start date.
+                </span>
+              </small>
+            </div>
+
+            <div class="form-field full-width">
+              <label for="location">Location</label>
+              <input
+                id="location"
+                type="text"
+                formControlName="location"
+                maxlength="200"
+                placeholder="e.g. Main Examination Hall">
+
+              <small class="field-hint">
+                Optional · Maximum 200 characters
+              </small>
+            </div>
+
+          </div>
+
+          <label class="toggle-row" for="allDay">
+            <div class="toggle-description">
+              <strong>All-day event</strong>
+              <span>This event covers the entire selected day or date range.</span>
+            </div>
+            <input id="allDay" type="checkbox" formControlName="allDay">
+            <span class="toggle-switch"></span>
+          </label>
+        </section>
+
+      </div>
+
+      <aside class="side-column">
+
+        <section class="form-card status-card">
+          <div class="section-heading">
+            <div class="section-icon status-icon">
+              <mat-icon>settings</mat-icon>
+            </div>
+            <div>
+              <h2>Event Settings</h2>
+              <p>Configure event visibility.</p>
+            </div>
+          </div>
+
+          <label class="toggle-row" for="active">
+            <div class="toggle-description">
+              <strong>Active Event</strong>
+              <span>Enable this event in the academic calendar.</span>
+            </div>
+            <input id="active" type="checkbox" formControlName="active">
+            <span class="toggle-switch"></span>
+          </label>
+
+          <div class="preview-card">
+            <span class="preview-label">EVENT TYPE</span>
+            <!--<span class="preview-type" [ngClass]="selectedEventType.toLowerCase()">
+              <mat-icon>event</mat-icon>
+              {{
+                eventTypes.find
+                  ? (eventTypes | json) && selectedEventType
+                  : selectedEventType
+              }}
+            </span>-->
+            <span
+              class="preview-type"
+              [ngClass]="selectedEventType.toLowerCase()">
+                <mat-icon>event</mat-icon>
+                {{ selectedEventTypeLabel }}
+              </span>
+
+            <div class="preview-divider"></div>
+
+            <span class="preview-label">SCHEDULE</span>
+            <p>
+              {{ form.get('startDate')?.value || 'Start date not selected' }}
+            </p>
+            <p>
+              {{ form.get('endDate')?.value || 'End date not selected' }}
+            </p>
+          </div>
+        </section>
+
+        <section class="help-card">
+          <mat-icon>info</mat-icon>
+          <div>
+            <strong>Before saving</strong>
+            <p>
+              Ensure the academic session belongs to your organization and
+              the event dates are correct.
+            </p>
+          </div>
+        </section>
+
+      </aside>
+
+    </div>
+
+    <div class="form-footer">
+      <button type="button" class="secondary-btn" (click)="cancel()">
+        Cancel
+      </button>
+
+      <button
+        type="submit"
+        class="primary-btn"
+        [disabled]="saving">
+
+        <mat-icon *ngIf="!saving">
+          {{ isEditMode ? 'save' : 'add' }}
+        </mat-icon>
+
+        <mat-icon *ngIf="saving" class="spin">sync</mat-icon>
+
+        {{ saving ? 'Saving...' : (isEditMode ? 'Update Event' : 'Create Event') }}
+      </button>
+    </div>
+
+  </form>
+</div>

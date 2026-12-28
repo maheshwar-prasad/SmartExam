@@ -1,0 +1,83 @@
+<div class="dashboard-page">
+  <section class="welcome-banner">
+    <div class="welcome-copy">
+      <h1>Welcome Back, {{ firstName }} <span class="wave">👋</span></h1>
+      <p>Here’s what’s happening at your school today.</p>
+      <div class="welcome-tags"><span class="school-tag"><mat-icon>apartment</mat-icon> SCHOOL</span><span class="active-tag"><mat-icon>check_circle</mat-icon> Active</span></div>
+    </div>
+    <div class="welcome-building" role="img" aria-label="School building"></div>
+  </section>
+
+  <section class="stats-grid">
+    <a class="stat-card students-card" routerLink="/students">
+      <span class="stat-icon"><mat-icon>groups</mat-icon></span>
+      <span class="stat-copy"><small>Total Students</small><strong>{{ totalStudents === null ? '—' : (totalStudents | number) }}</strong></span>
+      <span class="stat-watermark"><mat-icon>groups</mat-icon></span>
+    </a>
+    <a class="stat-card staff-card" routerLink="/staff/directory">
+      <span class="stat-icon"><mat-icon>person</mat-icon></span>
+      <span class="stat-copy"><small>Total Staff</small><strong>{{ totalStaff === null ? '—' : (totalStaff | number) }}</strong></span>
+      <span class="stat-watermark"><mat-icon>school</mat-icon></span>
+    </a>
+    <a class="stat-card classes-card" routerLink="/academics/classes">
+      <span class="stat-icon"><mat-icon>class</mat-icon></span>
+      <span class="stat-copy"><small>Total Classes</small><strong>{{ totalClasses === null ? '—' : (totalClasses | number) }}</strong></span>
+      <span class="stat-watermark"><mat-icon>menu_book</mat-icon></span>
+    </a>
+    <a class="stat-card fees-card" routerLink="/fees/reports">
+      <span class="stat-icon"><mat-icon>account_balance_wallet</mat-icon></span>
+      <span class="stat-copy"><small>Net Fee Collection</small><strong class="currency-value">{{ formatCurrency(netCollections) }}</strong></span>
+      <span class="live-pill">MONTH</span>
+      <span class="stat-watermark"><mat-icon>monitor_heart</mat-icon></span>
+    </a>
+  </section>
+
+  <section class="dashboard-main-grid">
+    <article class="applications-panel">
+      <div class="panel-heading">
+        <div class="heading-title"><mat-icon>layers</mat-icon><div><h2>School Management</h2><p>Manage your institution from one place</p></div></div>
+        <span class="panel-status">Overview</span>
+      </div>
+      <div class="application-cards">
+        <a class="application-card" routerLink="/students">
+          <div class="application-top"><span class="application-icon purple"><mat-icon>school</mat-icon></span><span class="status-badge">Active</span></div>
+          <h3>Student Management</h3>
+          <p>Manage student admissions, profiles, enrollment, promotion and records.</p>
+          <div class="application-stats"><span><mat-icon>groups</mat-icon><b>{{ totalStudents === null ? '—' : (totalStudents | number) }}</b><small>Students</small></span><span><mat-icon>class</mat-icon><b>{{ totalClasses === null ? '—' : totalClasses }}</b><small>Classes</small></span><span><mat-icon>calendar_today</mat-icon><b>Today</b><small>Overview</small></span></div>
+          <div class="application-actions"><span>Open Students <mat-icon>arrow_forward</mat-icon></span><span class="details-action">Details <mat-icon>info_outline</mat-icon></span></div>
+        </a>
+        <a class="application-card" routerLink="/academics/classes">
+          <div class="application-top"><span class="application-icon blue"><mat-icon>auto_stories</mat-icon></span><span class="status-badge">Active</span></div>
+          <h3>Academic Management</h3>
+          <p>Manage classes, subjects, academic sessions, timetable and calendar.</p>
+          <div class="application-stats"><span><mat-icon>person</mat-icon><b>{{ totalStaff === null ? '—' : (totalStaff | number) }}</b><small>Staff</small></span><span><mat-icon>class</mat-icon><b>{{ totalClasses === null ? '—' : totalClasses }}</b><small>Classes</small></span><span><mat-icon>event</mat-icon><b>—</b><small>Events</small></span></div>
+          <div class="application-actions"><span>Open Academics <mat-icon>arrow_forward</mat-icon></span><span class="details-action">Details <mat-icon>info_outline</mat-icon></span></div>
+        </a>
+      </div>
+    </article>
+
+    <div class="right-dashboard-column">
+      <article class="usage-panel">
+        <div class="panel-heading compact-heading"><div class="heading-title"><mat-icon>bar_chart</mat-icon><div><h2>School Overview</h2><p>Key institution information</p></div></div></div>
+        <div class="overview-content"><div class="overview-ring"><div><strong>{{ totalStudents === null ? '—' : (totalStudents | number) }}</strong><small>Students</small></div></div><div class="overview-legend"><span><i class="legend-dot purple-dot"></i><b>Students</b><small>Enrolled records</small></span><span><i class="legend-dot blue-dot"></i><b>Staff</b><small>{{ totalStaff === null ? '—' : totalStaff }} records</small></span><span><i class="legend-dot green-dot"></i><b>Classes</b><small>{{ totalClasses === null ? '—' : totalClasses }} configured</small></span></div></div>
+      </article>
+      <article class="quick-panel">
+        <div class="panel-heading compact-heading"><div class="heading-title"><mat-icon>bolt</mat-icon><div><h2>Quick Actions</h2><p>Frequently used features</p></div></div></div>
+        <div class="quick-actions">
+          <a routerLink="/students/admission" class="quick-action quick-blue"><mat-icon>person_add</mat-icon><span>New<br>Admission</span></a>
+          <a routerLink="/attendance/student-attendance" class="quick-action quick-purple"><mat-icon>fact_check</mat-icon><span>Mark<br>Attendance</span></a>
+          <a routerLink="/fees/collect" class="quick-action quick-green"><mat-icon>payments</mat-icon><span>Collect<br>Fees</span></a>
+          <a routerLink="/academics/academic-calendar" class="quick-action quick-orange"><mat-icon>settings</mat-icon><span>Academic<br>Calendar</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="recent-panel">
+    <div class="panel-heading"><div class="heading-title"><mat-icon>person_add_alt</mat-icon><div><h2>Recently Added Students</h2><p>Latest student registrations</p></div></div><a routerLink="/students" class="view-all">View all <mat-icon>arrow_forward</mat-icon></a></div>
+    @if (loading) { <div class="recent-empty">Loading student records…</div> }
+    @else if (recentStudents.length) {
+      <div class="recent-students">@for (student of recentStudents; track trackStudent($index, student)) {<div class="recent-student"><span class="recent-avatar">{{ student.name.charAt(0).toUpperCase() }}</span><span class="recent-name"><b>{{ student.name }}</b><small>{{ student.studentCode }} · {{ student.className }}</small></span><small class="recent-date">{{ student.createdAt ? (student.createdAt | date:'dd MMM yyyy') : 'Recently added' }}</small></div>}</div>
+    } @else { <div class="recent-empty">No recent student registrations available.</div> }
+  </section>
+</div>

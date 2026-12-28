@@ -1,0 +1,478 @@
+<div class="page-container">
+
+  <!-- ===================================================== -->
+  <!-- HEADER -->
+  <!-- ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+        <span>Academics</span>
+        <mat-icon>chevron_right</mat-icon>
+        <span>Class Subjects</span>
+      </div>
+
+      <h1>Class Subjects</h1>
+
+      <p>
+        Manage subjects assigned to classes.
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="createClassSubject()">
+
+      <mat-icon>add</mat-icon>
+
+      Add Class Subject
+
+    </button>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- ERROR -->
+  <!-- ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert-error">
+
+    <mat-icon>error_outline</mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- FILTER BAR -->
+  <!-- ===================================================== -->
+
+  <div class="filter-card">
+
+    <div class="search-box">
+
+      <mat-icon>search</mat-icon>
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        (input)="onSearch()"
+        placeholder="Search class, subject or academic session..."
+      />
+
+    </div>
+
+
+    <div class="status-filter">
+
+      <select
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="applyFilters()"
+        class="status-filter"
+      >
+
+        <option value="ALL">
+          All Status
+        </option>
+
+        <option value="ACTIVE">
+          Active
+        </option>
+
+        <option value="INACTIVE">
+          Inactive
+        </option>
+
+      </select>
+
+      <!-- Refresh -->
+      <button
+        type="button"
+        class="refresh-btn"
+        title="Refresh"
+        aria-label="Refresh subjects"
+        (click)="refresh()">
+
+        <mat-icon>
+          refresh
+        </mat-icon>
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- LOADING -->
+  <!-- ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <p>
+      Loading class subjects...
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- TABLE -->
+  <!-- ===================================================== -->
+
+  @if (!loading) {
+
+  <div class="table-card">
+
+    @if (filteredClassSubjects.length > 0) {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>
+            #
+          </th>
+
+          <th>
+            Academic Session
+          </th>
+
+          <th>
+            Class
+          </th>
+
+          <th>
+            Subject
+          </th>
+
+          <th>
+            Code
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        item of paginatedClassSubjects;
+        track item.id
+        ) {
+
+        <tr>
+
+          <td>
+            {{
+            ((currentPage - 1) * pageSize)
+            + $index
+            + 1
+            }}
+          </td>
+
+          <td>
+
+            <div class="primary-text">
+
+              {{
+              item.academicSessionName
+              || '-'
+              }}
+
+            </div>
+
+          </td>
+
+
+          <td>
+
+            <div class="primary-text">
+
+              {{
+              item.classRoomName
+              || '-'
+              }}
+
+            </div>
+
+          </td>
+
+
+          <td>
+
+            <div class="primary-text">
+
+              {{
+              item.subjectName
+              || '-'
+              }}
+
+            </div>
+
+          </td>
+
+
+          <td>
+
+                    <span class="code">
+
+                      {{
+                        item.subjectCode
+                        || '-'
+                      }}
+
+                    </span>
+
+          </td>
+
+
+          <td>
+
+            @if (item.active) {
+
+            <span class="status active">
+                        Active
+                      </span>
+
+            } @else {
+
+            <span class="status inactive">
+                        Inactive
+                      </span>
+
+            }
+
+          </td>
+
+
+          <td class="actions">
+
+            <button
+              type="button"
+              class="icon-button"
+              title="View"
+              (click)="viewClassSubject(item.id)">
+
+              <mat-icon>
+                visibility
+              </mat-icon>
+
+            </button>
+
+
+            <button
+              type="button"
+              class="icon-button"
+              title="Edit"
+              (click)="editClassSubject(item.id)">
+
+              <mat-icon>
+                edit
+              </mat-icon>
+
+            </button>
+
+
+            @if (item.active) {
+
+            <button
+              type="button"
+              class="icon-button warning"
+              title="Deactivate"
+              (click)="toggleStatus(item)">
+
+              <mat-icon>
+                block
+              </mat-icon>
+
+            </button>
+
+            } @else {
+
+            <button
+              type="button"
+              class="icon-button success"
+              title="Activate"
+              (click)="toggleStatus(item)">
+
+              <mat-icon>
+                check_circle
+              </mat-icon>
+
+            </button>
+
+            }
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- PAGINATION -->
+    <!-- ================================================= -->
+
+    <div class="pagination-container">
+
+      <div class="pagination-info">
+
+        Showing
+
+        {{
+        filteredClassSubjects.length === 0
+        ? 0
+        : ((currentPage - 1) * pageSize) + 1
+        }}
+
+        -
+
+        {{ displayedEndIndex }}
+
+        of
+
+        {{ filteredClassSubjects.length }}
+
+      </div>
+
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="currentPage === 1"
+          (click)="previousPage()">
+
+          <mat-icon>
+            chevron_left
+          </mat-icon>
+
+        </button>
+
+
+        @for (
+        page of pageNumbers;
+        track page
+        ) {
+
+        <button
+          type="button"
+          class="pagination-number"
+          [class.active]="
+                  currentPage === page
+                "
+          (click)="goToPage(page)">
+
+          {{ page }}
+
+        </button>
+
+        }
+
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="
+                currentPage === totalPages
+              "
+          (click)="nextPage()">
+
+          <mat-icon>
+            chevron_right
+          </mat-icon>
+
+        </button>
+
+      </div>
+
+    </div>
+
+    }
+
+
+    <!-- ================================================= -->
+    <!-- EMPTY -->
+    <!-- ================================================= -->
+
+    @if (filteredClassSubjects.length === 0) {
+
+    <div class="empty-state">
+
+      <mat-icon>
+        menu_book
+      </mat-icon>
+
+      <h3>
+        No Class Subjects Found
+      </h3>
+
+      <p>
+        No subject assignments match your search.
+      </p>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="createClassSubject()">
+
+        <mat-icon>
+          add
+        </mat-icon>
+
+        Add Class Subject
+
+      </button>
+
+    </div>
+
+    }
+
+  </div>
+
+  }
+
+</div>

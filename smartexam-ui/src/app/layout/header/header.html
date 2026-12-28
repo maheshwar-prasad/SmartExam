@@ -1,0 +1,155 @@
+
+<div class="header-shell">
+
+  <div class="header-identity">
+
+    <!-- SIDEBAR TOGGLE -->
+    <button
+      type="button"
+      class="hamburger-button"
+      aria-label="Toggle navigation menu"
+      title="Toggle sidebar"
+      (click)="menuToggle.emit()">
+
+      <mat-icon>menu</mat-icon>
+
+    </button>
+
+    <!-- ORGANIZATION BRANDING -->
+    @if (branding$ | async; as branding) {
+
+    <div class="organization-mark">
+
+      @if (branding.logoUrl) {
+      <img
+        [src]="branding.logoUrl"
+        [alt]="branding.name + ' logo'"
+        class="header-organization-logo">
+      } @else {
+      <span class="organization-initial">
+            {{ branding.name.charAt(0).toUpperCase() }}
+          </span>
+      }
+
+    </div>
+
+    <div class="organization-copy">
+
+      <strong>{{ branding.name }}</strong>
+
+      <span>
+          Tenant Code: {{ branding.code || '—' }}
+          <i></i>
+          Tenant ID: {{ branding.organizationId }}
+        </span>
+
+    </div>
+
+    } @else {
+
+    <div class="organization-mark">
+      <mat-icon>apartment</mat-icon>
+    </div>
+
+    <div class="organization-copy">
+      <strong>Loading organization...</strong>
+    </div>
+
+    }
+
+  </div>
+
+
+  <!-- HEADER ACTIONS -->
+  <div class="header-tools">
+
+    <label class="global-search">
+      <mat-icon>search</mat-icon>
+
+      <input
+        type="search"
+        [(ngModel)]="searchText"
+        placeholder="Search students, staff, modules..."
+        aria-label="Search">
+    </label>
+
+    <button
+      type="button"
+      class="header-icon-button notification-button"
+      aria-label="Notifications">
+
+      <mat-icon>notifications_none</mat-icon>
+      <span class="notification-count">3</span>
+
+    </button>
+
+    <button
+      type="button"
+      class="header-icon-button help-button"
+      aria-label="Help">
+
+      <mat-icon>help_outline</mat-icon>
+
+    </button>
+
+
+    <!-- USER MENU -->
+    <div class="user-wrapper">
+
+      <button
+        type="button"
+        class="user-button"
+        (click)="toggleUserMenu()">
+
+        <span class="user-avatar">
+          {{ initials }}
+        </span>
+
+        <span class="user-info">
+          <strong>{{ displayName }}</strong>
+          <small>{{ role }}</small>
+        </span>
+
+        <mat-icon
+          class="dropdown-arrow"
+          [class.rotate]="showUserMenu">
+          expand_more
+        </mat-icon>
+
+      </button>
+
+      @if (showUserMenu) {
+
+      <div class="user-dropdown">
+
+        <button
+          type="button"
+          class="dropdown-item"
+          (click)="profile()">
+
+          <mat-icon>person</mat-icon>
+          My Profile
+
+        </button>
+
+        <div class="dropdown-divider"></div>
+
+        <button
+          type="button"
+          class="dropdown-item logout-item"
+          (click)="logout()">
+
+          <mat-icon>logout</mat-icon>
+          Logout
+
+        </button>
+
+      </div>
+
+      }
+
+    </div>
+
+  </div>
+
+</div>

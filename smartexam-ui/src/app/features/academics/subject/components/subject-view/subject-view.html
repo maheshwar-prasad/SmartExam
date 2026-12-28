@@ -1,0 +1,644 @@
+<div class="page-container">
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+
+  <div class="page-header">
+
+    <div class="header-left">
+
+      <button
+        type="button"
+        class="back-btn"
+        title="Back to Subjects"
+        aria-label="Back to Subjects"
+        (click)="goBack()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+      </button>
+
+
+      <div>
+
+        <h1>
+          Subject Details
+        </h1>
+
+        <p>
+          View academic subject information
+        </p>
+
+      </div>
+
+    </div>
+
+
+    @if (subject) {
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="editSubject()">
+
+      <mat-icon>
+        edit
+      </mat-icon>
+
+      Edit Subject
+
+    </button>
+
+    }
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert alert-error">
+
+    <mat-icon>
+      error
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-container">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <span>
+        Loading subject...
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       SUBJECT
+  ====================================================== -->
+
+  @if (!loading && subject) {
+
+  <!-- ===================================================
+       SUBJECT SUMMARY
+  ==================================================== -->
+
+  <div class="profile-card">
+
+    <div class="profile-main">
+
+      <div class="subject-avatar">
+
+        <mat-icon>
+          menu_book
+        </mat-icon>
+
+      </div>
+
+
+      <div class="subject-heading">
+
+        <h2>
+          {{ subject.name }}
+        </h2>
+
+        <p>
+          {{ subject.code }}
+        </p>
+
+      </div>
+
+
+      <div class="profile-status">
+
+        @if (subject.active) {
+
+        <span class="status-badge active">
+              <span class="status-dot"></span>
+              Active
+            </span>
+
+        } @else {
+
+        <span class="status-badge inactive">
+              <span class="status-dot"></span>
+              Inactive
+            </span>
+
+        }
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       BASIC INFORMATION
+  ==================================================== -->
+
+  <div class="details-card">
+
+    <div class="card-header">
+
+      <div class="card-icon">
+
+        <mat-icon>
+          info
+        </mat-icon>
+
+      </div>
+
+
+      <div>
+
+        <h2>
+          Subject Information
+        </h2>
+
+        <p>
+          Basic information about this subject
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="details-grid">
+
+
+      <!-- Subject Name -->
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Subject Name
+          </span>
+
+        <span class="detail-value">
+            {{ subject.name }}
+          </span>
+
+      </div>
+
+
+      <!-- Subject Code -->
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Subject Code
+          </span>
+
+        <span class="detail-value code">
+            {{ subject.code }}
+          </span>
+
+      </div>
+
+
+      <!-- Academic Session -->
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Academic Session
+          </span>
+
+        <span class="detail-value">
+
+            @if (subject.academicSessionName) {
+
+              {{ subject.academicSessionName }}
+
+            } @else {
+
+              <span class="not-available">
+                Not assigned
+              </span>
+
+            }
+
+          </span>
+
+      </div>
+
+
+      <!-- Organization -->
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Organization
+          </span>
+
+        <span class="detail-value">
+
+            @if (subject.organizationName) {
+
+              {{ subject.organizationName }}
+
+            } @else {
+
+              Organization #{{ subject.organizationId }}
+
+            }
+
+          </span>
+
+      </div>
+
+
+      <!-- Display Order -->
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Display Order
+          </span>
+
+        <span class="detail-value">
+            {{ subject.displayOrder ?? 0 }}
+          </span>
+
+      </div>
+
+
+      <!-- Status -->
+
+      <div class="detail-item">
+
+          <span class="detail-label">
+            Status
+          </span>
+
+        <span class="detail-value">
+
+            @if (subject.active) {
+
+              <span class="inline-status active">
+                Active
+              </span>
+
+            } @else {
+
+              <span class="inline-status inactive">
+                Inactive
+              </span>
+
+            }
+
+          </span>
+
+      </div>
+
+
+      <!-- Description -->
+
+      <div class="detail-item full-width">
+
+          <span class="detail-label">
+            Description
+          </span>
+
+        <span class="detail-value description">
+
+            @if (subject.description) {
+
+              {{ subject.description }}
+
+            } @else {
+
+              <span class="not-available">
+                No description available
+              </span>
+
+            }
+
+          </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       MARKS CONFIGURATION
+  ==================================================== -->
+
+  <div class="details-card">
+
+    <div class="card-header">
+
+      <div class="card-icon">
+
+        <mat-icon>
+          grading
+        </mat-icon>
+
+      </div>
+
+
+      <div>
+
+        <h2>
+          Marks Configuration
+        </h2>
+
+        <p>
+          Theory, practical and passing marks
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="marks-grid">
+
+
+      <!-- Theory -->
+
+      <div class="mark-card">
+
+        <div class="mark-icon">
+
+          <mat-icon>
+            menu_book
+          </mat-icon>
+
+        </div>
+
+
+        <div class="mark-content">
+
+            <span class="mark-label">
+              Theory Marks
+            </span>
+
+          <strong class="mark-value">
+
+            @if (
+            subject.theoryMarks !== null &&
+            subject.theoryMarks !== undefined
+            ) {
+
+            {{ subject.theoryMarks }}
+
+            } @else {
+
+            —
+
+            }
+
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <!-- Practical -->
+
+      <div class="mark-card">
+
+        <div class="mark-icon">
+
+          <mat-icon>
+            science
+          </mat-icon>
+
+        </div>
+
+
+        <div class="mark-content">
+
+            <span class="mark-label">
+              Practical Marks
+            </span>
+
+          <strong class="mark-value">
+
+            @if (
+            subject.practicalMarks !== null &&
+            subject.practicalMarks !== undefined
+            ) {
+
+            {{ subject.practicalMarks }}
+
+            } @else {
+
+            —
+
+            }
+
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <!-- Pass Marks -->
+
+      <div class="mark-card pass">
+
+        <div class="mark-icon">
+
+          <mat-icon>
+            verified
+          </mat-icon>
+
+        </div>
+
+
+        <div class="mark-content">
+
+            <span class="mark-label">
+              Pass Marks
+            </span>
+
+          <strong class="mark-value">
+
+            @if (
+            subject.passMarks !== null &&
+            subject.passMarks !== undefined
+            ) {
+
+            {{ subject.passMarks }}
+
+            } @else {
+
+            —
+
+            }
+
+          </strong>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       AUDIT INFORMATION
+  ==================================================== -->
+
+  @if (
+  subject.createdAt ||
+  subject.updatedAt
+  ) {
+
+  <div class="details-card">
+
+    <div class="card-header">
+
+      <div class="card-icon">
+
+        <mat-icon>
+          history
+        </mat-icon>
+
+      </div>
+
+
+      <div>
+
+        <h2>
+          Record Information
+        </h2>
+
+        <p>
+          Subject record timestamps
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="details-grid">
+
+
+      @if (subject.createdAt) {
+
+      <div class="detail-item">
+
+              <span class="detail-label">
+                Created At
+              </span>
+
+        <span class="detail-value">
+                {{ subject.createdAt | date:'medium' }}
+              </span>
+
+      </div>
+
+      }
+
+
+      @if (subject.updatedAt) {
+
+      <div class="detail-item">
+
+              <span class="detail-label">
+                Updated At
+              </span>
+
+        <span class="detail-value">
+                {{ subject.updatedAt | date:'medium' }}
+              </span>
+
+      </div>
+
+      }
+
+    </div>
+
+  </div>
+
+  }
+
+  }
+
+
+  <!-- =====================================================
+       EMPTY / NOT FOUND
+  ====================================================== -->
+
+  @if (
+  !loading &&
+  !subject &&
+  !errorMessage
+  ) {
+
+  <div class="empty-state">
+
+    <div class="empty-icon">
+
+      <mat-icon>
+        menu_book
+      </mat-icon>
+
+    </div>
+
+    <h2>
+      Subject not found
+    </h2>
+
+    <p>
+      The requested subject could not be found.
+    </p>
+
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="goBack()">
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Back to Subjects
+
+    </button>
+
+  </div>
+
+  }
+
+</div>

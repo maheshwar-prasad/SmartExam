@@ -1,0 +1,141 @@
+<div class="page-container">
+  <div class="breadcrumb">
+    <span (click)="cancel()">Academics</span>
+    <mat-icon>chevron_right</mat-icon>
+    <span (click)="cancel()">Academic Structure</span>
+    <mat-icon>chevron_right</mat-icon>
+    <strong>{{ isEditMode ? 'Edit' : 'Create' }}</strong>
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h1>{{ isEditMode ? 'Edit Academic Structure' : 'Create Academic Structure' }}</h1>
+      <p>Configure the academic session, class and section.</p>
+    </div>
+
+    <button type="button" class="btn-secondary" (click)="cancel()">
+      <mat-icon>arrow_back</mat-icon>
+      Back to List
+    </button>
+  </div>
+
+  <div class="form-card">
+    <div class="card-heading">
+      <mat-icon>account_tree</mat-icon>
+      <div>
+        <h2>Structure Details</h2>
+        <p>Enter the required academic structure information.</p>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="loading-state">Loading...</div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      <mat-icon>error_outline</mat-icon>
+      {{ errorMessage }}
+    </div>
+
+    <form *ngIf="!loading" (ngSubmit)="save()" #structureForm="ngForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="academicSessionId">Academic Session <span>*</span></label>
+          <select
+            id="academicSessionId"
+            name="academicSessionId"
+            [(ngModel)]="form.academicSessionId"
+            required>
+            <option [ngValue]="0" disabled>Select academic session</option>
+            <option *ngFor="let session of sessions" [ngValue]="session.id">
+              {{ session.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="classRoomId">Class <span>*</span></label>
+          <select
+            id="classRoomId"
+            name="classRoomId"
+            [(ngModel)]="form.classRoomId"
+            (ngModelChange)="onClassChange()"
+            required>
+            <option [ngValue]="0" disabled>Select class</option>
+            <option *ngFor="let classroom of classes" [ngValue]="classroom.id">
+              {{ classroom.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="sectionId">Section <span>*</span></label>
+          <select
+            id="sectionId"
+            name="sectionId"
+            [(ngModel)]="form.sectionId"
+            required>
+            <option [ngValue]="0" disabled>Select section</option>
+            <option *ngFor="let section of filteredSections" [ngValue]="section.id">
+              {{ section.name }}{{ section.code ? ' (' + section.code + ')' : '' }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="name">Structure Name <span>*</span></label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            [(ngModel)]="form.name"
+            placeholder="e.g. Class 09 Section A"
+            maxlength="200"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="code">Structure Code <span>*</span></label>
+          <input
+            id="code"
+            name="code"
+            type="text"
+            [(ngModel)]="form.code"
+            placeholder="e.g. AS-09-A"
+            maxlength="100"
+            required>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            name="description"
+            [(ngModel)]="form.description"
+            rows="4"
+            maxlength="1000"
+            placeholder="Enter a description"></textarea>
+        </div>
+
+        <div class="form-group status-group">
+          <label>Status</label>
+          <label class="toggle-label">
+            <input
+              type="checkbox"
+              name="active"
+              [(ngModel)]="form.active">
+            <span>{{ form.active ? 'Active' : 'Inactive' }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancel()">
+          Cancel
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving">
+          <mat-icon>{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+          {{ saving ? 'Saving...' : (isEditMode ? 'Update Structure' : 'Create Structure') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

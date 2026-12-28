@@ -1,0 +1,533 @@
+<div class="page-container">
+
+  <!-- =====================================================
+       HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+        <span>Academics</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>Curriculums</span>
+      </div>
+
+      <h1>
+        Curriculums
+      </h1>
+
+      <p>
+        Manage academic curriculums and their subjects.
+      </p>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="addCurriculum()">
+
+      <mat-icon>
+        add
+      </mat-icon>
+
+      Add Curriculum
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       SUCCESS MESSAGE
+       ===================================================== -->
+
+  @if (successMessage) {
+
+  <div class="alert success">
+
+    <mat-icon>
+      check_circle
+    </mat-icon>
+
+    <span>
+        {{ successMessage }}
+      </span>
+
+    <button
+      type="button"
+      (click)="clearMessages()">
+
+      <mat-icon>
+        close
+      </mat-icon>
+
+    </button>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       ERROR MESSAGE
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+
+    <mat-icon>
+      error
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+    <button
+      type="button"
+      (click)="clearMessages()">
+
+      <mat-icon>
+        close
+      </mat-icon>
+
+    </button>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       FILTER CARD
+       ===================================================== -->
+
+  <div class="filter-card">
+
+    <div class="filter-item search-field">
+
+      <label>
+        Search
+      </label>
+
+      <div class="input-with-icon">
+
+        <mat-icon>
+          search
+        </mat-icon>
+
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (ngModelChange)="applyFilters()"
+          placeholder="Search by name, code or description"
+        />
+
+      </div>
+
+    </div>
+
+
+    <div class="filter-item">
+
+      <label>
+        Academic Session
+      </label>
+
+      <select
+        [(ngModel)]="selectedSessionId"
+        (ngModelChange)="applyFilters()">
+
+        <option [ngValue]="null">
+          All Sessions
+        </option>
+
+        @for (
+        session of academicSessions;
+        track session.id
+        ) {
+
+        <option
+          [ngValue]="session.id">
+
+          {{ session.name }}
+
+        </option>
+
+        }
+
+      </select>
+
+    </div>
+
+
+    <div class="filter-item">
+
+      <label>
+        Class
+      </label>
+
+      <select
+        [(ngModel)]="selectedClassRoomId"
+        (ngModelChange)="applyFilters()">
+
+        <option [ngValue]="null">
+          All Classes
+        </option>
+
+        @for (
+        classRoom of classRooms;
+        track classRoom.id
+        ) {
+
+        <option
+          [ngValue]="classRoom.id">
+
+          {{ classRoom.name }}
+          @if (classRoom.code) {
+          ({{ classRoom.code }})
+          }
+
+        </option>
+
+        }
+
+      </select>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="btn-reset"
+      (click)="resetFilters()">
+
+      <mat-icon>
+        refresh
+      </mat-icon>
+
+      Reset
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       TABLE CARD
+       ===================================================== -->
+
+  <div class="table-card">
+
+    <div class="table-header">
+
+      <div>
+
+        <h2>
+          Curriculum List
+        </h2>
+
+        <span class="record-count">
+
+          {{ filteredCurriculums.length }}
+          curriculum(s)
+
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         LOADING
+         =================================================== -->
+
+    @if (loading) {
+
+    <div class="state-container">
+
+      <mat-icon class="loading-icon">
+        sync
+      </mat-icon>
+
+      <p>
+        Loading curriculums...
+      </p>
+
+    </div>
+
+    }
+
+
+    <!-- ===================================================
+         EMPTY
+         =================================================== -->
+
+    @else if (filteredCurriculums.length === 0) {
+
+    <div class="state-container">
+
+      <mat-icon>
+        menu_book
+      </mat-icon>
+
+      <h3>
+        No curriculums found
+      </h3>
+
+      <p>
+        No curriculum matches the selected filters.
+      </p>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="addCurriculum()">
+
+        <mat-icon>
+          add
+        </mat-icon>
+
+        Add Curriculum
+
+      </button>
+
+    </div>
+
+    }
+
+
+    <!-- ===================================================
+         TABLE
+         =================================================== -->
+
+    @else {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>
+            #
+          </th>
+
+          <th>
+            Code
+          </th>
+
+          <th>
+            Curriculum
+          </th>
+
+          <th>
+            Academic Session
+          </th>
+
+          <th>
+            Class
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        curriculum of filteredCurriculums;
+        track curriculum.id;
+        let i = $index
+        ) {
+
+        <tr>
+
+          <td>
+            {{ i + 1 }}
+          </td>
+
+
+          <td>
+
+                  <span class="code-badge">
+                    {{ curriculum.code }}
+                  </span>
+
+          </td>
+
+
+          <td>
+
+            <div class="curriculum-name">
+
+              <strong>
+                {{ curriculum.name }}
+              </strong>
+
+              @if (curriculum.description) {
+
+              <small>
+                {{ curriculum.description }}
+              </small>
+
+              }
+
+            </div>
+
+          </td>
+
+
+          <td>
+
+            {{
+            curriculum.academicSessionName
+            || '-'
+            }}
+
+          </td>
+
+
+          <td>
+
+            <div class="class-info">
+
+              <strong>
+                {{ curriculum.classRoomName || '-' }}
+              </strong>
+
+              @if (curriculum.classRoomCode) {
+
+              <small>
+                {{ curriculum.classRoomCode }}
+              </small>
+
+              }
+
+            </div>
+
+          </td>
+
+
+          <td>
+
+            @if (curriculum.active) {
+
+            <span class="status active">
+                      Active
+                    </span>
+
+            } @else {
+
+            <span class="status inactive">
+                      Inactive
+                    </span>
+
+            }
+
+          </td>
+
+
+          <td>
+
+            <div class="action-buttons">
+
+              <button
+                type="button"
+                class="icon-button view"
+                title="View"
+                (click)="viewCurriculum(curriculum)">
+
+                <mat-icon>
+                  visibility
+                </mat-icon>
+
+              </button>
+
+
+              <button
+                type="button"
+                class="icon-button edit"
+                title="Edit"
+                (click)="editCurriculum(curriculum)">
+
+                <mat-icon>
+                  edit
+                </mat-icon>
+
+              </button>
+
+
+              <button
+                type="button"
+                class="icon-button status-action"
+                [title]="curriculum.active
+                        ? 'Deactivate'
+                        : 'Activate'"
+                (click)="toggleStatus(curriculum)">
+
+                <mat-icon>
+
+                  {{
+                  curriculum.active
+                  ? 'toggle_on'
+                  : 'toggle_off'
+                  }}
+
+                </mat-icon>
+
+              </button>
+
+
+              <button
+                type="button"
+                class="icon-button delete"
+                title="Delete"
+                (click)="deleteCurriculum(curriculum)">
+
+                <mat-icon>
+                  delete
+                </mat-icon>
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    }
+
+  </div>
+
+</div>

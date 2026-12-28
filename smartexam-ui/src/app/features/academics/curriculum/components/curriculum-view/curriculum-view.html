@@ -1,0 +1,553 @@
+<div class="page-container">
+
+  <!-- =====================================================
+       HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Academics</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>Curriculums</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>View</span>
+
+      </div>
+
+      <h1>
+        {{ curriculum?.name || 'Curriculum Details' }}
+      </h1>
+
+      <p>
+        View curriculum information and assigned subjects.
+      </p>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="goBack()">
+
+        <mat-icon>
+          arrow_back
+        </mat-icon>
+
+        Back
+
+      </button>
+
+
+      @if (curriculum) {
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="editCurriculum()">
+
+        <mat-icon>
+          edit
+        </mat-icon>
+
+        Edit
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+
+    <mat-icon>
+      error
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-card">
+
+    <mat-icon class="loading-icon">
+      sync
+    </mat-icon>
+
+    <p>
+      Loading curriculum...
+    </p>
+
+  </div>
+
+  }
+
+
+  @else if (curriculum) {
+
+  <!-- ===================================================
+       BASIC INFORMATION
+       =================================================== -->
+
+  <div class="details-card">
+
+    <div class="card-title">
+
+      <div class="title-icon">
+
+        <mat-icon>
+          menu_book
+        </mat-icon>
+
+      </div>
+
+      <div>
+
+        <h2>
+          Curriculum Information
+        </h2>
+
+        <p>
+          Basic curriculum details
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+
+          <span class="label">
+            Curriculum Name
+          </span>
+
+        <strong>
+          {{ curriculum.name }}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Curriculum Code
+          </span>
+
+        <span class="code-badge">
+            {{ curriculum.code }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Academic Session
+          </span>
+
+        <strong>
+          {{ curriculum.academicSessionName || '-' }}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Class
+          </span>
+
+        <strong>
+          {{ curriculum.classRoomName || '-' }}
+        </strong>
+
+        @if (curriculum.classRoomCode) {
+
+        <small>
+          {{ curriculum.classRoomCode }}
+        </small>
+
+        }
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Organization
+          </span>
+
+        <strong>
+          {{ curriculum.organizationName || '-' }}
+        </strong>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Status
+          </span>
+
+        @if (curriculum.active) {
+
+        <span class="status active">
+              Active
+            </span>
+
+        } @else {
+
+        <span class="status inactive">
+              Inactive
+            </span>
+
+        }
+
+      </div>
+
+
+      <div class="detail-item full-width">
+
+          <span class="label">
+            Description
+          </span>
+
+        <p class="description">
+
+          {{ curriculum.description || 'No description available.' }}
+
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       SUBJECTS
+       =================================================== -->
+
+  <div class="subjects-card">
+
+    <div class="subjects-header">
+
+      <div>
+
+        <h2>
+          Curriculum Subjects
+        </h2>
+
+        <p>
+          Subjects included in this curriculum.
+        </p>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="addSubject()">
+
+        <mat-icon>
+          add
+        </mat-icon>
+
+        Add Subject
+
+      </button>
+
+    </div>
+
+
+    @if (subjectsErrorMessage) {
+
+    <div class="alert error">
+
+      <mat-icon>
+        error
+      </mat-icon>
+
+      <span>
+            {{ subjectsErrorMessage }}
+          </span>
+
+    </div>
+
+    }
+
+
+    @if (subjectsLoading) {
+
+    <div class="loading-small">
+
+      <mat-icon class="loading-icon">
+        sync
+      </mat-icon>
+
+      Loading subjects...
+
+    </div>
+
+    }
+
+
+    @else if (subjects.length === 0) {
+
+    <div class="empty-subjects">
+
+      <mat-icon>
+        library_books
+      </mat-icon>
+
+      <h3>
+        No Subjects Added
+      </h3>
+
+      <p>
+        Add subjects to this curriculum.
+      </p>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="addSubject()">
+
+        <mat-icon>
+          add
+        </mat-icon>
+
+        Add Subject
+
+      </button>
+
+    </div>
+
+    }
+
+
+    @else {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>
+            #
+          </th>
+
+          <th>
+            Subject
+          </th>
+
+          <th>
+            Code
+          </th>
+
+          <th>
+            Sequence
+          </th>
+
+          <th>
+            Theory
+          </th>
+
+          <th>
+            Practical
+          </th>
+
+          <th>
+            Passing
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th>
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        subject of subjects;
+        track subject.id;
+        let i = $index
+        ) {
+
+        <tr>
+
+          <td>
+            {{ i + 1 }}
+          </td>
+
+
+          <td>
+
+            <strong>
+              {{ subject.subjectName || '-' }}
+            </strong>
+
+          </td>
+
+
+          <td>
+
+                    <span class="code-badge">
+                      {{ subject.subjectCode || '-' }}
+                    </span>
+
+          </td>
+
+
+          <td>
+            {{ subject.sequenceNo }}
+          </td>
+
+
+          <td>
+            {{ subject.theoryMarks ?? '-' }}
+          </td>
+
+
+          <td>
+            {{ subject.practicalMarks ?? '-' }}
+          </td>
+
+
+          <td>
+            {{ subject.passingMarks ?? '-' }}
+          </td>
+
+
+          <td>
+
+            @if (subject.active) {
+
+            <span class="status active">
+                        Active
+                      </span>
+
+            } @else {
+
+            <span class="status inactive">
+                        Inactive
+                      </span>
+
+            }
+
+          </td>
+
+
+          <td>
+
+            <div class="action-buttons">
+
+              <button
+                type="button"
+                class="icon-button status-action"
+                [title]="subject.active
+                          ? 'Deactivate'
+                          : 'Activate'"
+                (click)="toggleSubjectStatus(subject)">
+
+                <mat-icon>
+
+                  {{
+                  subject.active
+                  ? 'toggle_on'
+                  : 'toggle_off'
+                  }}
+
+                </mat-icon>
+
+              </button>
+
+
+              <button
+                type="button"
+                class="icon-button delete"
+                title="Delete"
+                (click)="deleteSubject(subject)">
+
+                <mat-icon>
+                  delete
+                </mat-icon>
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    }
+
+  </div>
+
+  }
+
+</div>

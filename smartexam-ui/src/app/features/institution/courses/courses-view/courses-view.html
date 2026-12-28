@@ -1,0 +1,133 @@
+<div class="page-container">
+
+  <div class="breadcrumb">
+    <span>Institution</span>
+    <span>/</span>
+    <span>Courses</span>
+    <span>/</span>
+    <strong>View Course</strong>
+  </div>
+
+  <div class="page-header">
+
+    <div>
+      <h1>Course Details</h1>
+      <p>View academic course information</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="goBack()">
+
+      ← Back
+
+    </button>
+
+  </div>
+
+  <div
+    class="loading-card"
+    *ngIf="loading">
+
+    Loading course details...
+
+  </div>
+
+  <div
+    class="error-card"
+    *ngIf="!loading && errorMessage">
+
+    {{ errorMessage }}
+
+  </div>
+
+  <div
+    class="details-card"
+    *ngIf="!loading && course">
+
+    <div class="details-header">
+
+      <div class="course-heading">
+
+        <div class="course-avatar">
+          {{ course.name.charAt(0).toUpperCase() }}
+        </div>
+
+        <div>
+          <h2>{{ course.name }}</h2>
+          <p>{{ course.code }}</p>
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="editCourse()">
+
+        Edit Course
+
+      </button>
+
+    </div>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <label>Course Name</label>
+        <span>{{ course.name }}</span>
+      </div>
+
+      <div class="detail-item">
+        <label>Course Code</label>
+        <span>{{ course.code }}</span>
+      </div>
+
+      <div class="detail-item">
+        <label>Department ID</label>
+        <span>{{ course.departmentId }}</span>
+      </div>
+
+      <div class="detail-item">
+        <label>Program ID</label>
+        <span>{{ course.programId }}</span>
+      </div>
+
+      <div class="detail-item">
+        <label>Credits</label>
+        <span>{{ course.credits }}</span>
+      </div>
+
+      <div class="detail-item">
+        <label>Course Type</label>
+        <span>
+          {{ getCourseTypeLabel(course.courseType) }}
+        </span>
+      </div>
+
+      <div class="detail-item">
+        <label>Status</label>
+
+        <span
+          class="status-badge"
+          [class.active]="course.active"
+          [class.inactive]="!course.active">
+
+          {{ course.active ? 'Active' : 'Inactive' }}
+
+        </span>
+      </div>
+
+      <div class="detail-item full-width">
+        <label>Description</label>
+        <span>
+          {{ course.description || 'No description available' }}
+        </span>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

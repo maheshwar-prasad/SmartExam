@@ -1,0 +1,691 @@
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <span>Staff</span>
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        <span>Documents</span>
+
+      </div>
+
+      <h1>
+        Staff Documents
+      </h1>
+
+      <p>
+        Manage and verify staff documents.
+      </p>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="goToCreate()">
+
+      <mat-icon>
+        add
+      </mat-icon>
+
+      Add Document
+
+    </button>
+
+  </div>
+
+
+  <!-- Filters -->
+  <div class="filter-card">
+
+    <!-- Search -->
+    <div class="filter-group search-group">
+
+      <label for="search">
+        Search
+      </label>
+
+      <div class="search-wrapper">
+
+        <mat-icon>
+          search
+        </mat-icon>
+
+        <input
+          id="search"
+          type="text"
+          [(ngModel)]="searchText"
+          (input)="onSearch()"
+          placeholder="Teacher, employee code, document..."
+        />
+
+      </div>
+
+    </div>
+
+
+    <!-- Verification Status -->
+    <div class="filter-group">
+
+      <label for="verificationStatus">
+        Verification
+      </label>
+
+      <select
+        id="verificationStatus"
+        [(ngModel)]="statusFilter"
+        (change)="onStatusChange()">
+
+        <option value="ALL">
+          All
+        </option>
+
+        <option value="PENDING">
+          Pending
+        </option>
+
+        <option value="VERIFIED">
+          Verified
+        </option>
+
+        <option value="REJECTED">
+          Rejected
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- Active -->
+    <div class="filter-group">
+
+      <label for="activeStatus">
+        Status
+      </label>
+
+      <select
+        id="activeStatus"
+        [(ngModel)]="activeFilter"
+        (change)="onActiveChange()">
+
+        <option value="ALL">
+          All
+        </option>
+
+        <option value="ACTIVE">
+          Active
+        </option>
+
+        <option value="INACTIVE">
+          Inactive
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- Clear -->
+    <button
+      type="button"
+      class="clear-button"
+      (click)="clearFilters()">
+
+      <mat-icon>
+        filter_alt_off
+      </mat-icon>
+
+      Clear
+
+    </button>
+
+  </div>
+
+
+  <!-- Error -->
+  @if (errorMessage) {
+
+  <div class="error-message">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    <span>
+        {{ errorMessage }}
+      </span>
+
+  </div>
+
+  }
+
+
+  <!-- Loading -->
+  @if (loading) {
+
+  <div class="loading-state">
+
+    <mat-icon>
+      hourglass_empty
+    </mat-icon>
+
+    <p>
+      Loading staff documents...
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- Empty -->
+  @else if (filteredDocuments.length === 0) {
+
+  <div class="empty-state">
+
+    <mat-icon>
+      folder_off
+    </mat-icon>
+
+    <h3>
+      No staff documents found
+    </h3>
+
+    <p>
+      Try changing your search or filters.
+    </p>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="goToCreate()">
+
+      <mat-icon>
+        add
+      </mat-icon>
+
+      Add Document
+
+    </button>
+
+  </div>
+
+  }
+
+
+  <!-- Table -->
+  @else {
+
+  <div class="table-card">
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>
+            #
+          </th>
+
+          <th>
+            Teacher
+          </th>
+
+          <th>
+            Document
+          </th>
+
+          <th>
+            Document Number
+          </th>
+
+          <th>
+            Issue Date
+          </th>
+
+          <th>
+            Verification
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        document of filteredDocuments;
+        track document.id;
+        let i = $index
+        ) {
+
+        <tr>
+
+          <!-- Number -->
+          <td>
+            {{
+            page * pageSize + i + 1
+            }}
+          </td>
+
+
+          <!-- Teacher -->
+          <td>
+
+            <div class="teacher-cell">
+
+              <div class="teacher-avatar">
+
+                <mat-icon>
+                  person
+                </mat-icon>
+
+              </div>
+
+              <div>
+
+                <strong>
+                  {{
+                  document.teacherName ||
+                  'Unknown Teacher'
+                  }}
+                </strong>
+
+                <span>
+                        {{
+                          document.teacherEmployeeCode ||
+                          '—'
+                        }}
+                      </span>
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- Document -->
+          <td>
+
+            <div class="document-cell">
+
+              <div class="document-icon">
+
+                <mat-icon>
+                  description
+                </mat-icon>
+
+              </div>
+
+              <div>
+
+                <strong>
+                  {{ document.documentName }}
+                </strong>
+
+                <span>
+                        {{
+                          document.documentTypeName ||
+                          '—'
+                        }}
+
+                        @if (
+                          document.documentTypeCode
+                        ) {
+                          ({{ document.documentTypeCode }})
+                        }
+                      </span>
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- Number -->
+          <td>
+
+                  <span class="document-number">
+
+                    {{
+                      document.documentNumber ||
+                      '—'
+                    }}
+
+                  </span>
+
+          </td>
+
+
+          <!-- Issue date -->
+          <td>
+
+            {{
+            document.issueDate
+            ? (document.issueDate | date:'dd MMM yyyy')
+            : '—'
+            }}
+
+          </td>
+
+
+          <!-- Verification -->
+          <td>
+
+            @if (
+            document.verificationStatus ===
+            'VERIFIED'
+            ) {
+
+            <span
+              class="verification-badge verified">
+
+                      <mat-icon>
+                        verified
+                      </mat-icon>
+
+                      Verified
+
+                    </span>
+
+            }
+
+            @else if (
+            document.verificationStatus ===
+            'REJECTED'
+            ) {
+
+            <span
+              class="verification-badge rejected">
+
+                      <mat-icon>
+                        cancel
+                      </mat-icon>
+
+                      Rejected
+
+                    </span>
+
+            }
+
+            @else {
+
+            <span
+              class="verification-badge pending">
+
+                      <mat-icon>
+                        schedule
+                      </mat-icon>
+
+                      Pending
+
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- Active -->
+          <td>
+
+            @if (document.active) {
+
+            <span class="status-badge active">
+                      Active
+                    </span>
+
+            } @else {
+
+            <span class="status-badge inactive">
+                      Inactive
+                    </span>
+
+            }
+
+          </td>
+
+
+          <!-- Actions -->
+          <td class="actions-column">
+
+            <div class="actions">
+
+              <!-- View -->
+              <button
+                type="button"
+                class="icon-button view"
+                title="View"
+                (click)="
+                        viewDocument(
+                          document.id
+                        )
+                      ">
+
+                <mat-icon>
+                  visibility
+                </mat-icon>
+
+              </button>
+
+
+              <!-- Edit -->
+              <button
+                type="button"
+                class="icon-button edit"
+                title="Edit"
+                (click)="
+                        editDocument(
+                          document.id
+                        )
+                      ">
+
+                <mat-icon>
+                  edit
+                </mat-icon>
+
+              </button>
+
+
+              <!-- Verify -->
+              @if (
+              document.verificationStatus !==
+              'VERIFIED'
+              ) {
+
+              <button
+                type="button"
+                class="icon-button verify"
+                title="Verify"
+                [disabled]="!document.active"
+                (click)="
+                          verifyDocument(
+                            document
+                          )
+                        ">
+
+                <mat-icon>
+                  verified
+                </mat-icon>
+
+              </button>
+
+              }
+
+
+              <!-- Reject -->
+              @if (
+              document.verificationStatus !==
+              'REJECTED'
+              ) {
+
+              <button
+                type="button"
+                class="icon-button reject"
+                title="Reject"
+                [disabled]="!document.active"
+                (click)="
+                          rejectDocument(
+                            document
+                          )
+                        ">
+
+                <mat-icon>
+                  cancel
+                </mat-icon>
+
+              </button>
+
+              }
+
+
+              <!-- Activate / Deactivate -->
+              @if (document.active) {
+
+              <button
+                type="button"
+                class="icon-button deactivate"
+                title="Deactivate"
+                (click)="
+                          deactivateDocument(
+                            document
+                          )
+                        ">
+
+                <mat-icon>
+                  toggle_on
+                </mat-icon>
+
+              </button>
+
+              } @else {
+
+              <button
+                type="button"
+                class="icon-button activate"
+                title="Activate"
+                (click)="
+                          activateDocument(
+                            document
+                          )
+                        ">
+
+                <mat-icon>
+                  toggle_off
+                </mat-icon>
+
+              </button>
+
+              }
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- Pagination -->
+    <div class="pagination">
+
+      <div class="pagination-info">
+
+        Showing
+
+        <strong>
+          {{ displayedStartIndex }}
+        </strong>
+
+        -
+
+        <strong>
+          {{ displayedEndIndex }}
+        </strong>
+
+        of
+
+        <strong>
+          {{ totalElements }}
+        </strong>
+
+      </div>
+
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="!canGoPrevious"
+          (click)="previousPage()">
+
+          <mat-icon>
+            chevron_left
+          </mat-icon>
+
+        </button>
+
+
+        <span class="page-number">
+
+            Page
+            {{ page + 1 }}
+            of
+            {{ totalPages }}
+
+          </span>
+
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="!canGoNext"
+          (click)="nextPage()">
+
+          <mat-icon>
+            chevron_right
+          </mat-icon>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

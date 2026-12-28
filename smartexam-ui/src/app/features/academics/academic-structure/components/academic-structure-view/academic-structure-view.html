@@ -1,0 +1,115 @@
+<div class="page-container">
+  <div class="breadcrumb">
+    <span (click)="backToList()">Academics</span>
+    <mat-icon>chevron_right</mat-icon>
+    <span (click)="backToList()">Academic Structure</span>
+    <mat-icon>chevron_right</mat-icon>
+    <strong>View Details</strong>
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h1>Academic Structure Details</h1>
+      <p>View the academic session, class, section and structure information.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-secondary" (click)="backToList()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to List
+      </button>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="edit()"
+        [disabled]="!structure">
+        <mat-icon>edit</mat-icon>
+        Edit Structure
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">Loading academic structure...</div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    <mat-icon>error_outline</mat-icon>
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="!loading && structure">
+    <div class="summary-card">
+      <div class="summary-icon">
+        <mat-icon>account_tree</mat-icon>
+      </div>
+
+      <div class="summary-info">
+        <h2>{{ structure.name }}</h2>
+        <p>{{ structure.code }}</p>
+      </div>
+
+      <span class="status-badge" [class.inactive]="!structure.active">
+        {{ structure.active ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+
+    <div class="details-card">
+      <div class="card-heading">
+        <mat-icon>info_outline</mat-icon>
+        <h2>General Information</h2>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <span>Structure ID</span>
+          <strong>{{ structure.id }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Structure Name</span>
+          <strong>{{ structure.name }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Structure Code</span>
+          <strong>{{ structure.code }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Academic Session</span>
+          <strong>{{ structure.academicSessionName || ('ID: ' + structure.academicSessionId) }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Class</span>
+          <strong>{{ structure.classRoomName || ('ID: ' + structure.classRoomId) }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Section</span>
+          <strong>{{ structure.sectionName || ('ID: ' + structure.sectionId) }}</strong>
+        </div>
+
+        <div class="detail-item full-width">
+          <span>Description</span>
+          <strong>{{ structure.description || 'No description provided' }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Status</span>
+          <strong>{{ structure.active ? 'Active' : 'Inactive' }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Created At</span>
+          <strong>{{ structure.createdAt ? (structure.createdAt | date:'medium') : '—' }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Updated At</span>
+          <strong>{{ structure.updatedAt ? (structure.updatedAt | date:'medium') : '—' }}</strong>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

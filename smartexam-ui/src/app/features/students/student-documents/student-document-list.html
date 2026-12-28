@@ -1,0 +1,323 @@
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+      <h1>Student Documents</h1>
+
+      <p>
+        Manage student documents, certificates and records
+      </p>
+    </div>
+
+  </div>
+
+
+  <!-- Search Card -->
+  <div class="search-card">
+
+    <div class="search-wrapper">
+
+      <span class="search-icon">⌕</span>
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        (input)="onSearch()"
+        placeholder="Search by student name, code, admission no. or roll no."
+      />
+
+      @if (searchText) {
+
+      <button
+        type="button"
+        class="clear-button"
+        (click)="clearSearch()">
+
+        ×
+
+      </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- Error -->
+  @if (errorMessage) {
+
+  <div class="error-message">
+
+    {{ errorMessage }}
+
+    <button
+      type="button"
+      (click)="loadStudents()">
+
+      Retry
+
+    </button>
+
+  </div>
+
+  }
+
+
+  <!-- Loading -->
+  @if (loading) {
+
+  <div class="loading-state">
+
+    <div class="spinner"></div>
+
+    <span>Loading students...</span>
+
+  </div>
+
+  }
+
+
+  <!-- Content -->
+  @if (!loading) {
+
+  <div class="content-card">
+
+    <div class="table-header">
+
+      <div>
+        <h2>Students</h2>
+
+        <span>
+            {{ totalElements }} students
+          </span>
+      </div>
+
+    </div>
+
+
+    @if (filteredStudents.length > 0) {
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>Student</th>
+
+          <th>Student Code</th>
+
+          <th>Admission No.</th>
+
+          <th>Class / Section</th>
+
+          <th>Status</th>
+
+          <th class="actions-column">
+            Actions
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        @for (
+        student of filteredStudents;
+        track student.id
+        ) {
+
+        <tr>
+
+          <!-- Student -->
+          <td>
+
+            <div class="student-cell">
+
+              <div class="avatar">
+
+                {{ student.firstName?.charAt(0) }}
+                {{ student.lastName?.charAt(0) }}
+
+              </div>
+
+              <div>
+
+                <div class="student-name">
+
+                  {{ getStudentName(student) }}
+
+                </div>
+
+                <div class="student-mobile">
+
+                  {{ student.mobile || '-' }}
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- Code -->
+          <td>
+
+                    <span class="code">
+
+                      {{ student.studentCode || '-' }}
+
+                    </span>
+
+          </td>
+
+
+          <!-- Admission -->
+          <td>
+
+            {{ student.admissionNo || '-' }}
+
+          </td>
+
+
+          <!-- Class -->
+          <td>
+
+            {{ getClassName(student) }}
+
+          </td>
+
+
+          <!-- Status -->
+          <td>
+
+            @if (student.active) {
+
+            <span class="status active">
+                        Active
+                      </span>
+
+            } @else {
+
+            <span class="status inactive">
+                        Inactive
+                      </span>
+
+            }
+
+          </td>
+
+
+          <!-- Actions -->
+          <td>
+
+            <div class="actions">
+
+              <button
+                type="button"
+                class="action-button view"
+                title="View Documents"
+                (click)="viewDocuments(student)">
+
+                View
+
+              </button>
+
+
+              <button
+                type="button"
+                class="action-button upload"
+                title="Upload Document"
+                (click)="uploadDocument(student)">
+
+                Upload
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    } @else {
+
+    <div class="empty-state">
+
+      <div class="empty-icon">
+        📄
+      </div>
+
+      <h3>No students found</h3>
+
+      <p>
+        Try changing your search criteria.
+      </p>
+
+    </div>
+
+    }
+
+
+    <!-- Pagination -->
+    @if (totalPages > 1) {
+
+    <div class="pagination">
+
+          <span class="pagination-info">
+
+            Page {{ page + 1 }}
+            of {{ totalPages }}
+
+          </span>
+
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          [disabled]="page === 0"
+          (click)="previousPage()">
+
+          Previous
+
+        </button>
+
+
+        <button
+          type="button"
+          [disabled]="page >= totalPages - 1"
+          (click)="nextPage()">
+
+          Next
+
+        </button>
+
+      </div>
+
+    </div>
+
+    }
+
+  </div>
+
+  }
+
+</div>

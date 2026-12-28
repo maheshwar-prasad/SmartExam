@@ -1,0 +1,680 @@
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="page-header">
+
+    <div>
+      <div class="breadcrumb">
+        <span>Staff</span>
+        <span>/</span>
+        <span>Staff Directory</span>
+        <span>/</span>
+        <span>{{ pageTitle }}</span>
+      </div>
+
+      <h1>
+        {{ pageTitle }}
+      </h1>
+
+      <p>
+        {{
+        isEditMode
+        ? 'Update staff member information.'
+        : 'Add a new staff member to your institution.'
+        }}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="cancel()"
+    >
+      ← Back
+    </button>
+
+  </div>
+
+
+  <!-- Loading -->
+  <div
+    *ngIf="loading"
+    class="loading-state"
+  >
+    Loading staff details...
+  </div>
+
+
+  <!-- Error -->
+  <div
+    *ngIf="errorMessage"
+    class="error-message"
+  >
+    {{ errorMessage }}
+  </div>
+
+
+  <!-- Form -->
+  <form
+    *ngIf="!loading"
+    [formGroup]="staffForm"
+    (ngSubmit)="onSubmit()"
+    class="staff-form"
+  >
+
+    <!-- Basic Information -->
+    <div class="form-card">
+
+      <div class="section-header">
+        <h2>Basic Information</h2>
+        <p>Enter the staff member's basic details.</p>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Staff Code -->
+        <div class="form-field">
+
+          <label for="staffCode">
+            Staff Code <span>*</span>
+          </label>
+
+          <input
+            id="staffCode"
+            type="text"
+            formControlName="staffCode"
+            placeholder="STF-001"
+          />
+
+          <small
+            *ngIf="isInvalid('staffCode')"
+            class="field-error"
+          >
+            Staff code is required.
+          </small>
+
+        </div>
+
+
+        <!-- Employee Code -->
+        <div class="form-field">
+
+          <label for="employeeCode">
+            Employee Code
+          </label>
+
+          <input
+            id="employeeCode"
+            type="text"
+            formControlName="employeeCode"
+            placeholder="EMP-001"
+          />
+
+        </div>
+
+
+        <!-- First Name -->
+        <div class="form-field">
+
+          <label for="firstName">
+            First Name <span>*</span>
+          </label>
+
+          <input
+            id="firstName"
+            type="text"
+            formControlName="firstName"
+            placeholder="Enter first name"
+          />
+
+          <small
+            *ngIf="isInvalid('firstName')"
+            class="field-error"
+          >
+            First name is required.
+          </small>
+
+        </div>
+
+
+        <!-- Middle Name -->
+        <div class="form-field">
+
+          <label for="middleName">
+            Middle Name
+          </label>
+
+          <input
+            id="middleName"
+            type="text"
+            formControlName="middleName"
+            placeholder="Enter middle name"
+          />
+
+        </div>
+
+
+        <!-- Last Name -->
+        <div class="form-field">
+
+          <label for="lastName">
+            Last Name <span>*</span>
+          </label>
+
+          <input
+            id="lastName"
+            type="text"
+            formControlName="lastName"
+            placeholder="Enter last name"
+          />
+
+          <small
+            *ngIf="isInvalid('lastName')"
+            class="field-error"
+          >
+            Last name is required.
+          </small>
+
+        </div>
+
+
+        <!-- Gender -->
+        <div class="form-field">
+
+          <label for="gender">
+            Gender
+          </label>
+
+          <select
+            id="gender"
+            formControlName="gender"
+          >
+            <option value="">
+              Select gender
+            </option>
+
+            <option
+              *ngFor="let gender of genders"
+              [value]="gender"
+            >
+              {{ gender }}
+            </option>
+          </select>
+
+        </div>
+
+
+        <!-- Date of Birth -->
+        <div class="form-field">
+
+          <label for="dateOfBirth">
+            Date of Birth
+          </label>
+
+          <input
+            id="dateOfBirth"
+            type="date"
+            formControlName="dateOfBirth"
+          />
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Contact Information -->
+    <div class="form-card">
+
+      <div class="section-header">
+        <h2>Contact Information</h2>
+        <p>Enter contact and profile information.</p>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Email -->
+        <div class="form-field">
+
+          <label for="email">
+            Email
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="staff@example.com"
+          />
+
+          <small
+            *ngIf="isInvalid('email')"
+            class="field-error"
+          >
+            Please enter a valid email address.
+          </small>
+
+        </div>
+
+
+        <!-- Phone -->
+        <div class="form-field">
+
+          <label for="phone">
+            Phone
+          </label>
+
+          <input
+            id="phone"
+            type="tel"
+            formControlName="phone"
+            placeholder="9876543210"
+          />
+
+        </div>
+
+
+        <!-- Alternate Phone -->
+        <div class="form-field">
+
+          <label for="alternatePhone">
+            Alternate Phone
+          </label>
+
+          <input
+            id="alternatePhone"
+            type="tel"
+            formControlName="alternatePhone"
+            placeholder="Alternate phone number"
+          />
+
+        </div>
+
+
+        <!-- Profile Photo URL -->
+        <div class="form-field">
+
+          <label for="profilePhoto">
+            Profile Photo
+          </label>
+
+          <input
+            id="profilePhoto"
+            type="file"
+            accept="image/jpeg,image/png,image/jpg,image/webp"
+            (change)="onPhotoSelected($event)"
+          />
+
+          <small>
+            JPG, JPEG, PNG or WEBP. Maximum 2 MB.
+          </small>
+
+          <div
+            *ngIf="photoError"
+            class="field-error"
+          >
+            {{ photoError }}
+          </div>
+
+        </div>
+        <div
+          class="photo-preview"
+          *ngIf="photoPreviewUrl"
+        >
+
+          <img
+            [src]="photoPreviewUrl"
+            alt="Staff photo preview"
+          />
+
+          <button
+            type="button"
+            class="remove-photo-button"
+            (click)="removePhoto()"
+          >
+            Remove
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Employment Information -->
+    <div class="form-card">
+
+      <div class="section-header">
+        <h2>Employment Information</h2>
+        <p>Enter staff role and employment details.</p>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Designation -->
+        <div class="form-field">
+
+          <label for="designation">
+            Designation
+          </label>
+
+          <input
+            id="designation"
+            type="text"
+            formControlName="designation"
+            placeholder="Mathematics Teacher"
+          />
+
+        </div>
+
+
+        <!-- Department -->
+        <div class="form-field">
+
+          <label for="departmentId">
+            Department ID
+          </label>
+
+          <input
+            id="departmentId"
+            type="number"
+            formControlName="departmentId"
+            placeholder="1"
+          />
+
+        </div>
+
+
+        <!-- Staff Type -->
+        <div class="form-field">
+
+          <label for="staffType">
+            Staff Type <span>*</span>
+          </label>
+
+          <select
+            id="staffType"
+            formControlName="staffType"
+          >
+
+            <option
+              *ngFor="let type of staffTypes"
+              [value]="type"
+            >
+              {{ type.replace('_', ' ') }}
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- Employment Type -->
+        <div class="form-field">
+
+          <label for="employmentType">
+            Employment Type <span>*</span>
+          </label>
+
+          <select
+            id="employmentType"
+            formControlName="employmentType"
+          >
+
+            <option
+              *ngFor="let type of employmentTypes"
+              [value]="type"
+            >
+              {{ type.replace('_', ' ') }}
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- Joining Date -->
+        <div class="form-field">
+
+          <label for="joiningDate">
+            Joining Date
+          </label>
+
+          <input
+            id="joiningDate"
+            type="date"
+            formControlName="joiningDate"
+          />
+
+        </div>
+
+
+        <!-- Experience -->
+        <div class="form-field">
+
+          <label for="experienceYears">
+            Experience in Years
+          </label>
+
+          <input
+            id="experienceYears"
+            type="number"
+            min="0"
+            formControlName="experienceYears"
+            placeholder="5"
+          />
+
+        </div>
+
+
+        <!-- Qualification -->
+        <div class="form-field full-width">
+
+          <label for="qualification">
+            Qualification
+          </label>
+
+          <textarea
+            id="qualification"
+            rows="3"
+            formControlName="qualification"
+            placeholder="M.Sc Mathematics, B.Ed"
+          ></textarea>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Address Information -->
+    <div class="form-card">
+
+      <div class="section-header">
+        <h2>Address Information</h2>
+        <p>Enter residential address details.</p>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Address -->
+        <div class="form-field full-width">
+
+          <label for="address">
+            Address
+          </label>
+
+          <textarea
+            id="address"
+            rows="3"
+            formControlName="address"
+            placeholder="Enter complete address"
+          ></textarea>
+
+        </div>
+
+
+        <!-- City -->
+        <div class="form-field">
+
+          <label for="city">
+            City
+          </label>
+
+          <input
+            id="city"
+            type="text"
+            formControlName="city"
+            placeholder="Noida"
+          />
+
+        </div>
+
+
+        <!-- State -->
+        <div class="form-field">
+
+          <label for="state">
+            State
+          </label>
+
+          <input
+            id="state"
+            type="text"
+            formControlName="state"
+            placeholder="Uttar Pradesh"
+          />
+
+        </div>
+
+
+        <!-- Country -->
+        <div class="form-field">
+
+          <label for="country">
+            Country
+          </label>
+
+          <input
+            id="country"
+            type="text"
+            formControlName="country"
+            placeholder="India"
+          />
+
+        </div>
+
+
+        <!-- Postal Code -->
+        <div class="form-field">
+
+          <label for="postalCode">
+            Postal Code
+          </label>
+
+          <input
+            id="postalCode"
+            type="text"
+            formControlName="postalCode"
+            placeholder="201301"
+          />
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Emergency Contact -->
+    <div class="form-card">
+
+      <div class="section-header">
+        <h2>Emergency Contact</h2>
+        <p>Enter emergency contact details.</p>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Name -->
+        <div class="form-field">
+
+          <label for="emergencyContactName">
+            Contact Name
+          </label>
+
+          <input
+            id="emergencyContactName"
+            type="text"
+            formControlName="emergencyContactName"
+            placeholder="Suresh Sharma"
+          />
+
+        </div>
+
+
+        <!-- Phone -->
+        <div class="form-field">
+
+          <label for="emergencyContactPhone">
+            Contact Phone
+          </label>
+
+          <input
+            id="emergencyContactPhone"
+            type="tel"
+            formControlName="emergencyContactPhone"
+            placeholder="9876501234"
+          />
+
+        </div>
+
+
+        <!-- Relation -->
+        <div class="form-field">
+
+          <label for="emergencyContactRelation">
+            Relation
+          </label>
+
+          <input
+            id="emergencyContactRelation"
+            type="text"
+            formControlName="emergencyContactRelation"
+            placeholder="Father"
+          />
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="cancel()"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="onSubmit"
+        class="primary-button"
+        [disabled]="saving"
+      >
+        {{ submitButtonText }}
+      </button>
+
+    </div>
+
+  </form>
+
+</div>

@@ -1,0 +1,224 @@
+<div class="page-container">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Student Attendance</h1>
+      <p>Manage and track daily student attendance.</p>
+    </div>
+
+    <button class="primary-btn"
+            type="button"
+            (click)="addAttendance()">
+      <mat-icon>add</mat-icon>
+      Mark Attendance
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <!-- Attendance Filters -->
+  <section class="filter-card">
+
+    <!-- Search Student -->
+    <div class="search-field">
+      <mat-icon>search</mat-icon>
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Search students..."
+        aria-label="Search students"
+        (input)="search()">
+    </div>
+
+    <!-- Attendance Status -->
+    <select
+      class="filter-select"
+      [(ngModel)]="statusFilter"
+      aria-label="Filter by attendance status"
+      (change)="search()">
+
+      <option value="">All Status</option>
+
+      <option
+        *ngFor="let status of statuses"
+        [value]="status">
+        {{ status.replace('_', ' ') }}
+      </option>
+    </select>
+
+    <!-- Refresh -->
+    <button
+      class="secondary-btn refresh-btn"
+      type="button"
+      [disabled]="loading"
+      (click)="loadAttendance()">
+
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+
+  </section>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage"
+       class="error-message"
+       role="alert">
+    <mat-icon>error_outline</mat-icon>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Attendance Table -->
+  <section class="table-card">
+
+    <div class="table-heading">
+      <h2>Attendance Records</h2>
+      <span>{{ totalElements }} records</span>
+    </div>
+
+    <div class="table-wrapper">
+
+      <table>
+        <thead>
+        <tr>
+          <th>Student</th>
+          <th>Student ID</th>
+          <th>Attendance Date</th>
+          <th>Status</th>
+          <th>Remarks</th>
+          <th class="actions-column">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <!-- Loading -->
+        <tr *ngIf="loading">
+          <td colspan="6" class="state-cell">
+            <mat-icon class="spin-icon">refresh</mat-icon>
+            Loading attendance...
+          </td>
+        </tr>
+
+        <!-- Records -->
+        <tr *ngFor="let record of records">
+          <td>
+            <div class="student-cell">
+              <div class="student-avatar">
+                {{ (record.studentName || 'S').charAt(0).toUpperCase() }}
+              </div>
+
+              <div class="student-info">
+                <strong>
+                  {{ record.studentName || 'Student' }}
+                </strong>
+                <span>
+                    {{ record.studentEnrollmentId ? 'Enrollment #' + record.studentEnrollmentId : 'Student attendance' }}
+                  </span>
+              </div>
+            </div>
+          </td>
+
+          <td>{{ record.studentId ?? '—' }}</td>
+
+          <td>
+            {{ record.attendanceDate | date:'dd MMM yyyy' }}
+          </td>
+
+          <td>
+              <span class="status-badge"
+                    [ngClass]="getStatusClass(record.status)">
+                <span class="status-dot"></span>
+                {{ record.status.replace('_', ' ') }}
+              </span>
+          </td>
+
+          <td class="remarks-cell">
+            {{ record.remarks || '—' }}
+          </td>
+
+          <td>
+            <div class="action-buttons">
+              <button type="button"
+                      class="icon-btn view-btn"
+                      title="View attendance"
+                      aria-label="View attendance"
+                      (click)="viewAttendance(record)">
+                <mat-icon>visibility</mat-icon>
+              </button>
+
+              <button type="button"
+                      class="icon-btn edit-btn"
+                      title="Edit attendance"
+                      aria-label="Edit attendance"
+                      (click)="editAttendance(record)">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Empty State -->
+        <tr *ngIf="!loading && records.length === 0">
+          <td colspan="6" class="empty-state">
+            <mat-icon>event_busy</mat-icon>
+            <strong>No attendance records found</strong>
+            <span>Try another date or change the status filter.</span>
+          </td>
+        </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+    <!-- Footer / Pagination -->
+    <div class="table-footer">
+
+      <div class="record-count">
+        Showing
+        <strong>{{ records.length }}</strong>
+        of
+        <strong>{{ totalElements }}</strong>
+        records
+      </div>
+
+      <div class="pagination">
+        <label for="pageSize">Rows per page</label>
+
+        <select id="pageSize"
+                [value]="size"
+                [disabled]="loading"
+                (change)="changePageSize($any($event.target).value)">
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+
+        <span class="page-number">
+          {{ totalPages > 0 ? page + 1 : 0 }}
+          of {{ totalPages }}
+        </span>
+
+        <button type="button"
+                class="page-btn"
+                aria-label="Previous page"
+                [disabled]="page === 0 || loading"
+                (click)="previousPage()">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+
+        <button type="button"
+                class="page-btn"
+                aria-label="Next page"
+                [disabled]="page + 1 >= totalPages || loading"
+                (click)="nextPage()">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+
+    </div>
+
+  </section>
+
+</div>

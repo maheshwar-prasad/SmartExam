@@ -1,0 +1,926 @@
+<div class="teacher-view-page">
+
+  <!-- ========================================================= -->
+  <!-- SCREEN VIEW -->
+  <!-- ========================================================= -->
+
+  <div class="screen-teacher-view">
+
+    <!-- ========================================================= -->
+    <!-- HEADER -->
+    <!-- ========================================================= -->
+
+    <div class="page-header">
+
+      <button
+        type="button"
+        class="back-button"
+        (click)="backToList()">
+
+        ← Back to Teachers
+
+      </button>
+
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- LOADING -->
+    <!-- ========================================================= -->
+
+    @if (loading) {
+
+    <div class="loading-container">
+
+      <div class="spinner"></div>
+
+      <span>
+          Loading teacher...
+        </span>
+
+    </div>
+
+    }
+
+
+    <!-- ========================================================= -->
+    <!-- ERROR -->
+    <!-- ========================================================= -->
+
+    @if (!loading && errorMessage) {
+
+    <div class="error-container">
+
+      <div class="error-icon">
+        !
+      </div>
+
+      <h2>
+        Unable to load teacher
+      </h2>
+
+      <p>
+        {{ errorMessage }}
+      </p>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="backToList()">
+
+        Back to Teachers
+
+      </button>
+
+    </div>
+
+    }
+
+
+    <!-- ========================================================= -->
+    <!-- TEACHER -->
+    <!-- ========================================================= -->
+
+    @if (!loading && teacher) {
+
+    <!-- ======================================================= -->
+    <!-- PROFILE HEADER -->
+    <!-- ======================================================= -->
+
+    <div class="profile-card">
+
+      <div class="profile-content">
+
+        <div class="teacher-photo">
+
+          <img
+            *ngIf="teacher.photoUrl; else noPhoto"
+            [src]="getPhotoUrl(teacher.photoUrl)"
+            alt="Teacher Photo"
+          />
+
+          <ng-template #noPhoto>
+
+            <div class="no-photo">
+              No Photo
+            </div>
+
+          </ng-template>
+
+        </div>
+
+
+        <div class="profile-info">
+
+          <h1>
+            {{ getFullName() }}
+          </h1>
+
+          <p class="employee-code">
+            {{ teacher.employeeCode }}
+          </p>
+
+          <span
+            class="status-badge"
+            [class.active]="teacher.active"
+            [class.inactive]="!teacher.active">
+
+              {{ getStatusLabel(teacher.active) }}
+
+            </span>
+
+        </div>
+
+
+        <div class="profile-actions">
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="backToList()">
+
+            Back
+
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="printTeacher()">
+
+            🖨 Print
+
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="editTeacher()">
+
+            Edit Teacher
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- BASIC INFORMATION -->
+    <!-- ======================================================= -->
+
+    <div class="details-card">
+
+      <div class="card-header">
+
+        <h2>
+          Basic Information
+        </h2>
+
+      </div>
+
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Employee Code
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.employeeCode || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              First Name
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.firstName || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Last Name
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.lastName || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Gender
+            </span>
+
+          <span class="detail-value">
+              {{ getGenderLabel(teacher.gender) }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Date of Birth
+            </span>
+
+          <span class="detail-value">
+              {{ formatDate(teacher.dateOfBirth) }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Joining Date
+            </span>
+
+          <span class="detail-value">
+              {{ formatDate(teacher.joiningDate) }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- PROFESSIONAL INFORMATION -->
+    <!-- ======================================================= -->
+
+    <div class="details-card">
+
+      <div class="card-header">
+
+        <h2>
+          Professional Information
+        </h2>
+
+      </div>
+
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Qualification
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.qualification || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Experience
+            </span>
+
+          <span class="detail-value">
+
+              @if (
+                teacher.experienceYears !== null &&
+                teacher.experienceYears !== undefined
+              ) {
+
+                {{ teacher.experienceYears }} years
+
+              } @else {
+
+                -
+
+              }
+
+            </span>
+
+        </div>
+
+
+        <div class="detail-item full-width">
+
+            <span class="detail-label">
+              Specialization
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.specialization || '-' }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- CONTACT INFORMATION -->
+    <!-- ======================================================= -->
+
+    <div class="details-card">
+
+      <div class="card-header">
+
+        <h2>
+          Contact Information
+        </h2>
+
+      </div>
+
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Email
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.email || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Mobile
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.mobile || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item full-width">
+
+            <span class="detail-label">
+              Address
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.address || '-' }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- ORGANIZATION / ACCOUNT -->
+    <!-- ======================================================= -->
+
+    <div class="details-card">
+
+      <div class="card-header">
+
+        <h2>
+          Organization & Account
+        </h2>
+
+      </div>
+
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Organization
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.organizationName || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Organization ID
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.organizationId }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              User ID
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.userId }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              User Name
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.userName || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              User Email
+            </span>
+
+          <span class="detail-value">
+              {{ teacher.userEmail || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+              Status
+            </span>
+
+          <span
+            class="status-badge"
+            [class.active]="teacher.active"
+            [class.inactive]="!teacher.active">
+
+              {{ getStatusLabel(teacher.active) }}
+
+            </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    }
+
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- PRINT ONLY VIEW -->
+  <!-- ========================================================= -->
+
+  @if (!loading && teacher) {
+
+  <div class="teacher-print-document">
+
+    <!-- PRINT HEADER -->
+
+    <div class="print-title">
+
+      <h1>
+        SmartExam
+      </h1>
+
+      <h2>
+        Teacher Profile
+      </h2>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- TEACHER PROFILE -->
+    <!-- ======================================================= -->
+
+    <div class="print-profile">
+
+      <div class="print-photo">
+
+        <img
+          *ngIf="teacher.photoUrl"
+          [src]="getPhotoUrl(teacher.photoUrl)"
+          alt="Teacher Photo"
+        />
+
+        <div
+          *ngIf="!teacher.photoUrl"
+          class="print-no-photo">
+
+          No Photo
+
+        </div>
+
+      </div>
+
+
+      <div class="print-profile-info">
+
+        <h2>
+          {{ getFullName() }}
+        </h2>
+
+        <div>
+
+          <strong>
+            Employee Code:
+          </strong>
+
+          {{ teacher.employeeCode || '-' }}
+
+        </div>
+
+
+        <div>
+
+          <strong>
+            Status:
+          </strong>
+
+          {{ getStatusLabel(teacher.active) }}
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- BASIC INFORMATION -->
+    <!-- ======================================================= -->
+
+    <section class="print-section">
+
+      <h3>
+        Basic Information
+      </h3>
+
+
+      <div class="print-grid">
+
+        <div>
+
+          <label>
+            Employee Code
+          </label>
+
+          <span>
+              {{ teacher.employeeCode || '-' }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+          <label>
+            First Name
+          </label>
+
+          <span>
+              {{ teacher.firstName || '-' }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+          <label>
+            Last Name
+          </label>
+
+          <span>
+              {{ teacher.lastName || '-' }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+          <label>
+            Gender
+          </label>
+
+          <span>
+              {{ getGenderLabel(teacher.gender) }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+          <label>
+            Date of Birth
+          </label>
+
+          <span>
+              {{ formatDate(teacher.dateOfBirth) }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+          <label>
+            Joining Date
+          </label>
+
+          <span>
+              {{ formatDate(teacher.joiningDate) }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ======================================================= -->
+    <!-- PROFESSIONAL INFORMATION -->
+    <!-- ======================================================= -->
+
+    <section class="print-section">
+
+      <h3>
+        Professional Information
+      </h3>
+
+
+      <div class="print-grid">
+
+        <div>
+
+          <label>
+            Qualification
+          </label>
+
+          <span>
+              {{ teacher.qualification || '-' }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+          <label>
+            Experience
+          </label>
+
+          <span>
+
+              @if (
+                teacher.experienceYears !== null &&
+                teacher.experienceYears !== undefined
+              ) {
+
+                {{ teacher.experienceYears }} years
+
+              } @else {
+
+                -
+
+              }
+
+            </span>
+
+        </div>
+
+
+        <div class="full-width">
+
+          <label>
+            Specialization
+          </label>
+
+          <span>
+              {{ teacher.specialization || '-' }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ======================================================= -->
+    <!-- CONTACT INFORMATION -->
+    <!-- ======================================================= -->
+
+    <section class="print-section">
+
+      <h3>
+        Contact Information
+      </h3>
+
+
+      <div class="print-grid">
+
+        <div>
+
+          <label>
+            Email
+          </label>
+
+          <span>
+              {{ teacher.email || '-' }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+          <label>
+            Mobile
+          </label>
+
+          <span>
+              {{ teacher.mobile || '-' }}
+            </span>
+
+        </div>
+
+
+        <div class="full-width">
+
+          <label>
+            Address
+          </label>
+
+          <span>
+              {{ teacher.address || '-' }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ======================================================= -->
+    <!-- ORGANIZATION / ACCOUNT -->
+    <!-- ======================================================= -->
+
+    <section class="print-section">
+
+      <h3>
+        Organization & Account
+      </h3>
+
+
+      <div class="print-grid">
+
+        <div>
+
+          <label>
+            Organization
+          </label>
+
+          <span>
+              {{ teacher.organizationName || '-' }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+          <label>
+            Organization ID
+          </label>
+
+          <span>
+              {{ teacher.organizationId }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+          <label>
+            User ID
+          </label>
+
+          <span>
+              {{ teacher.userId }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+          <label>
+            User Name
+          </label>
+
+          <span>
+              {{ teacher.userName || '-' }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+          <label>
+            User Email
+          </label>
+
+          <span>
+              {{ teacher.userEmail || '-' }}
+            </span>
+
+        </div>
+
+
+        <div>
+
+          <label>
+            Status
+          </label>
+
+          <span>
+              {{ getStatusLabel(teacher.active) }}
+            </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ======================================================= -->
+    <!-- PRINT FOOTER -->
+    <!-- ======================================================= -->
+
+    <div class="print-footer">
+
+        <span>
+          SmartExam - Teacher Profile
+        </span>
+
+      <span>
+          {{ getFullName() }}
+        </span>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

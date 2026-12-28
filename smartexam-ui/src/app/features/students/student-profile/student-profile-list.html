@@ -1,0 +1,396 @@
+<div class="student-profile-list-page">
+
+  <!-- ===================================================== -->
+  <!-- Page Header -->
+  <!-- ===================================================== -->
+
+  <div class="page-header">
+
+    <div class="page-title">
+
+      <div class="title-icon">
+        <mat-icon>account_circle</mat-icon>
+      </div>
+
+      <div>
+        <div class="breadcrumb">
+          Students / Student Profile
+        </div>
+
+        <h1>Student Profile</h1>
+
+        <p>
+          Search and view complete student information
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- Error -->
+  <!-- ===================================================== -->
+
+  <div
+    class="alert alert-error"
+    *ngIf="errorMessage">
+
+    <mat-icon>error_outline</mat-icon>
+
+    <span>
+      {{ errorMessage }}
+    </span>
+
+    <button
+      type="button"
+      (click)="loadStudents()">
+
+      Retry
+
+    </button>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- Search Card -->
+  <!-- ===================================================== -->
+
+  <section class="search-card">
+
+    <div class="search-header">
+
+      <div>
+        <h2>
+          Find Student
+        </h2>
+
+        <p>
+          Search by name, student code, admission number,
+          roll number, mobile or email.
+        </p>
+      </div>
+
+      <div class="student-count">
+        {{ filteredStudents.length }}
+        <span>Students</span>
+      </div>
+
+    </div>
+
+
+    <div class="search-row">
+
+      <div class="search-input-wrapper">
+
+        <mat-icon>
+          search
+        </mat-icon>
+
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (input)="onSearch()"
+          placeholder="Search student..."
+          autocomplete="off"
+        />
+
+        <button
+          *ngIf="searchText"
+          type="button"
+          class="clear-search"
+          title="Clear search"
+          (click)="clearSearch()">
+
+          <mat-icon>
+            close
+          </mat-icon>
+
+        </button>
+
+      </div>
+
+      <button
+        type="button"
+        class="refresh-button"
+        title="Refresh students"
+        (click)="loadStudents()">
+
+        <mat-icon>
+          refresh
+        </mat-icon>
+
+        Refresh
+
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- ===================================================== -->
+  <!-- Loading -->
+  <!-- ===================================================== -->
+
+  <div
+    class="loading-container"
+    *ngIf="loading">
+
+    <div class="loading-spinner"></div>
+
+    <p>
+      Loading students...
+    </p>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- Student Table -->
+  <!-- ===================================================== -->
+
+  <section
+    class="student-table-card"
+    *ngIf="!loading">
+
+    <div
+      class="table-wrapper"
+      *ngIf="filteredStudents.length > 0">
+
+      <table>
+
+        <thead>
+
+        <tr>
+
+          <th>
+            Student
+          </th>
+
+          <th>
+            Student Code
+          </th>
+
+          <th>
+            Admission No
+          </th>
+
+          <th>
+            Class
+          </th>
+
+          <th>
+            Section
+          </th>
+
+          <th>
+            Mobile
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th class="action-column">
+            Action
+          </th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        <tr
+          *ngFor="let student of filteredStudents">
+
+          <!-- ========================================= -->
+          <!-- Student -->
+          <!-- ========================================= -->
+
+          <td>
+
+            <div class="student-cell">
+
+              <div class="student-avatar">
+
+                <img
+                  *ngIf="student.photoUrl"
+                  [src]="student.photoUrl"
+                  [alt]="getStudentName(student)"
+                />
+
+                <span
+                  *ngIf="!student.photoUrl">
+
+                    {{ getInitials(student) }}
+
+                  </span>
+
+              </div>
+
+
+              <div class="student-info">
+
+                <strong>
+                  {{ getStudentName(student) }}
+                </strong>
+
+                <span>
+                    {{ student.email || 'No email available' }}
+                  </span>
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- Student Code -->
+          <!-- ========================================= -->
+
+          <td>
+
+              <span class="primary-text">
+                {{ student.studentCode || '-' }}
+              </span>
+
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- Admission -->
+          <!-- ========================================= -->
+
+          <td>
+            {{ student.admissionNo || '-' }}
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- Class -->
+          <!-- ========================================= -->
+
+          <td>
+            {{ student.className || '-' }}
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- Section -->
+          <!-- ========================================= -->
+
+          <td>
+            {{ student.sectionName || '-' }}
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- Mobile -->
+          <!-- ========================================= -->
+
+          <td>
+            {{ student.mobile || '-' }}
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- Status -->
+          <!-- ========================================= -->
+
+          <td>
+
+              <span class="status-badge">
+
+                <span class="status-dot"></span>
+
+                Active
+
+              </span>
+
+          </td>
+
+
+          <!-- ========================================= -->
+          <!-- Action -->
+          <!-- ========================================= -->
+
+          <td class="action-column">
+
+            <button
+              type="button"
+              class="view-profile-button"
+              title="View Student Profile"
+              (click)="viewProfile(student.id)">
+
+              <mat-icon>
+                visibility
+              </mat-icon>
+
+              <span>
+                  View Profile
+                </span>
+
+            </button>
+
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- =================================================== -->
+    <!-- Empty Search Result -->
+    <!-- =================================================== -->
+
+    <div
+      class="empty-state"
+      *ngIf="filteredStudents.length === 0 && !errorMessage">
+
+      <div class="empty-icon">
+
+        <mat-icon>
+          person_search
+        </mat-icon>
+
+      </div>
+
+      <h3>
+        No students found
+      </h3>
+
+      <p *ngIf="searchText">
+        No active student matches
+        "<strong>{{ searchText }}</strong>".
+      </p>
+
+      <p *ngIf="!searchText">
+        There are currently no active students available.
+      </p>
+
+      <button
+        *ngIf="searchText"
+        type="button"
+        class="clear-button"
+        (click)="clearSearch()">
+
+        Clear Search
+
+      </button>
+
+    </div>
+
+  </section>
+
+</div>

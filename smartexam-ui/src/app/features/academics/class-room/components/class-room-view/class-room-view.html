@@ -1,0 +1,410 @@
+<div class="page-container">
+
+  <!-- =====================================================
+       HEADER
+       ===================================================== -->
+
+  <div class="page-header">
+
+    <div>
+
+      <div class="breadcrumb">
+
+        <button
+          type="button"
+          class="back-button"
+          (click)="goBack()"
+        >
+
+          <mat-icon>
+            arrow_back
+          </mat-icon>
+
+        </button>
+
+        Academics
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        Classes
+
+        <mat-icon>
+          chevron_right
+        </mat-icon>
+
+        View
+
+      </div>
+
+      <h1>
+        Class Details
+      </h1>
+
+      <p>
+        View academic class information.
+      </p>
+
+    </div>
+
+
+    @if (classRoom) {
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="editClassRoom()"
+    >
+
+      <mat-icon>
+        edit
+      </mat-icon>
+
+      Edit Class
+
+    </button>
+
+    }
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR
+       ===================================================== -->
+
+  @if (errorMessage) {
+
+  <div class="alert error">
+
+    <mat-icon>
+      error_outline
+    </mat-icon>
+
+    {{ errorMessage }}
+
+  </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  @if (loading) {
+
+  <div class="loading-state">
+
+    <mat-icon class="spin">
+      refresh
+    </mat-icon>
+
+    Loading class...
+
+  </div>
+
+  }
+
+
+  @if (!loading && classRoom) {
+
+  <!-- ===================================================
+       SUMMARY
+       =================================================== -->
+
+  <div class="summary-card">
+
+    <div class="summary-icon">
+
+      <mat-icon>
+        school
+      </mat-icon>
+
+    </div>
+
+    <div class="summary-content">
+
+      <h2>
+        {{ classRoom.name }}
+      </h2>
+
+      <span class="code">
+          {{ classRoom.code }}
+        </span>
+
+    </div>
+
+    <span
+      class="status-badge"
+      [class.active]="classRoom.active"
+      [class.inactive]="!classRoom.active"
+    >
+
+        {{
+          classRoom.active
+            ? 'Active'
+            : 'Inactive'
+        }}
+
+      </span>
+
+  </div>
+
+
+  <!-- ===================================================
+       INFORMATION
+       =================================================== -->
+
+  <div class="details-card">
+
+    <div class="card-title">
+
+      <mat-icon>
+        info
+      </mat-icon>
+
+      Basic Information
+
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+
+          <span class="label">
+            Class Name
+          </span>
+
+        <span class="value">
+            {{ classRoom.name }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Class Code
+          </span>
+
+        <span class="value">
+            {{ classRoom.code }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Academic Session
+          </span>
+
+        <span class="value">
+            {{
+              classRoom.academicSessionName
+              || '—'
+            }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Capacity
+          </span>
+
+        <span class="value">
+            {{ classRoom.capacity ?? '—' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Display Order
+          </span>
+
+        <span class="value">
+            {{ classRoom.displayOrder ?? '—' }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Status
+          </span>
+
+        <span class="value">
+
+            {{
+              classRoom.active
+                ? 'Active'
+                : 'Inactive'
+            }}
+
+          </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       DESCRIPTION
+       =================================================== -->
+
+  @if (classRoom.description) {
+
+  <div class="details-card">
+
+    <div class="card-title">
+
+      <mat-icon>
+        description
+      </mat-icon>
+
+      Description
+
+    </div>
+
+    <p class="description">
+      {{ classRoom.description }}
+    </p>
+
+  </div>
+
+  }
+
+
+  <!-- ===================================================
+       RECORD INFORMATION
+       =================================================== -->
+
+  <div class="details-card">
+
+    <div class="card-title">
+
+      <mat-icon>
+        history
+      </mat-icon>
+
+      Record Information
+
+    </div>
+
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+
+          <span class="label">
+            Class ID
+          </span>
+
+        <span class="value">
+            {{ classRoom.id }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Organization ID
+          </span>
+
+        <span class="value">
+            {{ classRoom.organizationId }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Created At
+          </span>
+
+        <span class="value">
+            {{
+              classRoom.createdAt
+                ? (classRoom.createdAt | date:'medium')
+                : '—'
+            }}
+          </span>
+
+      </div>
+
+
+      <div class="detail-item">
+
+          <span class="label">
+            Updated At
+          </span>
+
+        <span class="value">
+            {{
+              classRoom.updatedAt
+                ? (classRoom.updatedAt | date:'medium')
+                : '—'
+            }}
+          </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div class="bottom-actions">
+
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="goBack()"
+    >
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Back to Classes
+
+    </button>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="editClassRoom()"
+    >
+
+      <mat-icon>
+        edit
+      </mat-icon>
+
+      Edit Class
+
+    </button>
+
+  </div>
+
+  }
+
+</div>
