@@ -151,7 +151,10 @@ public interface StudentEnrollmentRepository extends
     SELECT se
     FROM StudentEnrollment se
     WHERE se.id = :id
-      AND se.academicSession.organization.id = :organizationId""")
+      AND se.academicSession.organization.id = :organizationId
+      AND se.student.organization.id = :organizationId
+      AND se.classRoom.organization.id = :organizationId
+      AND se.section.organization.id = :organizationId""")
     Optional<StudentEnrollment> findByIdAndOrganizationId(
             @Param("id") Long id,
             @Param("organizationId") Long organizationId
@@ -160,6 +163,9 @@ public interface StudentEnrollmentRepository extends
     SELECT se
     FROM StudentEnrollment se
     WHERE se.academicSession.organization.id = :organizationId
+      AND se.student.organization.id = :organizationId
+      AND se.classRoom.organization.id = :organizationId
+      AND se.section.organization.id = :organizationId
     """)
     List<StudentEnrollment> findAllByOrganizationId(
             @Param("organizationId") Long organizationId
@@ -171,11 +177,17 @@ public interface StudentEnrollmentRepository extends
         SELECT se
         FROM StudentEnrollment se
         WHERE se.academicSession.organization.id = :organizationId
+          AND se.student.organization.id = :organizationId
+          AND se.classRoom.organization.id = :organizationId
+          AND se.section.organization.id = :organizationId
         """,
             countQuery = """
         SELECT COUNT(se)
         FROM StudentEnrollment se
         WHERE se.academicSession.organization.id = :organizationId
+          AND se.student.organization.id = :organizationId
+          AND se.classRoom.organization.id = :organizationId
+          AND se.section.organization.id = :organizationId
         """
     )
     Page<StudentEnrollment> findPageByOrganizationId(

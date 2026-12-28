@@ -13,665 +13,265 @@ import com.smartexam.classsubject.mapper.ClassSubjectMapper;
 import com.smartexam.classsubject.repository.ClassSubjectRepository;
 import com.smartexam.classsubject.service.ClassSubjectService;
 import com.smartexam.classsubject.specification.ClassSubjectSpecification;
-
 import com.smartexam.common.exception.BusinessException;
 import com.smartexam.organization.entity.Organization;
 import com.smartexam.organization.repository.OrganizationRepository;
+import com.smartexam.security.service.CurrentUserService;
 import com.smartexam.subject.entity.Subject;
 import com.smartexam.subject.repository.SubjectRepository;
-import jakarta.transaction.Transactional;
-
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-
 import org.springframework.data.jpa.domain.Specification;
-
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class ClassSubjectServiceImpl
-        implements ClassSubjectService {
+public class ClassSubjectServiceImpl implements ClassSubjectService {
 
     private final ClassSubjectRepository classSubjectRepository;
-
     private final ClassSubjectMapper classSubjectMapper;
-
-    /*
-     * IMPORTANT:
-     *
-     * Replace these repository types/imports with the
-     * repositories already present in your project.
-     */
     private final OrganizationRepository organizationRepository;
-
     private final AcademicSessionRepository academicSessionRepository;
-
     private final ClassRoomRepository classRoomRepository;
-
     private final SubjectRepository subjectRepository;
+    private final CurrentUserService currentUserService;
 
-
-    // =========================================================
-    // CREATE
-    // =========================================================
-
-    @Override
-    public ClassSubjectResponse create(
-            ClassSubjectRequest request
-    ) {
-
-        validateRequest(request);
-
-        var organization =
-                organizationRepository
-                        .findById(request.organizationId())
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Organization not found."
-                                )
-                        );
-
-        var academicSession =
-                academicSessionRepository
-                        .findById(request.academicSessionId())
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Academic Session not found."
-                                )
-                        );
-
-        var classRoom =
-                classRoomRepository
-                        .findById(request.classRoomId())
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Class not found."
-                                )
-                        );
-
-        var subject =
-                subjectRepository
-                        .findById(request.subjectId())
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Subject not found."
-                                )
-                        );
-
-        validateOrganizationConsistency(
-                organization,
-                academicSession,
-                classRoom,
-                subject
-        );
-
-        boolean exists =
-                classSubjectRepository
-                        .existsByOrganizationIdAndAcademicSessionIdAndClassRoomIdAndSubjectId(
-                                request.organizationId(),
-                                request.academicSessionId(),
-                                request.classRoomId(),
-                                request.subjectId()
-                        );
-
-        if (exists) {
-            throw new BusinessException(
-                    "This subject is already assigned to this class for the selected academic session."
-            );
+    private Long currentOrganizationId() {
+        Long organizationId = currentUserService.getOrganizationId();
+        if (organizationId == null) {
+            throw new IllegalStateException(
+                    "Authenticated user is not associated with an organization.");
         }
-
-        ClassSubject entity =
-                ClassSubject.builder()
-                        .organization(organization)
-                        .academicSession(academicSession)
-                        .classRoom(classRoom)
-                        .subject(subject)
-                        .active(
-                                request.active() == null
-                                        || request.active()
-                        )
-                        .build();
-
-        ClassSubject saved =
-                classSubjectRepository.save(entity);
-
-        return classSubjectMapper.toResponse(saved);
+        return organizationId;
     }
 
+    private Organization getOrganization(Long organizationId) {
+        return organizationRepository.findById(organizationId)
+                .orElseThrow(() -> new BusinessException("Organization not found."));
+    }
 
-    // =========================================================
-    // UPDATE
-    // =========================================================
+    private ClassSubject getOrganizationClassSubject(Long id, Long organizationId) {
+        return classSubjectRepository.findByIdAndOrganizationId(id, organizationId)
+                .orElseThrow(() -> new BusinessException("Class Subject not found."));
+    }
+
+    private AcademicSession getOrganizationSession(Long id, Long organizationId) {
+        return academicSessionRepository.findByIdAndOrganizationId(id, organizationId)
+                .orElseThrow(() -> new BusinessException("Academic Session not found."));
+    }
+
+    private ClassRoom getOrganizationClassRoom(Long id, Long organizationId) {
+        return classRoomRepository.findByIdAndOrganizationId(id, organizationId)
+                .orElseThrow(() -> new BusinessException("Class not found."));
+    }
+
+    private Subject getOrganizationSubject(Long id, Long organizationId) {
+        Subject subject = subjectRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("Subject not found."));
+        if (subject.getOrganization() == null
+                || !organizationId.equals(subject.getOrganization().getId())) {
+            throw new BusinessException("Subject not found.");
+        }
+        return subject;
+    }
+
+    private void validateOrganizationConsistency(
+            Long organizationId,
+            AcademicSession academicSession,
+            ClassRoom classRoom,
+            Subject subject) {
+
+        if (academicSession.getOrganization() == null
+                || !organizationId.equals(academicSession.getOrganization().getId())) {
+            throw new BusinessException("Academic Session does not belong to your organization.");
+        }
+        if (classRoom.getOrganization() == null
+                || !organizationId.equals(classRoom.getOrganization().getId())) {
+            throw new BusinessException("Class does not belong to your organization.");
+        }
+        if (subject.getOrganization() == null
+                || !organizationId.equals(subject.getOrganization().getId())) {
+            throw new BusinessException("Subject does not belong to your organization.");
+        }
+        if (classRoom.getAcademicSession() != null
+                && !academicSession.getId().equals(classRoom.getAcademicSession().getId())) {
+            throw new BusinessException("Class does not belong to the selected Academic Session.");
+        }
+        if (subject.getAcademicSession() != null
+                && !academicSession.getId().equals(subject.getAcademicSession().getId())) {
+            throw new BusinessException("Subject does not belong to the selected Academic Session.");
+        }
+    }
+
+    private void validateIds(Long academicSessionId, Long classRoomId, Long subjectId) {
+        if (academicSessionId == null || classRoomId == null || subjectId == null) {
+            throw new BusinessException("Academic Session, Class and Subject are required.");
+        }
+    }
 
     @Override
-    public ClassSubjectResponse update(
-            Long id,
-            ClassSubjectUpdateRequest request
-    ) {
-
-        if (id == null) {
-            throw new BusinessException(
-                    "Class Subject ID is required."
-            );
+    public ClassSubjectResponse create(ClassSubjectRequest request) {
+        if (request == null) {
+            throw new BusinessException("Request cannot be null.");
         }
 
-        validateRequest(request);
+        Long organizationId = currentOrganizationId();
+        validateIds(request.academicSessionId(), request.classRoomId(), request.subjectId());
 
-        ClassSubject entity =
-                classSubjectRepository
-                        .findById(id)
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Class Subject not found."
-                                )
-                        );
+        Organization organization = getOrganization(organizationId);
+        AcademicSession session = getOrganizationSession(request.academicSessionId(), organizationId);
+        ClassRoom classRoom = getOrganizationClassRoom(request.classRoomId(), organizationId);
+        Subject subject = getOrganizationSubject(request.subjectId(), organizationId);
 
-        var organization =
-                organizationRepository
-                        .findById(request.organizationId())
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Organization not found."
-                                )
-                        );
+        validateOrganizationConsistency(organizationId, session, classRoom, subject);
 
-        var academicSession =
-                academicSessionRepository
-                        .findById(request.academicSessionId())
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Academic Session not found."
-                                )
-                        );
-
-        var classRoom =
-                classRoomRepository
-                        .findById(request.classRoomId())
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Class not found."
-                                )
-                        );
-
-        var subject =
-                subjectRepository
-                        .findById(request.subjectId())
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Subject not found."
-                                )
-                        );
-
-        validateOrganizationConsistency(
-                organization,
-                academicSession,
-                classRoom,
-                subject
-        );
-
-        boolean exists =
-                classSubjectRepository
-                        .existsByOrganizationIdAndAcademicSessionIdAndClassRoomIdAndSubjectIdAndIdNot(
-                                request.organizationId(),
-                                request.academicSessionId(),
-                                request.classRoomId(),
-                                request.subjectId(),
-                                id
-                        );
+        boolean exists = classSubjectRepository
+                .existsByOrganizationIdAndAcademicSessionIdAndClassRoomIdAndSubjectId(
+                        organizationId, session.getId(), classRoom.getId(), subject.getId());
 
         if (exists) {
             throw new BusinessException(
-                    "This subject is already assigned to this class for the selected academic session."
-            );
+                    "This subject is already assigned to this class for the selected academic session.");
+        }
+
+        ClassSubject entity = ClassSubject.builder()
+                .organization(organization)
+                .academicSession(session)
+                .classRoom(classRoom)
+                .subject(subject)
+                .active(request.active() == null || request.active())
+                .build();
+
+        return classSubjectMapper.toResponse(classSubjectRepository.save(entity));
+    }
+
+    @Override
+    public ClassSubjectResponse update(Long id, ClassSubjectUpdateRequest request) {
+        if (id == null || request == null) {
+            throw new BusinessException("Class Subject ID and request are required.");
+        }
+
+        Long organizationId = currentOrganizationId();
+        validateIds(request.academicSessionId(), request.classRoomId(), request.subjectId());
+
+        ClassSubject entity = getOrganizationClassSubject(id, organizationId);
+        Organization organization = getOrganization(organizationId);
+        AcademicSession session = getOrganizationSession(request.academicSessionId(), organizationId);
+        ClassRoom classRoom = getOrganizationClassRoom(request.classRoomId(), organizationId);
+        Subject subject = getOrganizationSubject(request.subjectId(), organizationId);
+
+        validateOrganizationConsistency(organizationId, session, classRoom, subject);
+
+        boolean exists = classSubjectRepository
+                .existsByOrganizationIdAndAcademicSessionIdAndClassRoomIdAndSubjectIdAndIdNot(
+                        organizationId, session.getId(), classRoom.getId(), subject.getId(), id);
+
+        if (exists) {
+            throw new BusinessException(
+                    "This subject is already assigned to this class for the selected academic session.");
         }
 
         entity.setOrganization(organization);
-        entity.setAcademicSession(academicSession);
+        entity.setAcademicSession(session);
         entity.setClassRoom(classRoom);
         entity.setSubject(subject);
-
         if (request.active() != null) {
             entity.setActive(request.active());
         }
 
-        ClassSubject updated =
-                classSubjectRepository.save(entity);
-
-        return classSubjectMapper.toResponse(updated);
+        return classSubjectMapper.toResponse(classSubjectRepository.save(entity));
     }
 
-
-    // =========================================================
-    // GET BY ID
-    // =========================================================
-
     @Override
-    @Transactional
-    public ClassSubjectResponse getById(
-            Long id
-    ) {
-
-        ClassSubject entity =
-                classSubjectRepository
-                        .findById(id)
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Class Subject not found."
-                                )
-                        );
-
-        return classSubjectMapper.toResponse(entity);
+    @Transactional(readOnly = true)
+    public ClassSubjectResponse getById(Long id) {
+        return classSubjectMapper.toResponse(
+                getOrganizationClassSubject(id, currentOrganizationId()));
     }
 
-
-    // =========================================================
-    // GET ALL
-    // =========================================================
-
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<ClassSubjectResponse> getAll() {
-
-        return classSubjectRepository
-                .findAll(
-                        Sort.by(
-                                Sort.Direction.ASC,
-                                "id"
-                        )
-                )
+        Long organizationId = currentOrganizationId();
+        return classSubjectRepository.findAllByOrganizationIdOrderByIdAsc(organizationId)
                 .stream()
                 .map(classSubjectMapper::toResponse)
                 .toList();
     }
 
-
-    // =========================================================
-    // PAGINATION
-    // =========================================================
-
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<ClassSubjectResponse> getPage(
-            int page,
-            int size,
-            String sortBy,
-            String direction
-    ) {
+            int page, int size, String sortBy, String direction) {
 
-        Sort.Direction sortDirection =
-                "DESC".equalsIgnoreCase(direction)
-                        ? Sort.Direction.DESC
-                        : Sort.Direction.ASC;
+        Long organizationId = currentOrganizationId();
+        Sort.Direction sortDirection = "DESC".equalsIgnoreCase(direction)
+                ? Sort.Direction.DESC : Sort.Direction.ASC;
+        String safeSortBy = (sortBy == null || sortBy.isBlank()) ? "id" : sortBy;
 
-        String safeSortBy =
-                sortBy == null ||
-                        sortBy.isBlank()
-                        ? "id"
-                        : sortBy;
+        Pageable pageable = PageRequest.of(
+                Math.max(page, 0),
+                Math.max(size, 1),
+                Sort.by(sortDirection, safeSortBy));
 
-        Pageable pageable =
-                PageRequest.of(
-                        Math.max(page, 0),
-                        Math.max(size, 1),
-                        Sort.by(
-                                sortDirection,
-                                safeSortBy
-                        )
-                );
-
-        return classSubjectRepository
-                .findAll(pageable)
+        return classSubjectRepository.findAllByOrganizationId(organizationId, pageable)
                 .map(classSubjectMapper::toResponse);
     }
 
-
-    // =========================================================
-    // SEARCH
-    // =========================================================
-
     @Override
-    @Transactional
-    public Page<ClassSubjectResponse> search(
-            ClassSubjectSearchRequest request
-    ) {
+    @Transactional(readOnly = true)
+    public Page<ClassSubjectResponse> search(ClassSubjectSearchRequest request) {
+        if (request == null) {
+            throw new BusinessException("Search request cannot be null.");
+        }
 
-        int page =
-                request.page() == null
-                        ? 0
-                        : Math.max(request.page(), 0);
+        Long organizationId = currentOrganizationId();
+        int page = request.page() == null ? 0 : Math.max(request.page(), 0);
+        int size = request.size() == null ? 10 : Math.max(request.size(), 1);
+        String sortBy = (request.sortBy() == null || request.sortBy().isBlank())
+                ? "id" : request.sortBy();
+        Sort.Direction direction = "DESC".equalsIgnoreCase(request.direction())
+                ? Sort.Direction.DESC : Sort.Direction.ASC;
 
-        int size =
-                request.size() == null
-                        ? 10
-                        : Math.max(request.size(), 1);
-
-        String sortBy =
-                request.sortBy() == null ||
-                        request.sortBy().isBlank()
-                        ? "id"
-                        : request.sortBy();
-
-        Sort.Direction direction =
-                "DESC".equalsIgnoreCase(
-                        request.direction()
-                )
-                        ? Sort.Direction.DESC
-                        : Sort.Direction.ASC;
-
-        Pageable pageable =
-                PageRequest.of(
-                        page,
-                        size,
-                        Sort.by(
-                                direction,
-                                sortBy
-                        )
-                );
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
 
         Specification<ClassSubject> specification =
-                Specification
-                        .where(
-                                ClassSubjectSpecification.keyword(
-                                        request.keyword()
-                                )
-                        )
-                        .and(
-                                ClassSubjectSpecification.organizationId(
-                                        request.organizationId()
-                                )
-                        )
-                        .and(
-                                ClassSubjectSpecification.academicSessionId(
-                                        request.academicSessionId()
-                                )
-                        )
-                        .and(
-                                ClassSubjectSpecification.classRoomId(
-                                        request.classRoomId()
-                                )
-                        )
-                        .and(
-                                ClassSubjectSpecification.subjectId(
-                                        request.subjectId()
-                                )
-                        )
-                        .and(
-                                ClassSubjectSpecification.active(
-                                        request.active()
-                                )
-                        );
+                Specification.where(ClassSubjectSpecification.keyword(request.keyword()))
+                        .and(ClassSubjectSpecification.organizationId(organizationId))
+                        .and(ClassSubjectSpecification.academicSessionId(request.academicSessionId()))
+                        .and(ClassSubjectSpecification.classRoomId(request.classRoomId()))
+                        .and(ClassSubjectSpecification.subjectId(request.subjectId()))
+                        .and(ClassSubjectSpecification.active(request.active()));
 
-        return classSubjectRepository
-                .findAll(
-                        specification,
-                        pageable
-                )
+        return classSubjectRepository.findAll(specification, pageable)
                 .map(classSubjectMapper::toResponse);
     }
 
-
-    // =========================================================
-    // ACTIVATE
-    // =========================================================
-
     @Override
-    public ClassSubjectResponse activate(
-            Long id
-    ) {
-
-        ClassSubject entity =
-                classSubjectRepository
-                        .findById(id)
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Class Subject not found."
-                                )
-                        );
-
+    public ClassSubjectResponse activate(Long id) {
+        ClassSubject entity = getOrganizationClassSubject(id, currentOrganizationId());
         entity.setActive(true);
-
-        return classSubjectMapper.toResponse(
-                classSubjectRepository.save(entity)
-        );
+        return classSubjectMapper.toResponse(classSubjectRepository.save(entity));
     }
 
-
-    // =========================================================
-    // DEACTIVATE
-    // =========================================================
-
     @Override
-    public ClassSubjectResponse deactivate(
-            Long id
-    ) {
-
-        ClassSubject entity =
-                classSubjectRepository
-                        .findById(id)
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Class Subject not found."
-                                )
-                        );
-
+    public ClassSubjectResponse deactivate(Long id) {
+        ClassSubject entity = getOrganizationClassSubject(id, currentOrganizationId());
         entity.setActive(false);
-
-        return classSubjectMapper.toResponse(
-                classSubjectRepository.save(entity)
-        );
+        return classSubjectMapper.toResponse(classSubjectRepository.save(entity));
     }
 
-
-    // =========================================================
-    // DELETE / SOFT DELETE
-    // =========================================================
-
     @Override
-    public void delete(
-            Long id
-    ) {
-
-        ClassSubject entity =
-                classSubjectRepository
-                        .findById(id)
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Class Subject not found."
-                                )
-                        );
-
+    public void delete(Long id) {
+        ClassSubject entity = getOrganizationClassSubject(id, currentOrganizationId());
         entity.setActive(false);
-
         classSubjectRepository.save(entity);
-    }
-
-
-    // =========================================================
-    // VALIDATION
-    // =========================================================
-
-    private void validateRequest(
-            ClassSubjectRequest request
-    ) {
-
-        if (request == null) {
-            throw new BusinessException(
-                    "Request cannot be null."
-            );
-        }
-
-        if (request.organizationId() == null) {
-            throw new BusinessException(
-                    "Organization is required."
-            );
-        }
-
-        if (request.academicSessionId() == null) {
-            throw new BusinessException(
-                    "Academic Session is required."
-            );
-        }
-
-        if (request.classRoomId() == null) {
-            throw new BusinessException(
-                    "Class is required."
-            );
-        }
-
-        if (request.subjectId() == null) {
-            throw new BusinessException(
-                    "Subject is required."
-            );
-        }
-    }
-
-
-    private void validateRequest(
-            ClassSubjectUpdateRequest request
-    ) {
-
-        if (request == null) {
-            throw new BusinessException(
-                    "Request cannot be null."
-            );
-        }
-
-        if (request.organizationId() == null) {
-            throw new BusinessException(
-                    "Organization is required."
-            );
-        }
-
-        if (request.academicSessionId() == null) {
-            throw new BusinessException(
-                    "Academic Session is required."
-            );
-        }
-
-        if (request.classRoomId() == null) {
-            throw new BusinessException(
-                    "Class is required."
-            );
-        }
-
-        if (request.subjectId() == null) {
-            throw new BusinessException(
-                    "Subject is required."
-            );
-        }
-    }
-
-
-    // =========================================================
-    // ORGANIZATION CONSISTENCY
-    // =========================================================
-
-    private void validateOrganizationConsistency(
-            Organization organization,
-            AcademicSession academicSession,
-            ClassRoom classRoom,
-            Subject subject
-    ) {
-
-        Long organizationId =
-                organization.getId();
-
-        if (!organizationId.equals(
-                getOrganizationId(academicSession)
-        )) {
-            throw new BusinessException(
-                    "Academic Session does not belong to Organization."
-            );
-        }
-
-        if (!organizationId.equals(
-                getOrganizationId(classRoom)
-        )) {
-            throw new BusinessException(
-                    "Class does not belong to Organization."
-            );
-        }
-
-        if (!organizationId.equals(
-                getOrganizationId(subject)
-        )) {
-            throw new BusinessException(
-                    "Subject does not belong to Organization."
-            );
-        }
-
-        if (classRoom.getAcademicSession() != null) {
-
-            Long classSessionId =
-                    classRoom
-                            .getAcademicSession()
-                            .getId();
-
-            if (!classSessionId.equals(
-                    academicSession.getId()
-            )) {
-                throw new BusinessException(
-                        "Class does not belong to the selected Academic Session."
-                );
-            }
-        }
-
-        if (subject.getAcademicSession() != null) {
-
-            Long subjectSessionId =
-                    subject
-                            .getAcademicSession()
-                            .getId();
-
-            if (!subjectSessionId.equals(
-                    academicSession.getId()
-            )) {
-                throw new BusinessException(
-                        "Subject does not belong to the selected Academic Session."
-                );
-            }
-        }
-    }
-
-
-    // =========================================================
-    // ORGANIZATION HELPERS
-    // =========================================================
-
-    private Long getOrganizationId(
-            AcademicSession academicSession
-    ) {
-
-        return academicSession
-                .getOrganization()
-                .getId();
-    }
-
-
-    private Long getOrganizationId(
-            ClassRoom classRoom
-    ) {
-
-        return classRoom
-                .getOrganization()
-                .getId();
-    }
-
-
-    private Long getOrganizationId(
-            Subject subject
-    ) {
-
-        return subject
-                .getOrganization()
-                .getId();
     }
 }

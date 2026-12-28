@@ -10,6 +10,7 @@ import com.smartexam.staff.document.entity.StaffDocumentType;
 import com.smartexam.staff.document.mapper.StaffDocumentTypeMapper;
 import com.smartexam.staff.document.repository.StaffDocumentTypeRepository;
 import com.smartexam.staff.document.service.StaffDocumentTypeService;
+import com.smartexam.security.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -29,6 +30,28 @@ public class StaffDocumentTypeServiceImpl
     private final StaffDocumentTypeRepository documentTypeRepository;
     private final StaffDocumentTypeMapper documentTypeMapper;
     private final OrganizationRepository organizationRepository;
+    private final CurrentUserService currentUserService;
+
+    private Long currentOrganizationId() {
+        Long id = currentUserService.getOrganizationId();
+        if (id == null) {
+            throw new BusinessException("Authenticated user has no organization.");
+        }
+        return id;
+    }
+
+    private Long requireOrganizationId(Long requestedId) {
+        Long currentId = currentOrganizationId();
+        if (requestedId != null && !currentId.equals(requestedId)) {
+            throw new BusinessException("You cannot access another organization's records.");
+        }
+        return currentId;
+    }
+
+    private StaffDocumentType findType(Long id) {
+        return documentTypeRepository.findByIdAndOrganizationId(id, currentOrganizationId())
+                .orElseThrow(() -> new BusinessException("Document type not found: " + id));
+    }
 
     @Override
     public StaffDocumentTypeResponse create(
@@ -43,9 +66,11 @@ public class StaffDocumentTypeServiceImpl
 
         String code = normalizeCode(request.code());
 
+        Long organizationId = requireOrganizationId(request.organizationId());
+
         if (documentTypeRepository
                 .existsByOrganizationIdAndCode(
-                        request.organizationId(),
+                        organizationId,
                         code
                 )) {
 
@@ -56,11 +81,11 @@ public class StaffDocumentTypeServiceImpl
 
         Organization organization =
                 organizationRepository
-                        .findById(request.organizationId())
+                        .findById(organizationId)
                         .orElseThrow(() ->
                                 new BusinessException(
                                         "Organization not found: "
-                                                + request.organizationId()
+                                                + organizationId
                                 )
                         );
 
@@ -86,17 +111,9 @@ public class StaffDocumentTypeServiceImpl
     ) {
 
         StaffDocumentType entity =
-                documentTypeRepository.findById(id)
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Document type not found: " + id
-                                )
-                        );
+                findType(id);
 
-        Long organizationId =
-                request.organizationId() != null
-                        ? request.organizationId()
-                        : entity.getOrganization().getId();
+        Long organizationId = requireOrganizationId(request.organizationId());
 
         Organization organization =
                 organizationRepository
@@ -145,12 +162,7 @@ public class StaffDocumentTypeServiceImpl
     ) {
 
         StaffDocumentType entity =
-                documentTypeRepository.findById(id)
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Document type not found: " + id
-                                )
-                        );
+                findType(id);
 
         return documentTypeMapper.toResponse(entity);
     }
@@ -160,7 +172,7 @@ public class StaffDocumentTypeServiceImpl
     public List<StaffDocumentTypeResponse> getAll() {
 
         return documentTypeMapper.toResponseList(
-                documentTypeRepository.findAll()
+                documentTypeRepository.findByOrganizationId(currentOrganizationId())
         );
     }
 
@@ -186,7 +198,7 @@ public class StaffDocumentTypeServiceImpl
                 );
 
         return documentTypeRepository
-                .findAll(pageable)
+                .findByOrganizationId(currentOrganizationId(), pageable)
                 .map(documentTypeMapper::toResponse);
     }
 
@@ -198,7 +210,7 @@ public class StaffDocumentTypeServiceImpl
 
         return documentTypeMapper.toResponseList(
                 documentTypeRepository
-                        .findByOrganizationId(organizationId)
+                        .findByOrganizationId(requireOrganizationId(organizationId))
         );
     }
 
@@ -208,12 +220,7 @@ public class StaffDocumentTypeServiceImpl
     ) {
 
         StaffDocumentType entity =
-                documentTypeRepository.findById(id)
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Document type not found: " + id
-                                )
-                        );
+                findType(id);
 
         entity.setActive(true);
 
@@ -228,12 +235,7 @@ public class StaffDocumentTypeServiceImpl
     ) {
 
         StaffDocumentType entity =
-                documentTypeRepository.findById(id)
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Document type not found: " + id
-                                )
-                        );
+                findType(id);
 
         entity.setActive(false);
 
@@ -246,12 +248,7 @@ public class StaffDocumentTypeServiceImpl
     public void delete(Long id) {
 
         StaffDocumentType entity =
-                documentTypeRepository.findById(id)
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Document type not found: " + id
-                                )
-                        );
+                findType(id);
 
         documentTypeRepository.delete(entity);
     }

@@ -10,10 +10,12 @@ import com.smartexam.gradingsystem.repository.GradingSystemRepository;
 import com.smartexam.gradingsystem.service.GradingSystemService;
 import com.smartexam.organization.entity.Organization;
 import com.smartexam.organization.repository.OrganizationRepository;
+import com.smartexam.security.service.CurrentUserService;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -30,19 +32,37 @@ public class GradingSystemServiceImpl implements GradingSystemService {
     private final GradingSystemRepository gradingSystemRepository;
     private final OrganizationRepository organizationRepository;
     private final GradingSystemMapper mapper;
+    private final CurrentUserService currentUserService;
+
+    private Long currentOrganizationId() {
+        Long organizationId = currentUserService.getOrganizationId();
+        if (organizationId == null) {
+            throw new IllegalStateException("Authenticated user has no organization");
+        }
+        return organizationId;
+    }
+
+    private void validateRequestedOrganization(Long requestedOrganizationId) {
+        Long currentId = currentOrganizationId();
+        if (requestedOrganizationId != null && !currentId.equals(requestedOrganizationId)) {
+            throw new AccessDeniedException("You cannot access another organization's grading systems.");
+        }
+    }
+
 
     @Override
     public GradingSystemResponse create(GradingSystemRequest request) {
+        Long organizationId = currentOrganizationId();
         Organization organization = organizationRepository
-                .findById(request.organizationId())
+                .findById(organizationId)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Organization not found: " + request.organizationId()
+                        "Organization not found: " + organizationId
                 ));
 
         String code = normalizeCode(request.code());
 
         if (gradingSystemRepository.existsByOrganization_IdAndCode(
-                request.organizationId(), code)) {
+                organizationId, code)) {
             throw new IllegalArgumentException(
                     "Grading system code already exists: " + code
             );
@@ -59,21 +79,17 @@ public class GradingSystemServiceImpl implements GradingSystemService {
 
     @Override
     public GradingSystemResponse update(Long id, GradingSystemRequest request) {
-        GradingSystem entity = gradingSystemRepository.findById(id)
+        Long organizationId = currentOrganizationId();
+        GradingSystem entity = gradingSystemRepository
+                .findByIdAndOrganization_Id(id, organizationId)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Grading system not found: " + id
                 ));
 
-        if (!entity.getOrganization().getId().equals(request.organizationId())) {
-            throw new IllegalArgumentException(
-                    "Grading system does not belong to the specified organization"
-            );
-        }
-
         String code = normalizeCode(request.code());
 
         if (gradingSystemRepository.existsByOrganization_IdAndCodeAndIdNot(
-                request.organizationId(), code, id)) {
+                organizationId, code, id)) {
             throw new IllegalArgumentException(
                     "Grading system code already exists: " + code
             );
@@ -88,7 +104,9 @@ public class GradingSystemServiceImpl implements GradingSystemService {
     @Override
     @Transactional(readOnly = true)
     public GradingSystemResponse getById(Long id) {
-        GradingSystem entity = gradingSystemRepository.findById(id)
+        Long organizationId = currentOrganizationId();
+        GradingSystem entity = gradingSystemRepository
+                .findByIdAndOrganization_Id(id, organizationId)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Grading system not found: " + id
                 ));
@@ -99,15 +117,7 @@ public class GradingSystemServiceImpl implements GradingSystemService {
     @Override
     @Transactional(readOnly = true)
     public List<GradingSystemResponse> getAll() {
-        return gradingSystemRepository.findAll()
-                .stream()
-                .map(mapper::toResponse)
-                .toList();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<GradingSystemResponse> getByOrganization(Long organizationId) {
+        Long organizationId = currentOrganizationId();
         return gradingSystemRepository.findByOrganization_Id(organizationId)
                 .stream()
                 .map(mapper::toResponse)
@@ -116,8 +126,21 @@ public class GradingSystemServiceImpl implements GradingSystemService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<GradingSystemResponse> getByOrganization(Long organizationId) {
+        validateRequestedOrganization(organizationId);
+        Long authenticatedOrganizationId = currentOrganizationId();
+        return gradingSystemRepository.findByOrganization_Id(authenticatedOrganizationId)
+                .stream()
+                .map(mapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<GradingSystemResponse> getActiveByOrganization(Long organizationId) {
-        return gradingSystemRepository.findByOrganization_IdAndActiveTrue(organizationId)
+        validateRequestedOrganization(organizationId);
+        Long authenticatedOrganizationId = currentOrganizationId();
+        return gradingSystemRepository.findByOrganization_IdAndActiveTrue(authenticatedOrganizationId)
                 .stream()
                 .map(mapper::toResponse)
                 .toList();
@@ -143,7 +166,8 @@ public class GradingSystemServiceImpl implements GradingSystemService {
     }
 
     private GradingSystem findEntity(Long id) {
-        return gradingSystemRepository.findById(id)
+        Long organizationId = currentOrganizationId();
+        return gradingSystemRepository.findByIdAndOrganization_Id(id, organizationId)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Grading system not found: " + id
                 ));

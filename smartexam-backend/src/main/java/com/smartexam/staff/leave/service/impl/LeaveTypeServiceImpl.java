@@ -8,6 +8,7 @@ import com.smartexam.staff.leave.repository.LeaveTypeRepository;
 import com.smartexam.staff.leave.service.LeaveTypeService;
 import com.smartexam.organization.entity.Organization;
 import com.smartexam.organization.repository.OrganizationRepository;
+import com.smartexam.security.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
@@ -23,23 +24,51 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
     private final LeaveTypeRepository leaveTypeRepository;
     private final LeaveTypeMapper leaveTypeMapper;
     private final OrganizationRepository organizationRepository;
+    private final CurrentUserService currentUserService;
+
+    private Long currentOrganizationId() {
+        Long organizationId = currentUserService.getOrganizationId();
+        if (organizationId == null) {
+            throw new IllegalStateException(
+                    "Authenticated user is not associated with an organization");
+        }
+        return organizationId;
+    }
+
+    private LeaveType getOrganizationLeaveType(Long id, Long organizationId) {
+        return leaveTypeRepository.findByIdAndOrganizationId(id, organizationId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Leave type not found: " + id));
+    }
+
+    private void validateRequestedOrganization(Long requestedOrganizationId,
+            Long authenticatedOrganizationId) {
+        if (requestedOrganizationId != null
+                && !authenticatedOrganizationId.equals(requestedOrganizationId)) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "You are not allowed to access another organization's leave types.");
+        }
+    }
 
 
     @Override
     public LeaveTypeResponse create(LeaveTypeRequest request) {
 
+        Long organizationId = currentOrganizationId();
+        validateRequestedOrganization(request.organizationId(), organizationId);
+
         validateDuplicateCode(
-                request.organizationId(),
+                organizationId,
                 request.code(),
                 null
         );
 
         Organization organization =
-                organizationRepository.findById(request.organizationId())
+                organizationRepository.findById(organizationId)
                         .orElseThrow(() ->
                                 new IllegalArgumentException(
                                         "Organization not found: "
-                                                + request.organizationId()
+                                                + organizationId
                                 )
                         );
 
@@ -79,18 +108,10 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
             LeaveTypeUpdateRequest request
     ) {
 
-        LeaveType entity =
-                leaveTypeRepository.findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Leave type not found: " + id
-                                )
-                        );
+        Long organizationId = currentOrganizationId();
+        validateRequestedOrganization(request.organizationId(), organizationId);
 
-        Long organizationId =
-                request.organizationId() != null
-                        ? request.organizationId()
-                        : entity.getOrganization().getId();
+        LeaveType entity = getOrganizationLeaveType(id, organizationId);
 
         validateDuplicateCode(
                 organizationId,
@@ -125,13 +146,8 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
     @Transactional(readOnly = true)
     public LeaveTypeResponse getById(Long id) {
 
-        LeaveType entity =
-                leaveTypeRepository.findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Leave type not found: " + id
-                                )
-                        );
+        Long organizationId = currentOrganizationId();
+        LeaveType entity = getOrganizationLeaveType(id, organizationId);
 
         return leaveTypeMapper.toResponse(entity);
     }
@@ -141,13 +157,15 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
     @Transactional(readOnly = true)
     public List<LeaveTypeResponse> getAll() {
 
+        Long organizationId = currentOrganizationId();
+
         List<LeaveType> entities =
-                leaveTypeRepository.findAll(
-                        Sort.by(
-                                Sort.Direction.ASC,
-                                "name"
-                        )
-                );
+                leaveTypeRepository.findByOrganizationId(organizationId)
+                        .stream()
+                        .sorted(java.util.Comparator.comparing(
+                                LeaveType::getName,
+                                java.util.Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+                        .toList();
 
         return leaveTypeMapper.toResponseList(
                 entities
@@ -176,8 +194,10 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
                         Sort.by(sortDirection, sortBy)
                 );
 
+        Long organizationId = currentOrganizationId();
+
         Page<LeaveType> result =
-                leaveTypeRepository.findAll(pageable);
+                leaveTypeRepository.findByOrganizationId(organizationId, pageable);
 
         return result.map(
                 leaveTypeMapper::toResponse
@@ -191,9 +211,11 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
             Long organizationId
     ) {
 
+        Long authenticatedOrganizationId = currentOrganizationId();
+        validateRequestedOrganization(organizationId, authenticatedOrganizationId);
+
         return leaveTypeMapper.toResponseList(
-                leaveTypeRepository
-                        .findByOrganizationId(organizationId)
+                leaveTypeRepository.findByOrganizationId(authenticatedOrganizationId)
         );
     }
 
@@ -201,13 +223,8 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
     @Override
     public LeaveTypeResponse activate(Long id) {
 
-        LeaveType entity =
-                leaveTypeRepository.findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Leave type not found: " + id
-                                )
-                        );
+        Long organizationId = currentOrganizationId();
+        LeaveType entity = getOrganizationLeaveType(id, organizationId);
 
         entity.setActive(true);
 
@@ -220,13 +237,8 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
     @Override
     public LeaveTypeResponse deactivate(Long id) {
 
-        LeaveType entity =
-                leaveTypeRepository.findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Leave type not found: " + id
-                                )
-                        );
+        Long organizationId = currentOrganizationId();
+        LeaveType entity = getOrganizationLeaveType(id, organizationId);
 
         entity.setActive(false);
 
@@ -239,13 +251,8 @@ public class LeaveTypeServiceImpl implements LeaveTypeService {
     @Override
     public void delete(Long id) {
 
-        LeaveType entity =
-                leaveTypeRepository.findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Leave type not found: " + id
-                                )
-                        );
+        Long organizationId = currentOrganizationId();
+        LeaveType entity = getOrganizationLeaveType(id, organizationId);
 
         leaveTypeRepository.delete(entity);
     }

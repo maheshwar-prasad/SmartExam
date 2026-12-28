@@ -22,6 +22,7 @@ import com.smartexam.teacherSubjectAssignment.mapper.TeacherSubjectAssignmentMap
 import com.smartexam.teacherSubjectAssignment.repository.TeacherSubjectAssignmentRepository;
 import com.smartexam.teacherSubjectAssignment.service.TeacherSubjectAssignmentService;
 import com.smartexam.teacherSubjectAssignment.specification.TeacherSubjectAssignmentSpecification;
+import com.smartexam.security.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -49,27 +50,82 @@ public class TeacherSubjectAssignmentServiceImpl
     private final ClassRoomRepository classRoomRepository;
     private final SectionRepository sectionRepository;
     private final AcademicSessionRepository academicSessionRepository;
+    private final CurrentUserService currentUserService;
+
+    private Long currentOrganizationId() {
+        Long organizationId = currentUserService.getOrganizationId();
+        if (organizationId == null) {
+            throw new IllegalStateException(
+                    "Authenticated user is not associated with an organization.");
+        }
+        return organizationId;
+    }
+
+    private TeacherSubjectAssignment getOrganizationAssignment(Long id, Long organizationId) {
+        return repository.findByIdAndOrganizationId(id, organizationId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Teacher Subject Assignment", id));
+    }
+
+    private Teacher getOrganizationTeacher(Long id, Long organizationId) {
+        Teacher entity = teacherRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Teacher", id));
+        if (entity.getOrganization() == null
+                || !organizationId.equals(entity.getOrganization().getId())) {
+            throw new ResourceNotFoundException("Teacher", id);
+        }
+        return entity;
+    }
+
+    private Subject getOrganizationSubject(Long id, Long organizationId) {
+        Subject entity = subjectRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Subject", id));
+        if (entity.getOrganization() == null
+                || !organizationId.equals(entity.getOrganization().getId())) {
+            throw new ResourceNotFoundException("Subject", id);
+        }
+        return entity;
+    }
+
+    private ClassRoom getOrganizationClassRoom(Long id, Long organizationId) {
+        return classRoomRepository.findByIdAndOrganizationId(id, organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("ClassRoom", id));
+    }
+
+    private Section getOrganizationSection(Long id, Long organizationId) {
+        return sectionRepository.findByIdAndOrganizationId(id, organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Section", id));
+    }
+
+    private AcademicSession getOrganizationSession(Long id, Long organizationId) {
+        return academicSessionRepository.findByIdAndOrganizationId(id, organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Academic Session", id));
+    }
 
     @Override
     public TeacherSubjectAssignmentResponse create(
             TeacherSubjectAssignmentRequest request) {
 
-        log.info("Assigning Teacher {} to Subject {}", request.getTeacherId(), request.getSubjectId());
+        Long organizationId = currentOrganizationId();
+        log.info("Assigning Teacher {} to Subject {} for organization {}",
+                request.getTeacherId(), request.getSubjectId(), organizationId);
 
-        if (repository.existsByTeacherIdAndSubjectIdAndClassRoomIdAndSectionIdAndAcademicSessionId(request.getTeacherId(), request.getSubjectId(), request.getClassRoomId(), request.getSectionId(), request.getAcademicSessionId())) {
+        if (repository.existsByTeacherIdAndSubjectIdAndClassRoomIdAndSectionIdAndAcademicSessionIdAndAcademicSessionOrganizationId(
+                request.getTeacherId(), request.getSubjectId(), request.getClassRoomId(),
+                request.getSectionId(), request.getAcademicSessionId(), organizationId)) {
 
             throw new DuplicateResourceException("Teacher Subject Assignment", "already exists");
         }
 
-        Teacher teacher = teacherRepository.findById(request.getTeacherId()).orElseThrow(() -> new ResourceNotFoundException("Teacher", request.getTeacherId()));
+        Teacher teacher = getOrganizationTeacher(request.getTeacherId(), organizationId);
 
-        Subject subject = subjectRepository.findById(request.getSubjectId()).orElseThrow(() -> new ResourceNotFoundException("Subject", request.getSubjectId()));
+        Subject subject = getOrganizationSubject(request.getSubjectId(), organizationId);
 
-        ClassRoom classRoom = classRoomRepository.findById(request.getClassRoomId()).orElseThrow(() -> new ResourceNotFoundException("ClassRoom", request.getClassRoomId()));
+        ClassRoom classRoom = classRoomRepository.findByIdAndOrganizationId(request.getClassRoomId(), organizationId).orElseThrow(() -> new ResourceNotFoundException("ClassRoom", request.getClassRoomId()));
 
-        Section section = sectionRepository.findById(request.getSectionId()).orElseThrow(() -> new ResourceNotFoundException("Section", request.getSectionId()));
+        Section section = sectionRepository.findByIdAndOrganizationId(request.getSectionId(), organizationId).orElseThrow(() -> new ResourceNotFoundException("Section", request.getSectionId()));
 
-        AcademicSession session = academicSessionRepository.findById(request.getAcademicSessionId()).orElseThrow(() -> new ResourceNotFoundException("Academic Session", request.getAcademicSessionId()));
+        AcademicSession session = academicSessionRepository.findByIdAndOrganizationId(request.getAcademicSessionId(), organizationId).orElseThrow(() -> new ResourceNotFoundException("Academic Session", request.getAcademicSessionId()));
 
         if (!teacher.getOrganization().getId()
                 .equals(subject.getOrganization().getId())) {
@@ -113,10 +169,11 @@ public class TeacherSubjectAssignmentServiceImpl
         if (Boolean.TRUE.equals(request.getClassTeacher())) {
 
             boolean alreadyExists =
-                    repository.existsByClassRoomIdAndSectionIdAndAcademicSessionIdAndClassTeacherTrue(
+                    repository.existsByClassRoomIdAndSectionIdAndAcademicSessionIdAndClassTeacherTrueAndAcademicSessionOrganizationId(
                             request.getClassRoomId(),
                             request.getSectionId(),
-                            request.getAcademicSessionId());
+                            request.getAcademicSessionId(),
+                            organizationId);
 
             if (alreadyExists) {
 
@@ -147,13 +204,10 @@ public class TeacherSubjectAssignmentServiceImpl
             Long id,
             TeacherSubjectAssignmentUpdateRequest request) {
 
-        log.info("Updating Teacher Subject Assignment : {}", id);
+        Long organizationId = currentOrganizationId();
+        log.info("Updating Teacher Subject Assignment : {} for organization {}", id, organizationId);
 
-        TeacherSubjectAssignment assignment = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Teacher Subject Assignment",
-                                id));
+        TeacherSubjectAssignment assignment = getOrganizationAssignment(id, organizationId);
 
         Teacher teacher = assignment.getTeacher();
         Subject subject = assignment.getSubject();
@@ -164,27 +218,19 @@ public class TeacherSubjectAssignmentServiceImpl
         // Update Teacher
         if (request.getTeacherId() != null) {
 
-            teacher = teacherRepository.findById(request.getTeacherId())
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException(
-                                    "Teacher",
-                                    request.getTeacherId()));
+            teacher = getOrganizationTeacher(request.getTeacherId(), organizationId);
         }
 
         // Update Subject
         if (request.getSubjectId() != null) {
 
-            subject = subjectRepository.findById(request.getSubjectId())
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException(
-                                    "Subject",
-                                    request.getSubjectId()));
+            subject = getOrganizationSubject(request.getSubjectId(), organizationId);
         }
 
         // Update ClassRoom
         if (request.getClassRoomId() != null) {
 
-            classRoom = classRoomRepository.findById(request.getClassRoomId())
+            classRoom = classRoomRepository.findByIdAndOrganizationId(request.getClassRoomId(), organizationId)
                     .orElseThrow(() ->
                             new ResourceNotFoundException(
                                     "ClassRoom",
@@ -194,7 +240,7 @@ public class TeacherSubjectAssignmentServiceImpl
         // Update Section
         if (request.getSectionId() != null) {
 
-            section = sectionRepository.findById(request.getSectionId())
+            section = sectionRepository.findByIdAndOrganizationId(request.getSectionId(), organizationId)
                     .orElseThrow(() ->
                             new ResourceNotFoundException(
                                     "Section",
@@ -204,7 +250,7 @@ public class TeacherSubjectAssignmentServiceImpl
         // Update Academic Session
         if (request.getAcademicSessionId() != null) {
 
-            session = academicSessionRepository.findById(request.getAcademicSessionId())
+            session = academicSessionRepository.findByIdAndOrganizationId(request.getAcademicSessionId(), organizationId)
                     .orElseThrow(() ->
                             new ResourceNotFoundException(
                                     "Academic Session",
@@ -213,12 +259,13 @@ public class TeacherSubjectAssignmentServiceImpl
 
         // Duplicate Validation
         boolean duplicate = repository
-                .existsByTeacherIdAndSubjectIdAndClassRoomIdAndSectionIdAndAcademicSessionIdAndIdNot(
+                .existsByTeacherIdAndSubjectIdAndClassRoomIdAndSectionIdAndAcademicSessionIdAndAcademicSessionOrganizationIdAndIdNot(
                         teacher.getId(),
                         subject.getId(),
                         classRoom.getId(),
                         section.getId(),
                         session.getId(),
+                        organizationId,
                         id);
 
         if (duplicate) {
@@ -267,10 +314,11 @@ public class TeacherSubjectAssignmentServiceImpl
         if (classTeacher) {
 
             boolean exists = repository
-                    .existsByClassRoomIdAndSectionIdAndAcademicSessionIdAndClassTeacherTrueAndIdNot(
+                    .existsByClassRoomIdAndSectionIdAndAcademicSessionIdAndClassTeacherTrueAndAcademicSessionOrganizationIdAndIdNot(
                             classRoom.getId(),
                             section.getId(),
                             session.getId(),
+                            organizationId,
                             id);
 
             if (exists) {
@@ -302,11 +350,9 @@ public class TeacherSubjectAssignmentServiceImpl
 
         log.info("Fetching Teacher Subject Assignment : {}", id);
 
-        TeacherSubjectAssignment assignment = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Teacher Subject Assignment",
-                                id));
+        Long organizationId = currentOrganizationId();
+        TeacherSubjectAssignment assignment =
+                getOrganizationAssignment(id, organizationId);
 
         return mapper.toResponse(assignment);
     }
@@ -317,8 +363,9 @@ public class TeacherSubjectAssignmentServiceImpl
 
         log.info("Fetching all Teacher Subject Assignments");
 
+        Long organizationId = currentOrganizationId();
         return mapper.toResponseList(
-                repository.findAll());
+                repository.findAllByAcademicSessionOrganizationId(organizationId));
     }
 
     @Override
@@ -335,9 +382,10 @@ public class TeacherSubjectAssignmentServiceImpl
                 ? Sort.by(sortBy).descending()
                 : Sort.by(sortBy).ascending();
 
+        Long organizationId = currentOrganizationId();
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        return repository.findAll(pageable)
+        return repository.findAllByAcademicSessionOrganizationId(organizationId, pageable)
                 .map(mapper::toResponse);
     }
 
@@ -348,8 +396,17 @@ public class TeacherSubjectAssignmentServiceImpl
 
         log.info("Searching Teacher Subject Assignments");
 
+        Long organizationId = currentOrganizationId();
+
+        Specification<TeacherSubjectAssignment> organizationSpecification =
+                (root, query, criteriaBuilder) ->
+                        criteriaBuilder.equal(
+                                root.get("academicSession").get("organization").get("id"),
+                                organizationId);
+
         Specification<TeacherSubjectAssignment> specification =
-                TeacherSubjectAssignmentSpecification.hasKeyword(request.getKeyword())
+                organizationSpecification
+                        .and(TeacherSubjectAssignmentSpecification.hasKeyword(request.getKeyword()))
                         .and(TeacherSubjectAssignmentSpecification.hasTeacher(request.getTeacherId()))
                         .and(TeacherSubjectAssignmentSpecification.hasSubject(request.getSubjectId()))
                         .and(TeacherSubjectAssignmentSpecification.hasClassRoom(request.getClassRoomId()))
@@ -376,11 +433,9 @@ public class TeacherSubjectAssignmentServiceImpl
 
         log.info("Activating Teacher Subject Assignment : {}", id);
 
-        TeacherSubjectAssignment assignment = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Teacher Subject Assignment",
-                                id));
+        Long organizationId = currentOrganizationId();
+        TeacherSubjectAssignment assignment =
+                getOrganizationAssignment(id, organizationId);
 
         assignment.setActive(true);
 
@@ -393,11 +448,9 @@ public class TeacherSubjectAssignmentServiceImpl
 
         log.info("Deactivating Teacher Subject Assignment : {}", id);
 
-        TeacherSubjectAssignment assignment = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Teacher Subject Assignment",
-                                id));
+        Long organizationId = currentOrganizationId();
+        TeacherSubjectAssignment assignment =
+                getOrganizationAssignment(id, organizationId);
 
         assignment.setActive(false);
 
@@ -410,11 +463,9 @@ public class TeacherSubjectAssignmentServiceImpl
 
         log.info("Deleting Teacher Subject Assignment : {}", id);
 
-        TeacherSubjectAssignment assignment = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Teacher Subject Assignment",
-                                id));
+        Long organizationId = currentOrganizationId();
+        TeacherSubjectAssignment assignment =
+                getOrganizationAssignment(id, organizationId);
 
         assignment.setActive(false);
 

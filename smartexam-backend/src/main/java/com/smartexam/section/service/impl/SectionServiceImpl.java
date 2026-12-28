@@ -17,9 +17,13 @@ import com.smartexam.section.mapper.SectionMapper;
 import com.smartexam.section.repository.SectionRepository;
 import com.smartexam.section.service.SectionService;
 import com.smartexam.section.specification.SectionSpecification;
+import com.smartexam.security.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,175 +37,140 @@ import java.util.List;
 public class SectionServiceImpl implements SectionService {
 
     private final SectionRepository repository;
-
     private final SectionMapper mapper;
-
     private final OrganizationRepository organizationRepository;
-
     private final AcademicSessionRepository academicSessionRepository;
-
     private final ClassRoomRepository classRoomRepository;
+    private final CurrentUserService currentUserService;
+
+    private Long currentOrganizationId() {
+        Long organizationId = currentUserService.getOrganizationId();
+        if (organizationId == null) {
+            throw new IllegalStateException("Authenticated user is not associated with an organization");
+        }
+        return organizationId;
+    }
+
+    private Section getOrganizationSection(Long id) {
+        Long organizationId = currentOrganizationId();
+
+        return repository.findByIdAndOrganizationId(id, organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Section", id));
+    }
+
+    private Organization getOrganization(Long organizationId) {
+        return organizationRepository.findById(organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Organization", organizationId));
+    }
+
+    private AcademicSession getOrganizationAcademicSession(Long sessionId, Long organizationId) {
+        return academicSessionRepository.findByIdAndOrganizationId(sessionId, organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Academic Session", sessionId));
+    }
+
+    private ClassRoom getOrganizationClassRoom(Long classRoomId, Long organizationId) {
+        return classRoomRepository.findByIdAndOrganizationId(classRoomId, organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("ClassRoom", classRoomId));
+    }
+
+    private void validateClassRoomSession(ClassRoom classRoom, AcademicSession session) {
+        if (classRoom.getAcademicSession() == null
+                || !classRoom.getAcademicSession().getId().equals(session.getId())) {
+            throw new IllegalArgumentException(
+                    "The selected academic session does not belong to the selected class");
+        }
+    }
 
     @Override
-    public SectionResponse create(
-            SectionRequest request) {
+    public SectionResponse create(SectionRequest request) {
+        Long organizationId = currentOrganizationId();
 
         log.info("Creating Section : {}", request.getName());
 
-        if (repository.existsByCodeIgnoreCaseAndOrganizationId(
-                request.getCode(),
-                request.getOrganizationId())) {
+        Organization organization = getOrganization(organizationId);
+        AcademicSession session =
+                getOrganizationAcademicSession(request.getAcademicSessionId(), organizationId);
+        ClassRoom classRoom =
+                getOrganizationClassRoom(request.getClassRoomId(), organizationId);
 
-            throw new DuplicateResourceException(
-                    "Section Code",
-                    request.getCode());
+        validateClassRoomSession(classRoom, session);
+
+        if (repository.existsByCodeIgnoreCaseAndOrganizationId(
+                request.getCode(), organizationId)) {
+            throw new DuplicateResourceException("Section Code", request.getCode());
         }
 
         if (repository.existsByNameIgnoreCaseAndClassRoomId(
-                request.getName(),
-                request.getClassRoomId())) {
-
-            throw new DuplicateResourceException(
-                    "Section Name",
-                    request.getName());
+                request.getName(), classRoom.getId())) {
+            throw new DuplicateResourceException("Section Name", request.getName());
         }
 
-        Organization organization =
-                organizationRepository.findById(
-                                request.getOrganizationId())
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Organization",
-                                        request.getOrganizationId()));
-
-        AcademicSession session =
-                academicSessionRepository.findById(
-                                request.getAcademicSessionId())
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Academic Session",
-                                        request.getAcademicSessionId()));
-
-        ClassRoom classRoom =
-                classRoomRepository.findById(
-                                request.getClassRoomId())
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "ClassRoom",
-                                        request.getClassRoomId()));
-
         Section entity = mapper.toEntity(request);
-
         entity.setOrganization(organization);
-
         entity.setAcademicSession(session);
-
         entity.setClassRoom(classRoom);
-
         entity.setActive(true);
 
         Section saved = repository.save(entity);
 
         log.info("Section Created Successfully : {}", saved.getId());
-
         return mapper.toResponse(saved);
-
     }
 
     @Override
-    public SectionResponse update(
-            Long id,
-            SectionUpdateRequest request) {
+    public SectionResponse update(Long id, SectionUpdateRequest request) {
+        Long organizationId = currentOrganizationId();
 
         log.info("Updating Section : {}", id);
 
-        Section entity = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Section",
-                                id));
+        Section entity = getOrganizationSection(id);
 
-        if (request.getCode() != null &&
-                repository.existsByCodeIgnoreCaseAndOrganizationIdAndIdNot(
-                        request.getCode(),
-                        entity.getOrganization().getId(),
-                        id)) {
+        Organization organization = entity.getOrganization();
 
-            throw new DuplicateResourceException(
-                    "Section Code",
-                    request.getCode());
+        ClassRoom targetClassRoom = request.getClassRoomId() != null
+                ? getOrganizationClassRoom(request.getClassRoomId(), organizationId)
+                : entity.getClassRoom();
 
+        AcademicSession targetSession = request.getAcademicSessionId() != null
+                ? getOrganizationAcademicSession(request.getAcademicSessionId(), organizationId)
+                : entity.getAcademicSession();
+
+        validateClassRoomSession(targetClassRoom, targetSession);
+
+        if (request.getCode() != null
+                && repository.existsByCodeIgnoreCaseAndOrganizationIdAndIdNot(
+                request.getCode(), organizationId, id)) {
+            throw new DuplicateResourceException("Section Code", request.getCode());
         }
 
-        if (request.getName() != null &&
-                repository.existsByNameIgnoreCaseAndClassRoomIdAndIdNot(
-                        request.getName(),
-                        entity.getClassRoom().getId(),
-                        id)) {
-
-            throw new DuplicateResourceException(
-                    "Section Name",
-                    request.getName());
-
-        }
-
-        if (request.getAcademicSessionId() != null) {
-
-            AcademicSession session =
-                    academicSessionRepository.findById(
-                                    request.getAcademicSessionId())
-                            .orElseThrow(() ->
-                                    new ResourceNotFoundException(
-                                            "Academic Session",
-                                            request.getAcademicSessionId()));
-
-            entity.setAcademicSession(session);
-
-        }
-
-        if (request.getClassRoomId() != null) {
-
-            ClassRoom classRoom =
-                    classRoomRepository.findById(
-                                    request.getClassRoomId())
-                            .orElseThrow(() ->
-                                    new ResourceNotFoundException(
-                                            "ClassRoom",
-                                            request.getClassRoomId()));
-
-            entity.setClassRoom(classRoom);
-
+        if (request.getName() != null
+                && repository.existsByNameIgnoreCaseAndClassRoomIdAndIdNot(
+                request.getName(), targetClassRoom.getId(), id)) {
+            throw new DuplicateResourceException("Section Name", request.getName());
         }
 
         mapper.updateEntity(request, entity);
 
+        // Re-apply trusted, organization-scoped associations after mapping.
+        // A request or mapper must never be able to move a section to another tenant.
+        entity.setOrganization(organization);
+        entity.setClassRoom(targetClassRoom);
+        entity.setAcademicSession(targetSession);
+
         Section updated = repository.save(entity);
-
         return mapper.toResponse(updated);
-
     }
 
     @Override
     @Transactional(readOnly = true)
     public SectionResponse getById(Long id) {
-
-        Section entity = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Section",
-                                id));
-
-        return mapper.toResponse(entity);
-
+        return mapper.toResponse(getOrganizationSection(id));
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<SectionResponse> getAll() {
-
-        return mapper.toResponseList(
-                repository.findAll());
-
+        return mapper.toResponseList(repository.findByOrganizationId(currentOrganizationId()));
     }
 
     @Override
@@ -212,112 +181,75 @@ public class SectionServiceImpl implements SectionService {
             String sortBy,
             String direction) {
 
-        Sort sort = direction.equalsIgnoreCase("DESC")
+        Sort sort = "DESC".equalsIgnoreCase(direction)
                 ? Sort.by(sortBy).descending()
                 : Sort.by(sortBy).ascending();
 
-        Pageable pageable = PageRequest.of(
-                page,
-                size,
-                sort);
+        Pageable pageable = PageRequest.of(page, size, sort);
 
-        return repository.findAll(pageable)
+        Specification<Section> specification =
+                SectionSpecification.hasOrganization(currentOrganizationId());
+
+        return repository.findAll(specification, pageable)
                 .map(mapper::toResponse);
-
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Page<SectionResponse> search(
-            SectionSearchRequest request) {
+    public Page<SectionResponse> search(SectionSearchRequest request) {
+        Long organizationId = currentOrganizationId();
 
         Pageable pageable = PageRequest.of(
                 request.getPage(),
                 request.getSize(),
-                request.getDirection().equalsIgnoreCase("DESC")
+                "DESC".equalsIgnoreCase(request.getDirection())
                         ? Sort.by(request.getSortBy()).descending()
                         : Sort.by(request.getSortBy()).ascending());
 
         Specification<Section> specification =
-                (root, query, cb) -> cb.conjunction();
+                SectionSpecification.hasOrganization(organizationId);
 
         specification = specification.and(
-                SectionSpecification.hasKeyword(
-                        request.getKeyword()));
-
+                SectionSpecification.hasKeyword(request.getKeyword()));
         specification = specification.and(
-                SectionSpecification.hasOrganization(
-                        request.getOrganizationId()));
-
+                SectionSpecification.hasAcademicSession(request.getAcademicSessionId()));
         specification = specification.and(
-                SectionSpecification.hasAcademicSession(
-                        request.getAcademicSessionId()));
-
+                SectionSpecification.hasClassRoom(request.getClassRoomId()));
         specification = specification.and(
-                SectionSpecification.hasClassRoom(
-                        request.getClassRoomId()));
-
-        specification = specification.and(
-                SectionSpecification.isActive(
-                        request.getActive()));
+                SectionSpecification.isActive(request.getActive()));
 
         return repository.findAll(specification, pageable)
                 .map(mapper::toResponse);
-
     }
 
     @Override
     public SectionResponse activate(Long id) {
-
-        Section entity = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Section",
-                                id));
-
+        Section entity = getOrganizationSection(id);
         entity.setActive(true);
 
         Section updated = repository.save(entity);
-
         log.info("Section Activated : {}", id);
 
         return mapper.toResponse(updated);
-
     }
 
     @Override
     public SectionResponse deactivate(Long id) {
-
-        Section entity = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Section",
-                                id));
-
+        Section entity = getOrganizationSection(id);
         entity.setActive(false);
 
         Section updated = repository.save(entity);
-
         log.info("Section Deactivated : {}", id);
 
         return mapper.toResponse(updated);
-
     }
 
     @Override
     public void delete(Long id) {
-
-        Section entity = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Section",
-                                id));
-
+        Section entity = getOrganizationSection(id);
         entity.setActive(false);
-
         repository.save(entity);
 
         log.info("Section Soft Deleted : {}", id);
-
     }
 }

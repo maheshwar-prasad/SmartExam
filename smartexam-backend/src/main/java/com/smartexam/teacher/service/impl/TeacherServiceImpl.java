@@ -14,6 +14,7 @@ import com.smartexam.teacher.service.TeacherService;
 import com.smartexam.teacher.specification.TeacherSpecification;
 import com.smartexam.user.entity.User;
 import com.smartexam.user.repository.UserRepository;
+import com.smartexam.security.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -43,81 +44,94 @@ public class TeacherServiceImpl implements TeacherService {
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
     private final EmployeeRepository employeeRepository;
+    private final CurrentUserService currentUserService;
 
-//    @Override
-//    public TeacherResponse create(TeacherRequest request) {
-//        if (request.getEmail() != null &&
-//                repository.existsByEmailIgnoreCaseAndOrganizationId(
-//                        request.getEmail(),
-//                        request.getOrganizationId())) {
-//
-//            throw new DuplicateResourceException(
-//                    "Email",
-//                    request.getEmail());
-//        }
-//
-//        if (request.getMobile() != null &&
-//                repository.existsByMobileAndOrganizationId(
-//                        request.getMobile(),
-//                        request.getOrganizationId())) {
-//
-//            throw new DuplicateResourceException(
-//                    "Mobile",
-//                    request.getMobile());
-//        }
-//
-//        if (repository.existsByUserId(request.getUserId())) {
-//
-//            throw new BusinessException(
-//                    "User is already assigned to another Teacher.");
-//        }
-//
-//        Organization organization =
-//                organizationRepository.findById(
-//                                request.getOrganizationId())
-//                        .orElseThrow(() ->
-//                                new ResourceNotFoundException(
-//                                        "Organization",
-//                                        request.getOrganizationId()));
-//
-//        User user =
-//                userRepository.findById(
-//                                request.getUserId())
-//                        .orElseThrow(() ->
-//                                new ResourceNotFoundException(
-//                                        "User",
-//                                        request.getUserId()));
-//
-//        if (!organization.getId().equals(
-//                user.getOrganization().getId())) {
-//
-//            throw new BusinessException(
-//                    "User does not belong to Organization.");
-//        }
-//        Teacher teacher =
-//                mapper.toEntity(request);
-//        teacher.setEmployeeCode(
-//                "TMP-" + System.currentTimeMillis()
-//        );
-//
-//        teacher.setOrganization(organization);
-//        teacher.setUser(user);
-//        teacher.setActive(true);
-//        Teacher savedTeacher =
-//                repository.saveAndFlush(teacher);
-//        savedTeacher.setEmployeeCode(String.format("TCH-%05d", savedTeacher.getId()));
-//        savedTeacher = repository.save(savedTeacher);
-//
-//        return mapper.toResponse(savedTeacher);
-//    }
+    private Long currentOrganizationId() {
+        return currentUserService.getOrganizationId();
+    }
+
+    private Teacher getOrganizationTeacher(Long id) {
+        return repository.findByIdAndOrganizationId(id, currentOrganizationId())
+                .orElseThrow(() -> new ResourceNotFoundException("Teacher", id));
+    }
+
+
+    //    @Override
+    //    public TeacherResponse create(TeacherRequest request) {
+    //        if (request.getEmail() != null &&
+    //                repository.existsByEmailIgnoreCaseAndOrganizationId(
+    //                        request.getEmail(),
+    //                        request.getOrganizationId())) {
+    //
+    //            throw new DuplicateResourceException(
+    //                    "Email",
+    //                    request.getEmail());
+    //        }
+    //
+    //        if (request.getMobile() != null &&
+    //                repository.existsByMobileAndOrganizationId(
+    //                        request.getMobile(),
+    //                        request.getOrganizationId())) {
+    //
+    //            throw new DuplicateResourceException(
+    //                    "Mobile",
+    //                    request.getMobile());
+    //        }
+    //
+    //        if (repository.existsByUserId(request.getUserId())) {
+    //
+    //            throw new BusinessException(
+    //                    "User is already assigned to another Teacher.");
+    //        }
+    //
+    //        Organization organization =
+    //                organizationRepository.findById(
+    //                                request.getOrganizationId())
+    //                        .orElseThrow(() ->
+    //                                new ResourceNotFoundException(
+    //                                        "Organization",
+    //                                        request.getOrganizationId()));
+    //
+    //        User user =
+    //                userRepository.findById(
+    //                                request.getUserId())
+    //                        .orElseThrow(() ->
+    //                                new ResourceNotFoundException(
+    //                                        "User",
+    //                                        request.getUserId()));
+    //
+    //        if (!organization.getId().equals(
+    //                user.getOrganization().getId())) {
+    //
+    //            throw new BusinessException(
+    //                    "User does not belong to Organization.");
+    //        }
+    //        Teacher teacher =
+    //                mapper.toEntity(request);
+    //        teacher.setEmployeeCode(
+    //                "TMP-" + System.currentTimeMillis()
+    //        );
+    //
+    //        teacher.setOrganization(organization);
+    //        teacher.setUser(user);
+    //        teacher.setActive(true);
+    //        Teacher savedTeacher =
+    //                repository.saveAndFlush(teacher);
+    //        savedTeacher.setEmployeeCode(String.format("TCH-%05d", savedTeacher.getId()));
+    //        savedTeacher = repository.save(savedTeacher);
+    //
+    //        return mapper.toResponse(savedTeacher);
+    //    }
 
     @Override
     public TeacherResponse create(TeacherRequest request) {
 
+        Long organizationId = currentOrganizationId();
+
         if (request.getEmail() != null &&
                 repository.existsByEmailIgnoreCaseAndOrganizationId(
                         request.getEmail(),
-                        request.getOrganizationId())) {
+                        organizationId)) {
 
             throw new DuplicateResourceException(
                     "Email",
@@ -128,7 +142,7 @@ public class TeacherServiceImpl implements TeacherService {
         if (request.getMobile() != null &&
                 repository.existsByMobileAndOrganizationId(
                         request.getMobile(),
-                        request.getOrganizationId())) {
+                        organizationId)) {
 
             throw new DuplicateResourceException(
                     "Mobile",
@@ -141,20 +155,12 @@ public class TeacherServiceImpl implements TeacherService {
                     "User is already assigned to another Teacher."
             );
         }
-        if (employeeRepository.existsByOrganization_IdAndUser_Id(
-                request.getOrganizationId(),
-                request.getUserId())) {
-
-            throw new BusinessException(
-                    "This user is already assigned to an employee."
-            );
-        }
 
         Organization organization = organizationRepository
-                .findById(request.getOrganizationId())
+                .findById(organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Organization",
-                        request.getOrganizationId()
+                        organizationId
                 ));
 
         User user = userRepository
@@ -214,17 +220,9 @@ public class TeacherServiceImpl implements TeacherService {
             Long id,
             TeacherUpdateRequest request) {
 
-        Teacher teacher =
-                repository.findById(id)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Teacher",
-                                        id));
-
-        Long organizationId =
-                request.getOrganizationId() != null
-                        ? request.getOrganizationId()
-                        : teacher.getOrganization().getId();
+        Long organizationId = currentOrganizationId();
+        Teacher teacher = getOrganizationTeacher(id);
+        Organization originalOrganization = teacher.getOrganization();
 
         if (request.getEmployeeCode() != null &&
                 repository.existsByEmployeeCodeIgnoreCaseAndOrganizationIdAndIdNot(
@@ -259,19 +257,6 @@ public class TeacherServiceImpl implements TeacherService {
                     request.getMobile());
         }
 
-        if (request.getOrganizationId() != null) {
-
-            Organization organization =
-                    organizationRepository.findById(
-                                    request.getOrganizationId())
-                            .orElseThrow(() ->
-                                    new ResourceNotFoundException(
-                                            "Organization",
-                                            request.getOrganizationId()));
-
-            teacher.setOrganization(organization);
-        }
-
         if (request.getUserId() != null) {
 
             if (repository.existsByUserIdAndIdNot(
@@ -290,8 +275,8 @@ public class TeacherServiceImpl implements TeacherService {
                                             "User",
                                             request.getUserId()));
 
-            if (!teacher.getOrganization().getId().equals(
-                    user.getOrganization().getId())) {
+            if (user.getOrganization() == null
+                    || !organizationId.equals(user.getOrganization().getId())) {
 
                 throw new BusinessException(
                         "User does not belong to Organization.");
@@ -307,6 +292,7 @@ public class TeacherServiceImpl implements TeacherService {
 
         return mapper.toResponse(updated);*/
         mapper.updateEntity(request, teacher);
+        teacher.setOrganization(originalOrganization);
         Teacher updated = repository.save(teacher);
         syncEmployeeFromTeacher(updated);
         return mapper.toResponse(updated);
@@ -316,12 +302,7 @@ public class TeacherServiceImpl implements TeacherService {
     @Transactional(readOnly = true)
     public TeacherResponse getById(Long id) {
 
-        Teacher teacher =
-                repository.findById(id)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Teacher",
-                                        id));
+        Teacher teacher = getOrganizationTeacher(id);
 
         return mapper.toResponse(teacher);
     }
@@ -331,7 +312,7 @@ public class TeacherServiceImpl implements TeacherService {
     public List<TeacherResponse> getAll() {
 
         return mapper.toResponseList(
-                repository.findAll());
+                repository.findByOrganizationId(currentOrganizationId()));
     }
     @Override
     @Transactional(readOnly = true)
@@ -348,7 +329,10 @@ public class TeacherServiceImpl implements TeacherService {
         Pageable pageable =
                 PageRequest.of(page, size, sort);
 
-        return repository.findAll(pageable)
+        Specification<Teacher> specification =
+                TeacherSpecification.hasOrganization(currentOrganizationId());
+
+        return repository.findAll(specification, pageable)
                 .map(mapper::toResponse);
     }
 
@@ -367,7 +351,7 @@ public class TeacherServiceImpl implements TeacherService {
 
         Specification<Teacher> specification =
                 TeacherSpecification.hasKeyword(request.getKeyword())
-                        .and(TeacherSpecification.hasOrganization(request.getOrganizationId()))
+                        .and(TeacherSpecification.hasOrganization(currentOrganizationId()))
                         .and(TeacherSpecification.isActive(request.getActive()));
 
         return repository.findAll(specification, pageable)
@@ -377,9 +361,7 @@ public class TeacherServiceImpl implements TeacherService {
     @Override
     public TeacherResponse activate(Long id) {
 
-        Teacher teacher = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Teacher", id));
+        Teacher teacher = getOrganizationTeacher(id);
 
         teacher.setActive(true);
         syncEmployeeFromTeacher(teacher);
@@ -390,9 +372,7 @@ public class TeacherServiceImpl implements TeacherService {
     @Override
     public TeacherResponse deactivate(Long id) {
 
-        Teacher teacher = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Teacher", id));
+        Teacher teacher = getOrganizationTeacher(id);
 
         teacher.setActive(false);
         syncEmployeeFromTeacher(teacher);
@@ -403,16 +383,9 @@ public class TeacherServiceImpl implements TeacherService {
     @Override
     public void delete(Long id) {
 
-        Teacher teacher = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Teacher", id));
-
+        Teacher teacher = getOrganizationTeacher(id);
         teacher.setActive(false);
-
-        syncEmployeeFromTeacher(teacher);
-
         repository.save(teacher);
-
         log.info("Teacher Soft Deleted : {}", id);
     }
 
@@ -422,12 +395,7 @@ public class TeacherServiceImpl implements TeacherService {
             Long teacherId,
             MultipartFile photo) {
 
-        Teacher teacher = repository.findById(teacherId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Teacher not found with id: " + teacherId
-                        )
-                );
+        Teacher teacher = getOrganizationTeacher(teacherId);
 
         if (photo == null || photo.isEmpty()) {
             throw new IllegalArgumentException(
@@ -472,12 +440,7 @@ public class TeacherServiceImpl implements TeacherService {
     @Transactional
     public void deletePhoto(Long teacherId) {
 
-        Teacher teacher = repository.findById(teacherId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Teacher not found with id: " + teacherId
-                        )
-                );
+        Teacher teacher = getOrganizationTeacher(teacherId);
 
         String photoUrl = teacher.getPhotoUrl();
 
@@ -499,71 +462,23 @@ public class TeacherServiceImpl implements TeacherService {
     }
     private void syncEmployeeFromTeacher(Teacher teacher) {
 
-        Long organizationId = teacher.getOrganization().getId();
-        Long userId = teacher.getUser().getId();
-
         Employee employee = teacher.getEmployee();
-
-        // Repair a missing relationship by looking up the employee
-        // using the same organization and user.
         if (employee == null) {
-
-            employee = employeeRepository
-                    .findByOrganization_IdAndUser_Id(
-                            organizationId,
-                            userId
-                    )
-                    .orElse(null);
-
-            if (employee != null &&
-                    employee.getEmployeeType() != EmployeeType.TEACHER) {
-
-                throw new BusinessException(
-                        "This user is already assigned to a non-teaching employee."
-                );
-            }
-
-            if (employee == null) {
-                employee = new Employee();
-                employee.setEmployeeType(EmployeeType.TEACHER);
-            }
-
-            teacher.setEmployee(employee);
+            return;
         }
-
-        Employee existingEmployee = employeeRepository
-                .findByOrganization_IdAndEmployeeCode(
-                        organizationId,
-                        teacher.getEmployeeCode()
-                )
-                .orElse(null);
-
-        if (existingEmployee != null &&
-                (employee.getId() == null ||
-                        !existingEmployee.getId().equals(employee.getId()))) {
-
-            throw new DuplicateResourceException(
-                    "Employee Code",
-                    teacher.getEmployeeCode()
-            );
-        }
-
-        employee.setOrganization(teacher.getOrganization());
-        employee.setUser(teacher.getUser());
         employee.setEmployeeCode(teacher.getEmployeeCode());
         employee.setFirstName(teacher.getFirstName());
         employee.setLastName(teacher.getLastName());
-        employee.setEmployeeType(EmployeeType.TEACHER);
         employee.setGender(teacher.getGender());
         employee.setDateOfBirth(teacher.getDateOfBirth());
         employee.setJoiningDate(teacher.getJoiningDate());
         employee.setEmail(teacher.getEmail());
         employee.setMobile(teacher.getMobile());
         employee.setAddress(teacher.getAddress());
+        employee.setOrganization(teacher.getOrganization());
+        employee.setUser(teacher.getUser());
         employee.setActive(teacher.getActive());
 
-        Employee savedEmployee = employeeRepository.save(employee);
-
-        teacher.setEmployee(savedEmployee);
+        employeeRepository.save(employee);
     }
 }

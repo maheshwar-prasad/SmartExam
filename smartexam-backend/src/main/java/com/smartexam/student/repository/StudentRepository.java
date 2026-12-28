@@ -183,4 +183,33 @@ public interface StudentRepository extends JpaRepository<Student, Long>,
     );
 
     Optional<Student> findByIdAndActiveTrue(Long id);
+
+    @Query("SELECT CASE WHEN COUNT(s) > 0 THEN true ELSE false END FROM Student s WHERE s.id = :studentId AND s.organization.id = :organizationId")
+    boolean existsByIdAndOrganizationId(
+            @Param("studentId") Long studentId,
+            @Param("organizationId") Long organizationId
+    );
+
+
+    Optional<Student> findByIdAndOrganizationId(
+            Long id,
+            Long organizationId
+    );
+
+    List<Student> findAllByOrganizationId(
+            Long organizationId
+    );
+
+    @Query("""
+    SELECT COALESCE(MAX(CAST(s.rollNo AS integer)), 0)
+    FROM Student s
+    WHERE s.classRoom.id = :classId
+      AND s.section.id = :sectionId
+      AND s.organization.id = :organizationId
+""")
+    Integer findMaxRollNoByOrganization(
+            @Param("classId") Long classId,
+            @Param("sectionId") Long sectionId,
+            @Param("organizationId") Long organizationId
+    );
 }

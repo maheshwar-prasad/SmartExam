@@ -6,11 +6,7 @@ import com.smartexam.classroom.entity.ClassRoom;
 import com.smartexam.classroom.repository.ClassRoomRepository;
 import com.smartexam.classsubject.entity.ClassSubject;
 import com.smartexam.classsubject.repository.ClassSubjectRepository;
-import com.smartexam.curriculum.dto.CurriculumRequest;
-import com.smartexam.curriculum.dto.CurriculumResponse;
-import com.smartexam.curriculum.dto.CurriculumSubjectRequest;
-import com.smartexam.curriculum.dto.CurriculumSubjectResponse;
-import com.smartexam.curriculum.dto.CurriculumUpdateRequest;
+import com.smartexam.curriculum.dto.*;
 import com.smartexam.curriculum.entity.Curriculum;
 import com.smartexam.curriculum.entity.CurriculumSubject;
 import com.smartexam.curriculum.mapper.CurriculumMapper;
@@ -19,878 +15,303 @@ import com.smartexam.curriculum.repository.CurriculumSubjectRepository;
 import com.smartexam.curriculum.service.CurriculumService;
 import com.smartexam.organization.entity.Organization;
 import com.smartexam.organization.repository.OrganizationRepository;
-
+import com.smartexam.security.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-// IMPORTANT:
-// Replace these three imports with the exact package names
-// already used in your project.
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 @Transactional
-public class CurriculumServiceImpl
-        implements CurriculumService {
+public class CurriculumServiceImpl implements CurriculumService {
 
     private final CurriculumRepository curriculumRepository;
-
-    private final CurriculumSubjectRepository
-            curriculumSubjectRepository;
-
+    private final CurriculumSubjectRepository curriculumSubjectRepository;
     private final CurriculumMapper curriculumMapper;
-
     private final OrganizationRepository organizationRepository;
-
-    private final AcademicSessionRepository
-            academicSessionRepository;
-
+    private final AcademicSessionRepository academicSessionRepository;
     private final ClassRoomRepository classRoomRepository;
+    private final ClassSubjectRepository classSubjectRepository;
+    private final CurrentUserService currentUserService;
 
-    private final ClassSubjectRepository
-            classSubjectRepository;
-
-
-    // ============================================================
-    // CREATE
-    // ============================================================
-
-    @Override
-    public CurriculumResponse create(
-            CurriculumRequest request
-    ) {
-
-        validateCreateRequest(request);
-
-        if (
-                curriculumRepository
-                        .existsByOrganizationIdAndAcademicSessionIdAndClassRoomIdAndCode(
-                                request.organizationId(),
-                                request.academicSessionId(),
-                                request.classRoomId(),
-                                request.code().trim()
-                        )
-        ) {
-
-            throw new IllegalArgumentException(
-                    "Curriculum with the same code already exists for this class and academic session."
-            );
+    private Long organizationId() {
+        Long id = currentUserService.getOrganizationId();
+        if (id == null || id <= 0) {
+            throw new IllegalStateException("Authenticated organization is not available.");
         }
-
-
-        Organization organization =
-                organizationRepository
-                        .findById(request.organizationId())
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Organization not found: "
-                                                + request.organizationId()
-                                )
-                        );
-
-
-        AcademicSession academicSession =
-                academicSessionRepository
-                        .findById(request.academicSessionId())
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Academic session not found: "
-                                                + request.academicSessionId()
-                                )
-                        );
-
-
-        ClassRoom classRoom =
-                classRoomRepository
-                        .findById(request.classRoomId())
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Class not found: "
-                                                + request.classRoomId()
-                                )
-                        );
-
-
-        validateOrganization(
-                organization.getId(),
-                request.organizationId()
-        );
-
-
-        Curriculum curriculum =
-                Curriculum.builder()
-
-                        .organization(organization)
-
-                        .academicSession(
-                                academicSession
-                        )
-
-                        .classRoom(
-                                classRoom
-                        )
-
-                        .name(
-                                request.name().trim()
-                        )
-
-                        .code(
-                                request.code().trim()
-                        )
-
-                        .description(
-                                request.description() != null
-                                        ? request.description().trim()
-                                        : null
-                        )
-
-                        .build();
-
-
-        curriculum.setActive(
-                request.active() == null
-                        || request.active()
-        );
-
-
-        Curriculum saved =
-                curriculumRepository.save(
-                        curriculum
-                );
-
-
-        return curriculumMapper.toResponse(
-                saved
-        );
+        return id;
     }
 
-
-    // ============================================================
-    // UPDATE
-    // ============================================================
-
-    @Override
-    public CurriculumResponse update(
-            Long id,
-            CurriculumUpdateRequest request
-    ) {
-
-        Curriculum curriculum =
-                curriculumRepository
-                        .findByIdAndOrganizationId(
-                                id,
-                                request.organizationId()
-                        )
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Curriculum not found: " + id
-                                )
-                        );
-
-
-        if (
-                curriculumRepository
-                        .existsByOrganizationIdAndAcademicSessionIdAndClassRoomIdAndCodeAndIdNot(
-                                request.organizationId(),
-                                request.academicSessionId(),
-                                request.classRoomId(),
-                                request.code().trim(),
-                                id
-                        )
-        ) {
-
-            throw new IllegalArgumentException(
-                    "Another curriculum with the same code already exists for this class and academic session."
-            );
-        }
-
-
-        AcademicSession academicSession =
-                academicSessionRepository
-                        .findById(
-                                request.academicSessionId()
-                        )
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Academic session not found: "
-                                                + request.academicSessionId()
-                                )
-                        );
-
-
-        ClassRoom classRoom =
-                classRoomRepository
-                        .findById(
-                                request.classRoomId()
-                        )
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Class not found: "
-                                                + request.classRoomId()
-                                )
-                        );
-
-
-        curriculum.setAcademicSession(
-                academicSession
-        );
-
-        curriculum.setClassRoom(
-                classRoom
-        );
-
-        curriculum.setName(
-                request.name().trim()
-        );
-
-        curriculum.setCode(
-                request.code().trim()
-        );
-
-        curriculum.setDescription(
-                request.description() != null
-                        ? request.description().trim()
-                        : null
-        );
-
-        if (request.active() != null) {
-
-            curriculum.setActive(
-                    request.active()
-            );
-        }
-
-
-        Curriculum updated =
-                curriculumRepository.save(
-                        curriculum
-                );
-
-
-        return curriculumMapper.toResponse(
-                updated
-        );
+    private Curriculum ownedCurriculum(Long id, Long orgId) {
+        if (id == null) throw new IllegalArgumentException("Curriculum ID is required.");
+        return curriculumRepository.findByIdAndOrganizationId(id, orgId)
+                .orElseThrow(() -> new IllegalArgumentException("Curriculum not found."));
     }
 
+    private AcademicSession ownedSession(Long id, Long orgId) {
+        AcademicSession session = academicSessionRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Academic session not found."));
+        if (session.getOrganization() == null ||
+                !orgId.equals(session.getOrganization().getId())) {
+            throw new IllegalArgumentException("Academic session does not belong to your organization.");
+        }
+        return session;
+    }
 
-    // ============================================================
-    // GET BY ID
-    // ============================================================
+    private ClassRoom ownedClassRoom(Long id, Long orgId) {
+        ClassRoom classroom = classRoomRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Class not found."));
+        if (classroom.getOrganization() == null ||
+                !orgId.equals(classroom.getOrganization().getId())) {
+            throw new IllegalArgumentException("Class does not belong to your organization.");
+        }
+        return classroom;
+    }
+
+    private ClassSubject ownedClassSubject(Long id, Curriculum curriculum, Long orgId) {
+        if (id == null) throw new IllegalArgumentException("Class subject is required.");
+        ClassSubject subject = classSubjectRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Class subject not found."));
+        if (subject.getOrganization() == null ||
+                !orgId.equals(subject.getOrganization().getId()) ||
+                !orgId.equals(curriculum.getOrganization().getId())) {
+            throw new IllegalArgumentException("Class subject does not belong to your organization.");
+        }
+        if (subject.getAcademicSession() == null ||
+                !curriculum.getAcademicSession().getId().equals(subject.getAcademicSession().getId()) ||
+                subject.getClassRoom() == null ||
+                !curriculum.getClassRoom().getId().equals(subject.getClassRoom().getId())) {
+            throw new IllegalArgumentException("Subject must belong to the curriculum's class and academic session.");
+        }
+        return subject;
+    }
+
+    private CurriculumSubject ownedCurriculumSubject(Long id, Long orgId) {
+        if (id == null) throw new IllegalArgumentException("Curriculum subject ID is required.");
+        CurriculumSubject item = curriculumSubjectRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Curriculum subject not found."));
+        if (item.getCurriculum() == null ||
+                item.getCurriculum().getOrganization() == null ||
+                !orgId.equals(item.getCurriculum().getOrganization().getId())) {
+            throw new IllegalArgumentException("Curriculum subject not found.");
+        }
+        return item;
+    }
+
+    private void validateRequest(CurriculumRequest request) {
+        if (request == null) throw new IllegalArgumentException("Curriculum request is required.");
+        if (request.academicSessionId() == null || request.academicSessionId() <= 0)
+            throw new IllegalArgumentException("Academic session is required.");
+        if (request.classRoomId() == null || request.classRoomId() <= 0)
+            throw new IllegalArgumentException("Class is required.");
+        if (request.name() == null || request.name().isBlank())
+            throw new IllegalArgumentException("Curriculum name is required.");
+        if (request.code() == null || request.code().isBlank())
+            throw new IllegalArgumentException("Curriculum code is required.");
+    }
+
+    @Override
+    public CurriculumResponse create(CurriculumRequest request) {
+        Long orgId = organizationId();
+        validateRequest(request);
+
+        AcademicSession session = ownedSession(request.academicSessionId(), orgId);
+        ClassRoom classroom = ownedClassRoom(request.classRoomId(), orgId);
+
+        if (!curriculumRepository.findByOrganizationIdAndAcademicSessionIdAndClassRoomId(
+                        orgId, session.getId(), classroom.getId()).stream()
+                .noneMatch(c -> c.getCode().equalsIgnoreCase(request.code().trim()))) {
+            throw new IllegalArgumentException("Curriculum with the same code already exists for this class and academic session.");
+        }
+
+        Organization organization = organizationRepository.findById(orgId)
+                .orElseThrow(() -> new IllegalStateException("Authenticated organization not found."));
+
+        Curriculum item = Curriculum.builder()
+                .organization(organization)
+                .academicSession(session)
+                .classRoom(classroom)
+                .name(request.name().trim())
+                .code(request.code().trim())
+                .description(request.description() == null ? null : request.description().trim())
+                .build();
+        item.setActive(request.active() == null || request.active());
+        return curriculumMapper.toResponse(curriculumRepository.save(item));
+    }
+
+    @Override
+    public CurriculumResponse update(Long id, CurriculumUpdateRequest request) {
+        Long orgId = organizationId();
+        if (request == null) throw new IllegalArgumentException("Curriculum request is required.");
+        Curriculum item = ownedCurriculum(id, orgId);
+        if (request.academicSessionId() == null || request.classRoomId() == null ||
+                request.name() == null || request.name().isBlank() ||
+                request.code() == null || request.code().isBlank()) {
+            throw new IllegalArgumentException("Academic session, class, name and code are required.");
+        }
+
+        AcademicSession session = ownedSession(request.academicSessionId(), orgId);
+        ClassRoom classroom = ownedClassRoom(request.classRoomId(), orgId);
+
+        boolean duplicate = curriculumRepository
+                .findByOrganizationIdAndAcademicSessionIdAndClassRoomId(
+                        orgId, session.getId(), classroom.getId())
+                .stream()
+                .anyMatch(c -> !c.getId().equals(id) &&
+                        c.getCode().equalsIgnoreCase(request.code().trim()));
+        if (duplicate) throw new IllegalArgumentException("Another curriculum with the same code already exists for this class and academic session.");
+
+        item.setAcademicSession(session);
+        item.setClassRoom(classroom);
+        item.setName(request.name().trim());
+        item.setCode(request.code().trim());
+        item.setDescription(request.description() == null ? null : request.description().trim());
+        if (request.active() != null) item.setActive(request.active());
+        return curriculumMapper.toResponse(curriculumRepository.save(item));
+    }
 
     @Override
     @Transactional(readOnly = true)
-    public CurriculumResponse getById(
-            Long id
-    ) {
-
-        Curriculum curriculum =
-                curriculumRepository
-                        .findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Curriculum not found: " + id
-                                )
-                        );
-
-
-        return curriculumMapper.toResponse(
-                curriculum
-        );
+    public CurriculumResponse getById(Long id) {
+        return curriculumMapper.toResponse(ownedCurriculum(id, organizationId()));
     }
-
-
-    // ============================================================
-    // GET ALL
-    // ============================================================
 
     @Override
     @Transactional(readOnly = true)
     public List<CurriculumResponse> getAll() {
-
-        return curriculumRepository
-                .findAll()
-                .stream()
-                .map(
-                        curriculumMapper::toResponse
-                )
-                .toList();
+        return curriculumRepository.findByOrganizationId(organizationId())
+                .stream().map(curriculumMapper::toResponse).toList();
     }
-
-
-    // ============================================================
-    // GET BY ORGANIZATION
-    // ============================================================
 
     @Override
     @Transactional(readOnly = true)
-    public List<CurriculumResponse>
-    getByOrganization(
-            Long organizationId
-    ) {
-
-        return curriculumRepository
-                .findByOrganizationId(
-                        organizationId
-                )
-                .stream()
-                .map(
-                        curriculumMapper::toResponse
-                )
-                .toList();
+    public List<CurriculumResponse> getByOrganization(Long requestedOrganizationId) {
+        // Never trust an organization ID supplied by the browser or URL.
+        return getAll();
     }
-
-
-    // ============================================================
-    // GET BY ACADEMIC SESSION
-    // ============================================================
 
     @Override
     @Transactional(readOnly = true)
-    public List<CurriculumResponse>
-    getByAcademicSession(
-            Long academicSessionId
-    ) {
-
-        return curriculumRepository
-                .findByAcademicSessionId(
-                        academicSessionId
-                )
-                .stream()
-                .map(
-                        curriculumMapper::toResponse
-                )
-                .toList();
+    public List<CurriculumResponse> getByAcademicSession(Long academicSessionId) {
+        Long orgId = organizationId();
+        return curriculumRepository.findByOrganizationId(orgId).stream()
+                .filter(c -> c.getAcademicSession() != null &&
+                        c.getAcademicSession().getId().equals(academicSessionId))
+                .map(curriculumMapper::toResponse).toList();
     }
-
-
-    // ============================================================
-    // GET BY CLASS
-    // ============================================================
 
     @Override
     @Transactional(readOnly = true)
-    public List<CurriculumResponse>
-    getByClassRoom(
-            Long classRoomId
-    ) {
-
-        return curriculumRepository
-                .findByClassRoomId(
-                        classRoomId
-                )
-                .stream()
-                .map(
-                        curriculumMapper::toResponse
-                )
-                .toList();
+    public List<CurriculumResponse> getByClassRoom(Long classRoomId) {
+        Long orgId = organizationId();
+        return curriculumRepository.findByOrganizationId(orgId).stream()
+                .filter(c -> c.getClassRoom() != null &&
+                        c.getClassRoom().getId().equals(classRoomId))
+                .map(curriculumMapper::toResponse).toList();
     }
-
-
-    // ============================================================
-    // GET BY SESSION + CLASS
-    // ============================================================
 
     @Override
     @Transactional(readOnly = true)
-    public List<CurriculumResponse>
-    getBySessionAndClass(
-            Long academicSessionId,
-            Long classRoomId
-    ) {
-
-        return curriculumRepository
-                .findByAcademicSessionIdAndClassRoomId(
-                        academicSessionId,
-                        classRoomId
-                )
-                .stream()
-                .map(
-                        curriculumMapper::toResponse
-                )
-                .toList();
+    public List<CurriculumResponse> getBySessionAndClass(Long academicSessionId, Long classRoomId) {
+        Long orgId = organizationId();
+        return curriculumRepository.findByOrganizationId(orgId).stream()
+                .filter(c -> c.getAcademicSession() != null &&
+                        c.getAcademicSession().getId().equals(academicSessionId) &&
+                        c.getClassRoom() != null &&
+                        c.getClassRoom().getId().equals(classRoomId))
+                .map(curriculumMapper::toResponse).toList();
     }
 
-
-    // ============================================================
-    // ACTIVATE
-    // ============================================================
-
     @Override
-    public CurriculumResponse activate(
-            Long id
-    ) {
-
-        Curriculum curriculum =
-                curriculumRepository
-                        .findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Curriculum not found: " + id
-                                )
-                        );
-
-
-        curriculum.setActive(true);
-
-        return curriculumMapper.toResponse(
-                curriculumRepository.save(
-                        curriculum
-                )
-        );
+    public CurriculumResponse activate(Long id) {
+        Curriculum item = ownedCurriculum(id, organizationId());
+        item.setActive(true);
+        return curriculumMapper.toResponse(curriculumRepository.save(item));
     }
 
-
-    // ============================================================
-    // DEACTIVATE
-    // ============================================================
-
     @Override
-    public CurriculumResponse deactivate(
-            Long id
-    ) {
-
-        Curriculum curriculum =
-                curriculumRepository
-                        .findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Curriculum not found: " + id
-                                )
-                        );
-
-
-        curriculum.setActive(false);
-
-        return curriculumMapper.toResponse(
-                curriculumRepository.save(
-                        curriculum
-                )
-        );
+    public CurriculumResponse deactivate(Long id) {
+        Curriculum item = ownedCurriculum(id, organizationId());
+        item.setActive(false);
+        return curriculumMapper.toResponse(curriculumRepository.save(item));
     }
 
-
-    // ============================================================
-    // DELETE CURRICULUM
-    // ============================================================
-
     @Override
-    public void delete(
-            Long id
-    ) {
-
-        Curriculum curriculum =
-                curriculumRepository
-                        .findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Curriculum not found: " + id
-                                )
-                        );
-
-
-        curriculumRepository.delete(
-                curriculum
-        );
+    public void delete(Long id) {
+        curriculumRepository.delete(ownedCurriculum(id, organizationId()));
     }
 
-
-    // ============================================================
-    // ADD SUBJECT
-    // ============================================================
-
     @Override
-    public CurriculumSubjectResponse addSubject(
-            Long curriculumId,
-            CurriculumSubjectRequest request
-    ) {
+    public CurriculumSubjectResponse addSubject(Long curriculumId, CurriculumSubjectRequest request) {
+        Long orgId = organizationId();
+        Curriculum curriculum = ownedCurriculum(curriculumId, orgId);
+        if (request == null) throw new IllegalArgumentException("Curriculum subject request is required.");
+        ClassSubject classSubject = ownedClassSubject(request.classSubjectId(), curriculum, orgId);
 
-        Curriculum curriculum =
-                curriculumRepository
-                        .findById(curriculumId)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Curriculum not found: "
-                                                + curriculumId
-                                )
-                        );
-
-
-        ClassSubject classSubject =
-                classSubjectRepository
-                        .findById(
-                                request.classSubjectId()
-                        )
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Class subject not found: "
-                                                + request.classSubjectId()
-                                )
-                        );
-
-
-        if (
-                curriculumSubjectRepository
-                        .existsByCurriculumIdAndClassSubjectId(
-                                curriculumId,
-                                request.classSubjectId()
-                        )
-        ) {
-
-            throw new IllegalArgumentException(
-                    "This subject is already part of the curriculum."
-            );
+        if (curriculumSubjectRepository.existsByCurriculumIdAndClassSubjectId(curriculumId, request.classSubjectId())) {
+            throw new IllegalArgumentException("This subject is already part of the curriculum.");
         }
 
-
-        CurriculumSubject curriculumSubject =
-                CurriculumSubject.builder()
-
-                        .curriculum(
-                                curriculum
-                        )
-
-                        .classSubject(
-                                classSubject
-                        )
-
-                        .sequenceNo(
-                                request.sequenceNo()
-                        )
-
-                        .theoryMarks(
-                                request.theoryMarks()
-                        )
-
-                        .practicalMarks(
-                                request.practicalMarks()
-                        )
-
-                        .passingMarks(
-                                request.passingMarks()
-                        )
-
-                        .build();
-
-
-        curriculumSubject.setActive(
-                request.active() == null
-                        || request.active()
-        );
-
-
-        CurriculumSubject saved =
-                curriculumSubjectRepository.save(
-                        curriculumSubject
-                );
-
-
-        return curriculumMapper.toSubjectResponse(
-                saved
-        );
+        CurriculumSubject item = CurriculumSubject.builder()
+                .curriculum(curriculum)
+                .classSubject(classSubject)
+                .sequenceNo(request.sequenceNo())
+                .theoryMarks(request.theoryMarks())
+                .practicalMarks(request.practicalMarks())
+                .passingMarks(request.passingMarks())
+                .build();
+        item.setActive(request.active() == null || request.active());
+        return curriculumMapper.toSubjectResponse(curriculumSubjectRepository.save(item));
     }
-
-
-    // ============================================================
-    // UPDATE SUBJECT
-    // ============================================================
 
     @Override
-    public CurriculumSubjectResponse updateSubject(
-            Long curriculumSubjectId,
-            CurriculumSubjectRequest request
-    ) {
+    public CurriculumSubjectResponse updateSubject(Long curriculumSubjectId, CurriculumSubjectRequest request) {
+        Long orgId = organizationId();
+        CurriculumSubject item = ownedCurriculumSubject(curriculumSubjectId, orgId);
+        if (request == null) throw new IllegalArgumentException("Curriculum subject request is required.");
+        ClassSubject classSubject = ownedClassSubject(request.classSubjectId(), item.getCurriculum(), orgId);
 
-        CurriculumSubject curriculumSubject =
-                curriculumSubjectRepository
-                        .findById(
-                                curriculumSubjectId
-                        )
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Curriculum subject not found: "
-                                                + curriculumSubjectId
-                                )
-                        );
+        boolean duplicate = curriculumSubjectRepository
+                .existsByCurriculumIdAndClassSubjectIdAndIdNot(
+                        item.getCurriculum().getId(), request.classSubjectId(), curriculumSubjectId);
+        if (duplicate) throw new IllegalArgumentException("This subject is already part of the curriculum.");
 
-
-        if (
-                curriculumSubjectRepository
-                        .existsByCurriculumIdAndClassSubjectIdAndIdNot(
-                                curriculumSubject
-                                        .getCurriculum()
-                                        .getId(),
-
-                                request.classSubjectId(),
-
-                                curriculumSubjectId
-                        )
-        ) {
-
-            throw new IllegalArgumentException(
-                    "This subject is already part of the curriculum."
-            );
-        }
-
-
-        ClassSubject classSubject =
-                classSubjectRepository
-                        .findById(
-                                request.classSubjectId()
-                        )
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Class subject not found: "
-                                                + request.classSubjectId()
-                                )
-                        );
-
-
-        curriculumSubject.setClassSubject(
-                classSubject
-        );
-
-        curriculumSubject.setSequenceNo(
-                request.sequenceNo()
-        );
-
-        curriculumSubject.setTheoryMarks(
-                request.theoryMarks()
-        );
-
-        curriculumSubject.setPracticalMarks(
-                request.practicalMarks()
-        );
-
-        curriculumSubject.setPassingMarks(
-                request.passingMarks()
-        );
-
-        if (request.active() != null) {
-
-            curriculumSubject.setActive(
-                    request.active()
-            );
-        }
-
-
-        CurriculumSubject updated =
-                curriculumSubjectRepository.save(
-                        curriculumSubject
-                );
-
-
-        return curriculumMapper.toSubjectResponse(
-                updated
-        );
+        item.setClassSubject(classSubject);
+        item.setSequenceNo(request.sequenceNo());
+        item.setTheoryMarks(request.theoryMarks());
+        item.setPracticalMarks(request.practicalMarks());
+        item.setPassingMarks(request.passingMarks());
+        if (request.active() != null) item.setActive(request.active());
+        return curriculumMapper.toSubjectResponse(curriculumSubjectRepository.save(item));
     }
-
-
-    // ============================================================
-    // GET SUBJECTS
-    // ============================================================
 
     @Override
     @Transactional(readOnly = true)
-    public List<CurriculumSubjectResponse>
-    getSubjects(
-            Long curriculumId
-    ) {
-
-        return curriculumSubjectRepository
-                .findByCurriculumId(
-                        curriculumId
-                )
-                .stream()
-                .sorted(
-                        (a, b) ->
-                                Integer.compare(
-                                        a.getSequenceNo(),
-                                        b.getSequenceNo()
-                                )
-                )
-                .map(
-                        curriculumMapper::toSubjectResponse
-                )
-                .toList();
+    public List<CurriculumSubjectResponse> getSubjects(Long curriculumId) {
+        ownedCurriculum(curriculumId, organizationId());
+        return curriculumSubjectRepository.findByCurriculumId(curriculumId).stream()
+                .sorted((a, b) -> Integer.compare(a.getSequenceNo(), b.getSequenceNo()))
+                .map(curriculumMapper::toSubjectResponse).toList();
     }
-
-
-    // ============================================================
-    // ACTIVATE SUBJECT
-    // ============================================================
 
     @Override
-    public CurriculumSubjectResponse
-    activateSubject(
-            Long curriculumSubjectId
-    ) {
-
-        CurriculumSubject subject =
-                curriculumSubjectRepository
-                        .findById(
-                                curriculumSubjectId
-                        )
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Curriculum subject not found: "
-                                                + curriculumSubjectId
-                                )
-                        );
-
-
-        subject.setActive(true);
-
-        return curriculumMapper.toSubjectResponse(
-                curriculumSubjectRepository.save(
-                        subject
-                )
-        );
+    public CurriculumSubjectResponse activateSubject(Long curriculumSubjectId) {
+        CurriculumSubject item = ownedCurriculumSubject(curriculumSubjectId, organizationId());
+        item.setActive(true);
+        return curriculumMapper.toSubjectResponse(curriculumSubjectRepository.save(item));
     }
-
-
-    // ============================================================
-    // DEACTIVATE SUBJECT
-    // ============================================================
 
     @Override
-    public CurriculumSubjectResponse
-    deactivateSubject(
-            Long curriculumSubjectId
-    ) {
-
-        CurriculumSubject subject =
-                curriculumSubjectRepository
-                        .findById(
-                                curriculumSubjectId
-                        )
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Curriculum subject not found: "
-                                                + curriculumSubjectId
-                                )
-                        );
-
-
-        subject.setActive(false);
-
-        return curriculumMapper.toSubjectResponse(
-                curriculumSubjectRepository.save(
-                        subject
-                )
-        );
+    public CurriculumSubjectResponse deactivateSubject(Long curriculumSubjectId) {
+        CurriculumSubject item = ownedCurriculumSubject(curriculumSubjectId, organizationId());
+        item.setActive(false);
+        return curriculumMapper.toSubjectResponse(curriculumSubjectRepository.save(item));
     }
-
-
-    // ============================================================
-    // DELETE SUBJECT
-    // ============================================================
 
     @Override
-    public void deleteSubject(
-            Long curriculumSubjectId
-    ) {
-
-        CurriculumSubject subject =
-                curriculumSubjectRepository
-                        .findById(
-                                curriculumSubjectId
-                        )
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Curriculum subject not found: "
-                                                + curriculumSubjectId
-                                )
-                        );
-
-
-        curriculumSubjectRepository.delete(
-                subject
-        );
-    }
-
-
-    // ============================================================
-    // VALIDATION
-    // ============================================================
-
-    private void validateCreateRequest(
-            CurriculumRequest request
-    ) {
-
-        if (request == null) {
-            throw new IllegalArgumentException(
-                    "Curriculum request is required."
-            );
-        }
-
-        if (
-                request.organizationId() == null ||
-                        request.organizationId() <= 0
-        ) {
-            throw new IllegalArgumentException(
-                    "Organization is required."
-            );
-        }
-
-        if (
-                request.academicSessionId() == null ||
-                        request.academicSessionId() <= 0
-        ) {
-            throw new IllegalArgumentException(
-                    "Academic session is required."
-            );
-        }
-
-        if (
-                request.classRoomId() == null ||
-                        request.classRoomId() <= 0
-        ) {
-            throw new IllegalArgumentException(
-                    "Class is required."
-            );
-        }
-
-        if (
-                request.name() == null ||
-                        request.name().isBlank()
-        ) {
-            throw new IllegalArgumentException(
-                    "Curriculum name is required."
-            );
-        }
-
-        if (
-                request.code() == null ||
-                        request.code().isBlank()
-        ) {
-            throw new IllegalArgumentException(
-                    "Curriculum code is required."
-            );
-        }
-    }
-
-
-    private void validateOrganization(
-            Long actualOrganizationId,
-            Long requestedOrganizationId
-    ) {
-
-        if (
-                actualOrganizationId == null ||
-                        !actualOrganizationId.equals(
-                                requestedOrganizationId
-                        )
-        ) {
-
-            throw new IllegalArgumentException(
-                    "Invalid organization."
-            );
-        }
+    public void deleteSubject(Long curriculumSubjectId) {
+        curriculumSubjectRepository.delete(ownedCurriculumSubject(curriculumSubjectId, organizationId()));
     }
 }

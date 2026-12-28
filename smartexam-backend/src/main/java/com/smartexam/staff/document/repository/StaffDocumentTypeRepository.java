@@ -15,6 +15,11 @@ public interface StaffDocumentTypeRepository
             Long organizationId
     );
 
+    org.springframework.data.domain.Page<StaffDocumentType> findByOrganizationId(
+            Long organizationId,
+            org.springframework.data.domain.Pageable pageable
+    );
+
     List<StaffDocumentType> findByOrganizationIdAndActiveTrue(
             Long organizationId
     );

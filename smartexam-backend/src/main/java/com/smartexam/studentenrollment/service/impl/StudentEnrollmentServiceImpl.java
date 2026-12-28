@@ -49,104 +49,104 @@ public class StudentEnrollmentServiceImpl
     private final SectionRepository sectionRepository;
     private final CurrentUserService currentUserService;
 
-//    @Override
-//    public StudentEnrollmentResponse create(StudentEnrollmentRequest request) {
-//
-//        log.info("Creating Student Enrollment : StudentId={}", request.getStudentId());
-//
-//        // Duplicate Student Enrollment Validation
-//        if (repository.existsByStudentIdAndAcademicSessionId(
-//                request.getStudentId(),
-//                request.getAcademicSessionId())) {
-//
-//            throw new DuplicateResourceException(
-//                    "Student Enrollment",
-//                    "Student is already enrolled in the selected Academic Session.");
-//        }
-//
-//        // Duplicate Roll Number Validation
-//        if (repository.existsByRollNoAndClassRoomIdAndSectionIdAndAcademicSessionId(
-//                request.getRollNo(),
-//                request.getClassRoomId(),
-//                request.getSectionId(),
-//                request.getAcademicSessionId())) {
-//
-//            throw new DuplicateResourceException(
-//                    "Roll Number",
-//                    "Roll Number already exists.");
-//        }
-//
-//        Student student = studentRepository.findById(request.getStudentId())
-//                .orElseThrow(() ->
-//                        new ResourceNotFoundException(
-//                                "Student",
-//                                request.getStudentId()));
-//
-//        AcademicSession session = academicSessionRepository
-//                .findById(request.getAcademicSessionId())
-//                .orElseThrow(() ->
-//                        new ResourceNotFoundException(
-//                                "Academic Session",
-//                                request.getAcademicSessionId()));
-//
-//        ClassRoom classRoom = classRoomRepository
-//                .findById(request.getClassRoomId())
-//                .orElseThrow(() ->
-//                        new ResourceNotFoundException(
-//                                "Class Room",
-//                                request.getClassRoomId()));
-//
-//        Section section = sectionRepository
-//                .findById(request.getSectionId())
-//                .orElseThrow(() ->
-//                        new ResourceNotFoundException(
-//                                "Section",
-//                                request.getSectionId()));
-//
-//        // Organization Validation
-//        if (!student.getOrganization().getId()
-//                .equals(session.getOrganization().getId())) {
-//
-//            throw new BusinessException(
-//                    "Student and Academic Session belong to different organizations.");
-//        }
-//
-//        if (!student.getOrganization().getId()
-//                .equals(classRoom.getOrganization().getId())) {
-//
-//            throw new BusinessException(
-//                    "Student and Class Room belong to different organizations.");
-//        }
-//
-//        if (!student.getOrganization().getId()
-//                .equals(section.getOrganization().getId())) {
-//
-//            throw new BusinessException(
-//                    "Student and Section belong to different organizations.");
-//        }
-//
-//        // Section Validation
-//        if (!section.getClassRoom().getId()
-//                .equals(classRoom.getId())) {
-//
-//            throw new BusinessException(
-//                    "Section does not belong to the selected Class Room.");
-//        }
-//
-//        StudentEnrollment enrollment = mapper.toEntity(request);
-//
-//        enrollment.setStudent(student);
-//        enrollment.setAcademicSession(session);
-//        enrollment.setClassRoom(classRoom);
-//        enrollment.setSection(section);
-//        enrollment.setActive(true);
-//
-//        StudentEnrollment saved = repository.save(enrollment);
-//
-//        log.info("Student Enrollment Created : {}", saved.getId());
-//
-//        return mapper.toResponse(saved);
-//    }
+    //    @Override
+    //    public StudentEnrollmentResponse create(StudentEnrollmentRequest request) {
+    //
+    //        log.info("Creating Student Enrollment : StudentId={}", request.getStudentId());
+    //
+    //        // Duplicate Student Enrollment Validation
+    //        if (repository.existsByStudentIdAndAcademicSessionId(
+    //                request.getStudentId(),
+    //                request.getAcademicSessionId())) {
+    //
+    //            throw new DuplicateResourceException(
+    //                    "Student Enrollment",
+    //                    "Student is already enrolled in the selected Academic Session.");
+    //        }
+    //
+    //        // Duplicate Roll Number Validation
+    //        if (repository.existsByRollNoAndClassRoomIdAndSectionIdAndAcademicSessionId(
+    //                request.getRollNo(),
+    //                request.getClassRoomId(),
+    //                request.getSectionId(),
+    //                request.getAcademicSessionId())) {
+    //
+    //            throw new DuplicateResourceException(
+    //                    "Roll Number",
+    //                    "Roll Number already exists.");
+    //        }
+    //
+    //        Student student = studentRepository.findById(request.getStudentId())
+    //                .orElseThrow(() ->
+    //                        new ResourceNotFoundException(
+    //                                "Student",
+    //                                request.getStudentId()));
+    //
+    //        AcademicSession session = academicSessionRepository
+    //                .findById(request.getAcademicSessionId())
+    //                .orElseThrow(() ->
+    //                        new ResourceNotFoundException(
+    //                                "Academic Session",
+    //                                request.getAcademicSessionId()));
+    //
+    //        ClassRoom classRoom = classRoomRepository
+    //                .findById(request.getClassRoomId())
+    //                .orElseThrow(() ->
+    //                        new ResourceNotFoundException(
+    //                                "Class Room",
+    //                                request.getClassRoomId()));
+    //
+    //        Section section = sectionRepository
+    //                .findById(request.getSectionId())
+    //                .orElseThrow(() ->
+    //                        new ResourceNotFoundException(
+    //                                "Section",
+    //                                request.getSectionId()));
+    //
+    //        // Organization Validation
+    //        if (!student.getOrganization().getId()
+    //                .equals(session.getOrganization().getId())) {
+    //
+    //            throw new BusinessException(
+    //                    "Student and Academic Session belong to different organizations.");
+    //        }
+    //
+    //        if (!student.getOrganization().getId()
+    //                .equals(classRoom.getOrganization().getId())) {
+    //
+    //            throw new BusinessException(
+    //                    "Student and Class Room belong to different organizations.");
+    //        }
+    //
+    //        if (!student.getOrganization().getId()
+    //                .equals(section.getOrganization().getId())) {
+    //
+    //            throw new BusinessException(
+    //                    "Student and Section belong to different organizations.");
+    //        }
+    //
+    //        // Section Validation
+    //        if (!section.getClassRoom().getId()
+    //                .equals(classRoom.getId())) {
+    //
+    //            throw new BusinessException(
+    //                    "Section does not belong to the selected Class Room.");
+    //        }
+    //
+    //        StudentEnrollment enrollment = mapper.toEntity(request);
+    //
+    //        enrollment.setStudent(student);
+    //        enrollment.setAcademicSession(session);
+    //        enrollment.setClassRoom(classRoom);
+    //        enrollment.setSection(section);
+    //        enrollment.setActive(true);
+    //
+    //        StudentEnrollment saved = repository.save(enrollment);
+    //
+    //        log.info("Student Enrollment Created : {}", saved.getId());
+    //
+    //        return mapper.toResponse(saved);
+    //    }
 
     @Override
     public StudentEnrollmentResponse create(StudentEnrollmentRequest request) {
@@ -245,139 +245,139 @@ public class StudentEnrollmentServiceImpl
     }
 
 
-//    @Override
-//    public StudentEnrollmentResponse update(
-//            Long id,
-//            StudentEnrollmentUpdateRequest request) {
-//
-//        log.info("Updating Student Enrollment : {}", id);
-//
-//        StudentEnrollment enrollment = repository.findById(id)
-//                .orElseThrow(() ->
-//                        new ResourceNotFoundException(
-//                                "Student Enrollment",
-//                                id));
-//
-//        Student student = enrollment.getStudent();
-//        AcademicSession session = enrollment.getAcademicSession();
-//        ClassRoom classRoom = enrollment.getClassRoom();
-//        Section section = enrollment.getSection();
-//
-//        // Update Student
-//        if (request.getStudentId() != null) {
-//
-//            student = studentRepository.findById(request.getStudentId())
-//                    .orElseThrow(() ->
-//                            new ResourceNotFoundException(
-//                                    "Student",
-//                                    request.getStudentId()));
-//        }
-//
-//        // Update Academic Session
-//        if (request.getAcademicSessionId() != null) {
-//
-//            session = academicSessionRepository.findById(
-//                            request.getAcademicSessionId())
-//                    .orElseThrow(() ->
-//                            new ResourceNotFoundException(
-//                                    "Academic Session",
-//                                    request.getAcademicSessionId()));
-//        }
-//
-//        // Update Class Room
-//        if (request.getClassRoomId() != null) {
-//
-//            classRoom = classRoomRepository.findById(
-//                            request.getClassRoomId())
-//                    .orElseThrow(() ->
-//                            new ResourceNotFoundException(
-//                                    "Class Room",
-//                                    request.getClassRoomId()));
-//        }
-//
-//        // Update Section
-//        if (request.getSectionId() != null) {
-//
-//            section = sectionRepository.findById(
-//                            request.getSectionId())
-//                    .orElseThrow(() ->
-//                            new ResourceNotFoundException(
-//                                    "Section",
-//                                    request.getSectionId()));
-//        }
-//
-//        // Duplicate Student Enrollment Validation
-//        if (repository.existsByStudentIdAndAcademicSessionIdAndIdNot(
-//                student.getId(),
-//                session.getId(),
-//                id)) {
-//
-//            throw new DuplicateResourceException(
-//                    "Student Enrollment",
-//                    "Student is already enrolled in the selected Academic Session.");
-//        }
-//
-//        // Roll Number Validation
-//        String rollNo = request.getRollNo() != null
-//                ? request.getRollNo()
-//                : enrollment.getRollNo();
-//
-//        if (repository.existsByRollNoAndClassRoomIdAndSectionIdAndAcademicSessionIdAndIdNot(
-//                rollNo,
-//                classRoom.getId(),
-//                section.getId(),
-//                session.getId(),
-//                id)) {
-//
-//            throw new DuplicateResourceException(
-//                    "Roll Number",
-//                    "Roll Number already exists.");
-//        }
-//
-//        // Organization Validation
-//        if (!student.getOrganization().getId()
-//                .equals(session.getOrganization().getId())) {
-//
-//            throw new BusinessException(
-//                    "Student and Academic Session belong to different organizations.");
-//        }
-//
-//        if (!student.getOrganization().getId()
-//                .equals(classRoom.getOrganization().getId())) {
-//
-//            throw new BusinessException(
-//                    "Student and Class Room belong to different organizations.");
-//        }
-//
-//        if (!student.getOrganization().getId()
-//                .equals(section.getOrganization().getId())) {
-//
-//            throw new BusinessException(
-//                    "Student and Section belong to different organizations.");
-//        }
-//
-//        // Section Validation
-//        if (!section.getClassRoom().getId()
-//                .equals(classRoom.getId())) {
-//
-//            throw new BusinessException(
-//                    "Section does not belong to the selected Class Room.");
-//        }
-//
-//        // Partial Update
-//        mapper.updateEntity(request, enrollment);
-//
-//        enrollment.setStudent(student);
-//        enrollment.setAcademicSession(session);
-//        enrollment.setClassRoom(classRoom);
-//        enrollment.setSection(section);
-//
-//        StudentEnrollment updated = repository.save(enrollment);
-//
-//        log.info("Student Enrollment Updated : {}", updated.getId());
-//
-//        return mapper.toResponse(updated);
-//    }
+    //    @Override
+    //    public StudentEnrollmentResponse update(
+    //            Long id,
+    //            StudentEnrollmentUpdateRequest request) {
+    //
+    //        log.info("Updating Student Enrollment : {}", id);
+    //
+    //        StudentEnrollment enrollment = repository.findById(id)
+    //                .orElseThrow(() ->
+    //                        new ResourceNotFoundException(
+    //                                "Student Enrollment",
+    //                                id));
+    //
+    //        Student student = enrollment.getStudent();
+    //        AcademicSession session = enrollment.getAcademicSession();
+    //        ClassRoom classRoom = enrollment.getClassRoom();
+    //        Section section = enrollment.getSection();
+    //
+    //        // Update Student
+    //        if (request.getStudentId() != null) {
+    //
+    //            student = studentRepository.findById(request.getStudentId())
+    //                    .orElseThrow(() ->
+    //                            new ResourceNotFoundException(
+    //                                    "Student",
+    //                                    request.getStudentId()));
+    //        }
+    //
+    //        // Update Academic Session
+    //        if (request.getAcademicSessionId() != null) {
+    //
+    //            session = academicSessionRepository.findById(
+    //                            request.getAcademicSessionId())
+    //                    .orElseThrow(() ->
+    //                            new ResourceNotFoundException(
+    //                                    "Academic Session",
+    //                                    request.getAcademicSessionId()));
+    //        }
+    //
+    //        // Update Class Room
+    //        if (request.getClassRoomId() != null) {
+    //
+    //            classRoom = classRoomRepository.findById(
+    //                            request.getClassRoomId())
+    //                    .orElseThrow(() ->
+    //                            new ResourceNotFoundException(
+    //                                    "Class Room",
+    //                                    request.getClassRoomId()));
+    //        }
+    //
+    //        // Update Section
+    //        if (request.getSectionId() != null) {
+    //
+    //            section = sectionRepository.findById(
+    //                            request.getSectionId())
+    //                    .orElseThrow(() ->
+    //                            new ResourceNotFoundException(
+    //                                    "Section",
+    //                                    request.getSectionId()));
+    //        }
+    //
+    //        // Duplicate Student Enrollment Validation
+    //        if (repository.existsByStudentIdAndAcademicSessionIdAndIdNot(
+    //                student.getId(),
+    //                session.getId(),
+    //                id)) {
+    //
+    //            throw new DuplicateResourceException(
+    //                    "Student Enrollment",
+    //                    "Student is already enrolled in the selected Academic Session.");
+    //        }
+    //
+    //        // Roll Number Validation
+    //        String rollNo = request.getRollNo() != null
+    //                ? request.getRollNo()
+    //                : enrollment.getRollNo();
+    //
+    //        if (repository.existsByRollNoAndClassRoomIdAndSectionIdAndAcademicSessionIdAndIdNot(
+    //                rollNo,
+    //                classRoom.getId(),
+    //                section.getId(),
+    //                session.getId(),
+    //                id)) {
+    //
+    //            throw new DuplicateResourceException(
+    //                    "Roll Number",
+    //                    "Roll Number already exists.");
+    //        }
+    //
+    //        // Organization Validation
+    //        if (!student.getOrganization().getId()
+    //                .equals(session.getOrganization().getId())) {
+    //
+    //            throw new BusinessException(
+    //                    "Student and Academic Session belong to different organizations.");
+    //        }
+    //
+    //        if (!student.getOrganization().getId()
+    //                .equals(classRoom.getOrganization().getId())) {
+    //
+    //            throw new BusinessException(
+    //                    "Student and Class Room belong to different organizations.");
+    //        }
+    //
+    //        if (!student.getOrganization().getId()
+    //                .equals(section.getOrganization().getId())) {
+    //
+    //            throw new BusinessException(
+    //                    "Student and Section belong to different organizations.");
+    //        }
+    //
+    //        // Section Validation
+    //        if (!section.getClassRoom().getId()
+    //                .equals(classRoom.getId())) {
+    //
+    //            throw new BusinessException(
+    //                    "Section does not belong to the selected Class Room.");
+    //        }
+    //
+    //        // Partial Update
+    //        mapper.updateEntity(request, enrollment);
+    //
+    //        enrollment.setStudent(student);
+    //        enrollment.setAcademicSession(session);
+    //        enrollment.setClassRoom(classRoom);
+    //        enrollment.setSection(section);
+    //
+    //        StudentEnrollment updated = repository.save(enrollment);
+    //
+    //        log.info("Student Enrollment Updated : {}", updated.getId());
+    //
+    //        return mapper.toResponse(updated);
+    //    }
 
     @Override
     public StudentEnrollmentResponse update(
@@ -387,12 +387,10 @@ public class StudentEnrollmentServiceImpl
         log.info("Updating Student Enrollment : {}", id);
 
 
-        Long organizationId = currentUserService.getOrganizationId();
-        // Fetch enrollment only from the logged-in user's organization
-        StudentEnrollment enrollment = repository
-                .findByIdAndOrganizationId(id, organizationId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Student Enrollment", id));
+        StudentEnrollment enrollment = getEnrollmentForCurrentUser(id);
+        Long organizationId = currentUserService.isSuperAdmin()
+                ? enrollment.getAcademicSession().getOrganization().getId()
+                : currentUserService.getOrganizationId();
 
         Student student = enrollment.getStudent();
         AcademicSession session = enrollment.getAcademicSession();
@@ -495,7 +493,7 @@ public class StudentEnrollmentServiceImpl
 
         StudentEnrollment enrollment;
 
-        if (currentUserService.hasRole("ROLE_SUPER_ADMIN")) {
+        if (currentUserService.isSuperAdmin()) {
 
             enrollment = repository.findById(id)
                     .orElseThrow(() ->
@@ -525,7 +523,7 @@ public class StudentEnrollmentServiceImpl
         List<StudentEnrollment> enrollments;
 
         // Super Admin can access all organizations
-        if (currentUserService.hasRole("ROLE_SUPER_ADMIN")) {
+        if (currentUserService.isSuperAdmin()) {
             enrollments = repository.findAll();
         } else {
             // Organization Admin can access only its organization
@@ -554,7 +552,7 @@ public class StudentEnrollmentServiceImpl
 
         Page<StudentEnrollment> enrollments;
 
-        if (currentUserService.hasRole("ROLE_SUPER_ADMIN")) {
+        if (currentUserService.isSuperAdmin()) {
             enrollments = repository.findAll(pageable);
         } else {
             enrollments = repository.findPageByOrganizationId(
@@ -584,7 +582,7 @@ public class StudentEnrollmentServiceImpl
                         .and(StudentEnrollmentSpecification.isActive(request.getActive()));
 
         // Apply organization filter for non-Super Admin users
-        if (!currentUserService.hasRole("ROLE_SUPER_ADMIN")) {
+        if (!currentUserService.isSuperAdmin()) {
 
             Long organizationId = currentUserService.getOrganizationId();
 
@@ -664,7 +662,7 @@ public class StudentEnrollmentServiceImpl
 
     private StudentEnrollment getEnrollmentForCurrentUser(Long id) {
 
-        if (currentUserService.hasRole("ROLE_SUPER_ADMIN")) {
+        if (currentUserService.isSuperAdmin()) {
             return repository.findById(id)
                     .orElseThrow(() ->
                             new ResourceNotFoundException(

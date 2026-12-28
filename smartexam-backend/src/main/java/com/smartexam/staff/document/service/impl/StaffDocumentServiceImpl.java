@@ -16,6 +16,7 @@ import com.smartexam.staff.document.service.StaffDocumentService;
 import com.smartexam.staff.document.storage.StaffDocumentStorageService;
 import com.smartexam.teacher.entity.Teacher;
 import com.smartexam.teacher.repository.TeacherRepository;
+import com.smartexam.security.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -44,6 +45,38 @@ public class StaffDocumentServiceImpl
     private final OrganizationRepository organizationRepository;
     private final TeacherRepository teacherRepository;
     private final StaffDocumentStorageService staffDocumentStorageService;
+    private final CurrentUserService currentUserService;
+
+    private Long currentOrganizationId() {
+        Long id = currentUserService.getOrganizationId();
+        if (id == null) {
+            throw new BusinessException("Authenticated user has no organization.");
+        }
+        return id;
+    }
+
+    private StaffDocument findDocument(Long id) {
+        return documentRepository.findByIdAndOrganizationId(
+                id, currentOrganizationId()
+        ).orElseThrow(() -> new BusinessException("Staff document not found: " + id));
+    }
+
+    private Long requireOrganizationId(Long requestedId) {
+        Long currentId = currentOrganizationId();
+        if (requestedId == null || !currentId.equals(requestedId)) {
+            throw new BusinessException("You cannot access another organization's records.");
+        }
+        return currentId;
+    }
+
+    private Organization findOrganization(Long id) {
+        Long currentId = currentOrganizationId();
+        if (id != null && !currentId.equals(id)) {
+            throw new BusinessException("You cannot access another organization's records.");
+        }
+        return organizationRepository.findById(currentId)
+                .orElseThrow(() -> new BusinessException("Organization not found: " + currentId));
+    }
 
     @Override
     public StaffDocumentResponse create(
@@ -56,35 +89,22 @@ public class StaffDocumentServiceImpl
             );
         }
 
-        Organization organization =
-                organizationRepository
-                        .findById(request.organizationId())
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Organization not found: "
-                                                + request.organizationId()
-                                )
-                        );
+        Organization organization = findOrganization(request.organizationId());
 
         Teacher teacher =
-                teacherRepository
-                        .findById(request.teacherId())
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Teacher not found: "
-                                                + request.teacherId()
-                                )
-                        );
+                teacherRepository.findById(request.teacherId())
+                        .orElseThrow(() -> new BusinessException(
+                                "Teacher not found: " + request.teacherId()));
+        if (teacher.getOrganization() == null
+                || !organization.getId().equals(teacher.getOrganization().getId())) {
+            throw new BusinessException("Teacher does not belong to your organization.");
+        }
 
         StaffDocumentType documentType =
-                documentTypeRepository
-                        .findById(request.documentTypeId())
-                        .orElseThrow(() ->
-                                new BusinessException(
-                                        "Document type not found: "
-                                                + request.documentTypeId()
-                                )
-                        );
+                documentTypeRepository.findByIdAndOrganizationId(
+                                request.documentTypeId(), organization.getId())
+                        .orElseThrow(() -> new BusinessException(
+                                "Document type not found: " + request.documentTypeId()));
 
         validateOrganizationRelationships(
                 organization,
@@ -100,7 +120,8 @@ public class StaffDocumentServiceImpl
         if (request.documentNumber() != null
                 && !request.documentNumber().isBlank()
                 && documentRepository
-                .existsByTeacherIdAndDocumentTypeIdAndDocumentNumber(
+                .existsByOrganizationIdAndTeacherIdAndDocumentTypeIdAndDocumentNumber(
+                        organization.getId(),
                         request.teacherId(),
                         request.documentTypeId(),
                         request.documentNumber().trim()
@@ -152,47 +173,26 @@ public class StaffDocumentServiceImpl
     ) {
 
         StaffDocument entity =
-                documentRepository.findById(id)
+                documentRepository.findByIdAndOrganizationId(id, currentOrganizationId())
                         .orElseThrow(() ->
                                 new BusinessException(
                                         "Staff document not found: " + id
                                 )
                         );
 
-        Organization organization =
-                entity.getOrganization();
-
-        if (request.organizationId() != null) {
-
-            organization =
-                    organizationRepository
-                            .findById(
-                                    request.organizationId()
-                            )
-                            .orElseThrow(() ->
-                                    new BusinessException(
-                                            "Organization not found: "
-                                                    + request.organizationId()
-                                    )
-                            );
-        }
+        Organization organization = findOrganization(request.organizationId());
 
         Teacher teacher =
                 entity.getTeacher();
 
         if (request.teacherId() != null) {
 
-            teacher =
-                    teacherRepository
-                            .findById(
-                                    request.teacherId()
-                            )
-                            .orElseThrow(() ->
-                                    new BusinessException(
-                                            "Teacher not found: "
-                                                    + request.teacherId()
-                                    )
-                            );
+            teacher = teacherRepository.findById(request.teacherId())
+                    .orElseThrow(() -> new BusinessException("Teacher not found: " + request.teacherId()));
+            if (teacher.getOrganization() == null
+                    || !organization.getId().equals(teacher.getOrganization().getId())) {
+                throw new BusinessException("Teacher does not belong to your organization.");
+            }
         }
 
         StaffDocumentType documentType =
@@ -200,17 +200,10 @@ public class StaffDocumentServiceImpl
 
         if (request.documentTypeId() != null) {
 
-            documentType =
-                    documentTypeRepository
-                            .findById(
-                                    request.documentTypeId()
-                            )
-                            .orElseThrow(() ->
-                                    new BusinessException(
-                                            "Document type not found: "
-                                                    + request.documentTypeId()
-                                    )
-                            );
+            documentType = documentTypeRepository.findByIdAndOrganizationId(
+                            request.documentTypeId(), organization.getId())
+                    .orElseThrow(() -> new BusinessException(
+                            "Document type not found: " + request.documentTypeId()));
         }
 
         validateOrganizationRelationships(
@@ -231,7 +224,8 @@ public class StaffDocumentServiceImpl
                     request.documentNumber().trim();
 
             if (documentRepository
-                    .existsByTeacherIdAndDocumentTypeIdAndDocumentNumberAndIdNot(
+                    .existsByOrganizationIdAndTeacherIdAndDocumentTypeIdAndDocumentNumberAndIdNot(
+                            organization.getId(),
                             teacher.getId(),
                             documentType.getId(),
                             documentNumber,
@@ -289,7 +283,7 @@ public class StaffDocumentServiceImpl
     ) {
 
         StaffDocument entity =
-                documentRepository.findById(id)
+                documentRepository.findByIdAndOrganizationId(id, currentOrganizationId())
                         .orElseThrow(() ->
                                 new BusinessException(
                                         "Staff document not found: " + id
@@ -304,7 +298,7 @@ public class StaffDocumentServiceImpl
     public List<StaffDocumentResponse> getAll() {
 
         return documentMapper.toResponseList(
-                documentRepository.findAll()
+                documentRepository.findByOrganizationId(currentOrganizationId())
         );
     }
 
@@ -333,7 +327,7 @@ public class StaffDocumentServiceImpl
                 );
 
         return documentRepository
-                .findAll(pageable)
+                .findByOrganizationId(currentOrganizationId(), pageable)
                 .map(documentMapper::toResponse);
     }
 
@@ -346,7 +340,7 @@ public class StaffDocumentServiceImpl
         return documentMapper.toResponseList(
                 documentRepository
                         .findByOrganizationId(
-                                organizationId
+                                requireOrganizationId(organizationId)
                         )
         );
     }
@@ -359,8 +353,8 @@ public class StaffDocumentServiceImpl
 
         return documentMapper.toResponseList(
                 documentRepository
-                        .findByTeacherId(
-                                teacherId
+                        .findByTeacherIdAndOrganizationId(
+                                teacherId, currentOrganizationId()
                         )
         );
     }
@@ -375,7 +369,7 @@ public class StaffDocumentServiceImpl
         return documentMapper.toResponseList(
                 documentRepository
                         .findByOrganizationIdAndVerificationStatus(
-                                organizationId,
+                                requireOrganizationId(organizationId),
                                 status
                         )
         );
@@ -389,7 +383,7 @@ public class StaffDocumentServiceImpl
     ) {
 
         StaffDocument entity =
-                documentRepository.findById(id)
+                documentRepository.findByIdAndOrganizationId(id, currentOrganizationId())
                         .orElseThrow(() ->
                                 new BusinessException(
                                         "Staff document not found: " + id
@@ -436,7 +430,7 @@ public class StaffDocumentServiceImpl
     ) {
 
         StaffDocument entity =
-                documentRepository.findById(id)
+                documentRepository.findByIdAndOrganizationId(id, currentOrganizationId())
                         .orElseThrow(() ->
                                 new BusinessException(
                                         "Staff document not found: " + id
@@ -473,7 +467,7 @@ public class StaffDocumentServiceImpl
     ) {
 
         StaffDocument entity =
-                documentRepository.findById(id)
+                documentRepository.findByIdAndOrganizationId(id, currentOrganizationId())
                         .orElseThrow(() ->
                                 new BusinessException(
                                         "Staff document not found: " + id
@@ -493,7 +487,7 @@ public class StaffDocumentServiceImpl
     ) {
 
         StaffDocument entity =
-                documentRepository.findById(id)
+                documentRepository.findByIdAndOrganizationId(id, currentOrganizationId())
                         .orElseThrow(() ->
                                 new BusinessException(
                                         "Staff document not found: " + id
@@ -511,7 +505,7 @@ public class StaffDocumentServiceImpl
     public void delete(Long id) {
 
         StaffDocument entity =
-                documentRepository.findById(id)
+                documentRepository.findByIdAndOrganizationId(id, currentOrganizationId())
                         .orElseThrow(() ->
                                 new BusinessException(
                                         "Staff document not found: " + id
@@ -576,7 +570,7 @@ public class StaffDocumentServiceImpl
 
         StaffDocument document =
                 documentRepository
-                        .findById(documentId)
+                        .findByIdAndOrganizationId(documentId, currentOrganizationId())
                         .orElseThrow(() ->
                                 new BusinessException(
                                         "Staff document not found: "
@@ -668,7 +662,7 @@ public class StaffDocumentServiceImpl
 
         StaffDocument document =
                 documentRepository
-                        .findById(documentId)
+                        .findByIdAndOrganizationId(documentId, currentOrganizationId())
                         .orElseThrow(() ->
                                 new BusinessException(
                                         "Staff document not found: " + documentId
@@ -695,7 +689,7 @@ public class StaffDocumentServiceImpl
 
         StaffDocument document =
                 documentRepository
-                        .findById(documentId)
+                        .findByIdAndOrganizationId(documentId, currentOrganizationId())
                         .orElseThrow(() ->
                                 new BusinessException(
                                         "Staff document not found: "

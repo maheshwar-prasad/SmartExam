@@ -236,7 +236,7 @@ public class DashboardServiceImpl implements DashboardService {
 
         long totalTeachers = teacherRepository.count();
 
-        long activeTeachers = teacherRepository.countByActiveTrue();
+       // long activeTeachers = teacherRepository.countByActiveTrue();
 
         long totalClasses = classRoomRepository.count();
 
@@ -264,7 +264,7 @@ public class DashboardServiceImpl implements DashboardService {
 
                 .totalStudents(totalStudents).activeStudents(activeStudents)
 
-                .totalTeachers(totalTeachers).activeTeachers(activeTeachers)
+                //.totalTeachers(totalTeachers).activeTeachers(activeTeachers)
 
                 .totalClasses(totalClasses).activeClasses(activeClasses)
 

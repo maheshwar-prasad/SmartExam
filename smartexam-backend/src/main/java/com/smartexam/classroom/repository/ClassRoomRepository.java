@@ -64,4 +64,11 @@ public interface ClassRoomRepository extends
     Optional<ClassRoom> findByCodeIgnoreCase(String code);
 
     long countByActiveTrue();
+
+    Optional<ClassRoom> findByIdAndOrganizationId(
+            Long id,
+            Long organizationId
+    );
+
+
 }

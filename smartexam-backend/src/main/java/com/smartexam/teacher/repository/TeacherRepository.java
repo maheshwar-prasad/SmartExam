@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.Optional;
+import java.util.List;
 
 public interface TeacherRepository extends
         JpaRepository<Teacher, Long>,
@@ -46,6 +47,14 @@ public interface TeacherRepository extends
     Optional<Teacher> findByIdAndActiveTrue(
             Long id);
 
-    long countByActiveTrue();
+    Optional<Teacher> findByIdAndOrganizationId(
+            Long id,
+            Long organizationId);
+
+    List<Teacher> findByOrganizationId(
+            Long organizationId);
+
+    long countByOrganizationIdAndActiveTrue(
+            Long organizationId);
 
 }

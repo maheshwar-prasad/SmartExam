@@ -18,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import com.smartexam.staff.document.entity.StaffDocument;
 import com.smartexam.staff.document.repository.StaffDocumentRepository;
+import com.smartexam.security.service.CurrentUserService;
 
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -33,6 +34,7 @@ public class StaffDocumentController {
 
     private final StaffDocumentService documentService;
     private final StaffDocumentRepository staffDocumentRepository;
+    private final CurrentUserService currentUserService;
 
     @PostMapping
     public ResponseEntity<StaffDocumentResponse> create(
@@ -218,7 +220,7 @@ public class StaffDocumentController {
 
         StaffDocument document =
                 staffDocumentRepository
-                        .findById(id)
+                        .findByIdAndOrganizationId(id, currentUserService.getOrganizationId())
                         .orElseThrow(() ->
                                 new BusinessException(
                                         "Staff document not found: " + id

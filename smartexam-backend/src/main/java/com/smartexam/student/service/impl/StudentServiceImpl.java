@@ -1,5 +1,7 @@
 package com.smartexam.student.service.impl;
 
+import com.smartexam.academic.entity.AcademicSession;
+import com.smartexam.academic.repository.AcademicSessionRepository;
 import com.smartexam.audit.service.AuditService;
 import com.smartexam.classroom.entity.ClassRoom;
 import com.smartexam.classroom.repository.ClassRoomRepository;
@@ -11,6 +13,7 @@ import com.smartexam.role.entity.Role;
 import com.smartexam.role.repository.RoleRepository;
 import com.smartexam.section.entity.Section;
 import com.smartexam.section.repository.SectionRepository;
+import com.smartexam.security.service.CurrentUserService;
 import com.smartexam.student.dto.StudentRequest;
 import com.smartexam.student.dto.StudentResponse;
 import com.smartexam.student.dto.StudentSearchRequest;
@@ -55,8 +58,13 @@ public class StudentServiceImpl implements StudentService {
     private final RoleRepository roleRepository;
     private final AuditService auditService;
     private final PasswordEncoder passwordEncoder;
+    private final CurrentUserService currentUserService;
+    private final AcademicSessionRepository academicSessionRepository;
 
-    @Override
+    private Long currentOrganizationId() {
+        return currentUserService.getOrganizationId();
+    }
+    /*@Override
     @Transactional
     public StudentResponse create(StudentRequest request) {
 
@@ -165,20 +173,150 @@ public class StudentServiceImpl implements StudentService {
 
 
         return studentMapper.toResponse(saved);
+    }*/
+    @Override
+    @Transactional
+    public StudentResponse create(StudentRequest request) {
+
+        log.info(
+                "Creating student: {} {}",
+                request.getFirstName(),
+                request.getLastName()
+        );
+
+        // =====================================================
+        // AUTHENTICATED ORGANIZATION
+        // =====================================================
+
+        Long organizationId = currentUserService.getOrganizationId();
+
+        Organization organization = organizationRepository
+                .findById(organizationId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Organization",
+                                organizationId
+                        )
+                );
+
+        // =====================================================
+        // CURRENT ACADEMIC SESSION
+        // =====================================================
+
+        AcademicSession academicSession = academicSessionRepository
+                .findByOrganizationIdAndCurrentSessionTrue(organizationId)
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "No active academic session found for this organization"
+                        )
+                );
+
+        // =====================================================
+        // VALIDATE CLASS
+        // =====================================================
+
+        ClassRoom classRoom = classRoomRepository
+                .findByIdAndOrganizationId(
+                        request.getClassId(),
+                        organizationId
+                )
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "ClassRoom",
+                                request.getClassId()
+                        )
+                );
+
+        // Ensure class belongs to current academic session
+        if (!classRoom.getAcademicSession().getId()
+                .equals(academicSession.getId())) {
+
+            throw new IllegalArgumentException(
+                    "Selected class does not belong to the current academic session"
+            );
+        }
+
+        // =====================================================
+        // VALIDATE SECTION
+        // =====================================================
+
+        Section section = sectionRepository
+                .findByIdAndClassRoomIdAndOrganizationId(
+                        request.getSectionId(),
+                        classRoom.getId(),
+                        organizationId
+                )
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Section",
+                                request.getSectionId()
+                        )
+                );
+
+        if (!section.getAcademicSession().getId()
+                .equals(academicSession.getId())) {
+
+            throw new IllegalArgumentException(
+                    "Selected section does not belong to the current academic session"
+            );
+        }
+        // =====================================================
+        // GENERATE STUDENT IDENTIFIERS
+        // =====================================================
+
+        String studentCode = generateStudentCode();
+
+        String admissionNo = generateAdmissionNo();
+
+        String rollNo = generateRollNo(
+                classRoom.getId(),
+                section.getId()
+        );
+
+        // =====================================================
+        // CREATE USER
+        // =====================================================
+
+        User user = createStudentUser(request, organization);
+
+        // =====================================================
+        // CREATE STUDENT
+        // =====================================================
+
+        Student student = studentMapper.toEntity(request);
+
+        student.setStudentCode(studentCode);
+        student.setAdmissionNo(admissionNo);
+        student.setRollNo(rollNo);
+        student.setAdmissionDate(LocalDate.now());
+
+        student.setOrganization(organization);
+        student.setUser(user);
+        student.setClassRoom(classRoom);
+        student.setSection(section);
+        student.setActive(true);
+
+        // =====================================================
+        // SAVE
+        // =====================================================
+
+        Student saved = studentRepository.save(student);
+
+        log.info(
+                "Student created successfully. id={}, code={}, admissionNo={}, rollNo={}",
+                saved.getId(),
+                saved.getStudentCode(),
+                saved.getAdmissionNo(),
+                saved.getRollNo()
+        );
+
+        return studentMapper.toResponse(saved);
     }
 
     @Override
     @Transactional(readOnly = true)
     public StudentResponse getById(Long id) {
-
-        Student student =
-                studentRepository.findById(id)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Student",
-                                        id));
-
-        return studentMapper.toResponse(student);
+        return studentMapper.toResponse(getOrganizationStudent(id));
     }
 
     @Override
@@ -186,8 +324,10 @@ public class StudentServiceImpl implements StudentService {
     public List<StudentResponse> getAll() {
 
         return studentMapper.toResponseList(
-                studentRepository.findAll());
-
+                studentRepository.findAllByOrganizationId(
+                        currentOrganizationId()
+                )
+        );
     }
 
     @Override
@@ -206,7 +346,10 @@ public class StudentServiceImpl implements StudentService {
                 PageRequest.of(page, size, sort);
 
         return studentRepository
-                .findAll(pageable)
+                .findByOrganizationId(
+                        currentOrganizationId(),
+                        pageable
+                )
                 .map(studentMapper::toResponse);
 
     }
@@ -217,18 +360,10 @@ public class StudentServiceImpl implements StudentService {
 
         log.info("Updating Student : {}", id);
 
-        Student student = studentRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Student",
-                                id));
-
+        Student student = getOrganizationStudent(id);
         studentMapper.updateEntity(request, student);
-
         Student updated = studentRepository.save(student);
-
         log.info("Student Updated Successfully : {}", updated.getId());
-
         return studentMapper.toResponse(updated);
 
     }
@@ -250,7 +385,8 @@ public class StudentServiceImpl implements StudentService {
                                 StudentSpecification.hasKeyword(request.getKeyword()))
                         .and(
                                 StudentSpecification.hasOrganization(
-                                        request.getOrganizationId()))
+                                                currentOrganizationId()
+                                        ))
                         .and(
                                 StudentSpecification.hasClass(
                                         request.getClassId()))
@@ -269,60 +405,34 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public StudentResponse activate(Long id) {
 
-        Student student = studentRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Student",
-                                id));
-
+        Student student = getOrganizationStudent(id);
         student.setActive(true);
-
         Student updated = studentRepository.save(student);
-
         return studentMapper.toResponse(updated);
 
     }
 
     @Override
     public StudentResponse deactivate(Long id) {
-
-        Student student = studentRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Student",
-                                id));
-
+        Student student = getOrganizationStudent(id);
         student.setActive(false);
-
         Student updated = studentRepository.save(student);
-
         return studentMapper.toResponse(updated);
-
     }
 
     @Override
     public void delete(Long id) {
 
-        Student student = studentRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Student",
-                                id));
-
+        Student student = getOrganizationStudent(id);
         student.setActive(false);
-
         studentRepository.save(student);
-
         log.info("Student Soft Deleted : {}", id);
-
     }
 
     private String generateStudentCode() {
 
         int year = LocalDate.now().getYear();
-
         long count = studentRepository.count();
-
         return String.format(
                 "STU-%d-%04d",
                 year,
@@ -333,9 +443,7 @@ public class StudentServiceImpl implements StudentService {
     private String generateAdmissionNo() {
 
         int year = LocalDate.now().getYear();
-
         long count = studentRepository.count();
-
         return String.format(
                 "ADM-%d-%04d",
                 year,
@@ -346,7 +454,6 @@ public class StudentServiceImpl implements StudentService {
     private String generateRollNo(
             Long classId,
             Long sectionId) {
-
         Integer maxRollNo =
                 studentRepository.findMaxRollNo(
                         classId,
@@ -355,8 +462,7 @@ public class StudentServiceImpl implements StudentService {
 
         return String.valueOf(maxRollNo + 1);
     }
-    private User createStudentUser(StudentRequest request) {
-
+    /*private User createStudentUser(StudentRequest request) {
         // Check whether email already belongs to another user
         if (request.getEmail() != null
                 && userRepository.existsByEmail(request.getEmail())) {
@@ -365,14 +471,6 @@ public class StudentServiceImpl implements StudentService {
                     request.getEmail()
             );
         }
-
-//        User user = User.builder()
-//                .firstName(request.getFirstName())
-//                .lastName(request.getLastName())
-//                .email(request.getEmail())
-//                .mobile(request.getMobile())
-//                .active(true)
-//                .build();
         Organization organization =
                 organizationRepository.findById(
                         request.getOrganizationId()
@@ -409,6 +507,83 @@ public class StudentServiceImpl implements StudentService {
                 );
         user.setRole(studentRole);
         return userRepository.save(user);
+    }*/
+    private User createStudentUser(
+            StudentRequest request,
+            Organization organization
+    ) {
+
+        // =====================================================
+        // CHECK DUPLICATE EMAIL
+        // =====================================================
+
+        if (request.getEmail() != null
+                && userRepository.existsByEmail(request.getEmail())) {
+
+            throw new DuplicateResourceException(
+                    "User Email",
+                    request.getEmail()
+            );
+        }
+
+        // =====================================================
+        // CREATE USER
+        // =====================================================
+
+        User user = User.builder()
+                .firstName(request.getFirstName())
+                .lastName(request.getLastName())
+                .email(request.getEmail())
+                .mobile(request.getMobile())
+
+                // Account status
+                .active(true)
+                .enabled(true)
+                .accountNonExpired(true)
+                .accountNonLocked(true)
+                .credentialsNonExpired(true)
+
+                // Authenticated organization
+                .organization(organization)
+
+                // Temporary generated password
+                .password(passwordEncoder.encode(
+                        UUID.randomUUID().toString()
+                ))
+
+                .build();
+
+        // =====================================================
+        // ASSIGN STUDENT ROLE
+        // =====================================================
+
+        Role studentRole = roleRepository
+                .findByName("STUDENT")
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Role",
+                                "STUDENT"
+                        )
+                );
+
+        user.setRole(studentRole);
+
+        // =====================================================
+        // SAVE USER
+        // =====================================================
+
+        return userRepository.save(user);
+    }
+
+    private Student getOrganizationStudent(Long id) {
+        return studentRepository
+                .findByIdAndOrganizationId(
+                        id,
+                        currentOrganizationId()
+                )
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Student", id)
+                );
     }
 
 }

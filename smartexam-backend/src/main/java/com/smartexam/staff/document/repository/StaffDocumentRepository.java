@@ -20,16 +20,24 @@ public interface StaffDocumentRepository
             Long organizationId
     );
 
-    List<StaffDocument> findByTeacherId(
-            Long teacherId
-    );
-
-    List<StaffDocument> findByTeacherIdAndActiveTrue(
-            Long teacherId
-    );
-
-    List<StaffDocument> findByTeacherIdAndVerificationStatus(
+    List<StaffDocument> findByTeacherIdAndOrganizationId(
             Long teacherId,
+            Long organizationId
+    );
+
+    List<StaffDocument> findByTeacherIdAndOrganizationIdAndActiveTrue(
+            Long teacherId,
+            Long organizationId
+    );
+
+    org.springframework.data.domain.Page<StaffDocument> findByOrganizationId(
+            Long organizationId,
+            org.springframework.data.domain.Pageable pageable
+    );
+
+    List<StaffDocument> findByTeacherIdAndOrganizationIdAndVerificationStatus(
+            Long teacherId,
+            Long organizationId,
             DocumentVerificationStatus verificationStatus
     );
 
@@ -43,13 +51,15 @@ public interface StaffDocumentRepository
             Long organizationId
     );
 
-    boolean existsByTeacherIdAndDocumentTypeIdAndDocumentNumber(
+    boolean existsByOrganizationIdAndTeacherIdAndDocumentTypeIdAndDocumentNumber(
+            Long organizationId,
             Long teacherId,
             Long documentTypeId,
             String documentNumber
     );
 
-    boolean existsByTeacherIdAndDocumentTypeIdAndDocumentNumberAndIdNot(
+    boolean existsByOrganizationIdAndTeacherIdAndDocumentTypeIdAndDocumentNumberAndIdNot(
+            Long organizationId,
             Long teacherId,
             Long documentTypeId,
             String documentNumber,

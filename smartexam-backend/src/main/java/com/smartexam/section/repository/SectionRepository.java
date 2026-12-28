@@ -69,4 +69,16 @@ public interface SectionRepository extends
     Optional<Section> findByCodeIgnoreCase(String code);
 
     long countByActiveTrue();
+
+    Optional<Section> findByIdAndOrganizationId(
+            Long id,
+            Long organizationId
+    );
+
+    Optional<Section> findByIdAndClassRoomIdAndOrganizationId(
+            Long id,
+            Long classRoomId,
+            Long organizationId
+    );
+
 }
